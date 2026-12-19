@@ -1,7 +1,7 @@
 {
   "name": "3d-desk-calculator",
   "version": "2.0.0",
-  "description": "Interactive 3D desk calculator with a top-down sky perspective and miniature study environment built with Three.js and Tailwind CSS.",
+  "description": "Interactive 3D desk calculator built with Three.js and Tailwind CSS, now also available for Android.",
   "scripts": {
     "dev": "npx serve .",
     "build:css": "tailwindcss -i ./src/styles/input.css -o ./dist/output.css --minify",
@@ -12,7 +12,8 @@
     "3d",
     "calculator",
     "tailwindcss",
-    "webgl"
+    "webgl",
+    "android"
   ],
   "license": "MIT",
   "devDependencies": {
