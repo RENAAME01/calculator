@@ -2,6 +2,15 @@
 
 All notable changes to **3D Desk Calculator** are documented here.
 
+## [2.1.2] - 2026-12-20
+
+### Added
+- Dedicated **Live Demo** section in `README.md` linking directly to `https://calculator.karannegi.com/`.
+- Side-by-side **Screenshots** showcase section in `README.md` with a `screenshots/` folder prepared for Light Mode and Dark Mode captures.
+
+### Changed
+- Updated Project Structure and release version references in `README.md`, `package.json`, and Android metadata (`versionCode 7`, `2.1.2`).
+
 ## [2.1.1] - 2026-12-20
 
 ### Changed
