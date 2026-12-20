@@ -1,3 +1,4 @@
+// Standard 4x5 keypad layout mapped to grid row (r) and column (c).
 const KEYS = [
   { id: 'AC',  label: 'AC', kind: 'clr', r: 0, c: 0 },
   { id: 'NEG', label: '±',  kind: 'fn',  r: 0, c: 1 },
@@ -29,6 +30,7 @@ const calc = {
   waitNext: false
 };
 
+// Formats results cleanly and avoids floating-point noise on the LCD.
 function fmt(n) {
   if (!isFinite(n) || Number.isNaN(n)) return 'Error';
   if (Math.abs(n) >= 1e11 || (Math.abs(n) > 0 && Math.abs(n) < 1e-7)) {
@@ -45,6 +47,7 @@ function evalOp(a, b, op) {
   return b;
 }
 
+// Processes a key press and invokes onFinalResult when '=' evaluates cleanly.
 function pressInput(id, onFinalResult) {
   if (calc.value === 'Error' && id !== 'AC') {
     calc.value = '0';

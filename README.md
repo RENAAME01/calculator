@@ -1,18 +1,25 @@
-# 3D Desk Calculator (v2.0)
+# 3D Desk Calculator (v2.1.1)
 
 Interactive 3D standard calculator built with Three.js and Tailwind CSS — **now also available for Android**.
 
-The calculator rests flat on a desk surface viewed from a top-down sky perspective, surrounded by an animated miniature study scene. Pressing `=` triggers a subtle surface bounce along with a tiny celebration from the surrounding characters.
+- **Live Demo:** [Add your live demo URL here](https://your-demo-link.netlify.app)
+- **Android APK:** Download `3D-Desk-Calculator-v2.1.1.apk` from the **Releases** section on the right sidebar.
 
-## Platforms
+## Features
 
-- **Web** — Runs directly in any modern desktop or mobile browser.
-- **Android** — Native Kotlin WebView wrapper in `android/` with hardware acceleration, custom adaptive icon, and automated APK builds via GitHub Actions.
+- Top-down sky perspective with downward gravity onto a flat desk surface
+- Procedural 3D Braun-inspired calculator with sculpted keycaps, solar strip, and dynamic CanvasTexture LCD
+- Animated miniature desk environment (stacked books, characters, pencil, potted plant, coffee mug, gliding paper planes)
+- Locked camera axis with a subtle spring bounce animation and character cheer on `=`
+- Dark mode toggle with dark-OLED LCD, moody desk lighting, and saved preference
+- Synthesized Web Audio mechanical key clicks with mute toggle and one-click result copy
+- Full desktop keyboard support (`0-9`, operators, `Enter`/`=`, `Backspace`, `Esc`/`C`)
+- Native Android Kotlin WebView wrapper (`android/`) with automated GitHub Releases APK builds
 
 ## Project Structure
 
 ```
-3d-desk-calculator-v2/
+3d-desk-calculator-v2.1.1/
 ├── index.html
 ├── package.json
 ├── tailwind.config.js
@@ -39,7 +46,7 @@ The calculator rests flat on a desk surface viewed from a top-down sky perspecti
     └── app/
 ```
 
-## Quick Start (Web)
+## Setup (Web)
 
 Open `index.html` directly in a browser, or run locally:
 
@@ -48,34 +55,17 @@ npm install
 npm run dev
 ```
 
-Compile Tailwind CSS for production:
+Build minified Tailwind CSS for production:
 
 ```bash
 npm run build:css
 ```
 
-## Build Android APK
+## Download or Build Android APK
 
-### Option 1: GitHub Actions (No Android Studio required)
-1. Push this repository to GitHub on `main`.
-2. Open the **Actions** tab and wait for **Build Android APK** to finish.
-3. Download `3d-desk-calculator-v2-apk` (`app-debug.apk`) from the run artifacts.
-
-### Option 2: Android Studio
-1. Open the `android/` folder in Android Studio.
-2. Sync Gradle and select **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
-
-## Controls
-
-- Click or tap any 3D keycap directly on the canvas.
-- Keyboard shortcuts: `0-9`, `.`, `+`, `-`, `*`, `/`, `Enter` or `=`, `Backspace`, and `Esc` / `C` to clear.
-
-## Tech Stack
-
-- Three.js (r128)
-- Tailwind CSS (v3.4)
-- Web Audio API
-- Kotlin + AndroidX WebKit (`WebViewAssetLoader`)
+- **Direct Download:** Open **Releases** on the right side of this repository and download `3D-Desk-Calculator-v2.1.1.apk`.
+- **GitHub Actions:** Pushing to `main` or `master` automatically compiles and publishes the latest APK to **Releases**.
+- **Android Studio:** Open `android/`, sync Gradle, and run **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
 
 ## Author
 

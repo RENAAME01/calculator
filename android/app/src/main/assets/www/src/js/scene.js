@@ -1,3 +1,4 @@
+// Material palette and physical dimensions for the Braun-inspired 3D calculator.
 const KEY_PALETTE = {
   num: { bg: 0x2e3136, fg: '#f4f4f0', rough: 0.52, metal: 0.08 },
   op:  { bg: 0x43474e, fg: '#f5f5f2', rough: 0.50, metal: 0.10 },
@@ -19,6 +20,7 @@ const BODY_W = GRID_W + PAD_X * 2;
 const BODY_H = TOP_H + DISP_H + GAP_DISP + GRID_H + PAD_BOTTOM;
 const BODY_D = 0.48;
 
+// Builds a centered 2D rounded-rectangle shape for extruded meshes.
 function roundedRect(w, h, r) {
   const s = new THREE.Shape();
   const x = -w / 2;
@@ -39,6 +41,7 @@ function stdMat(color, roughness = 0.75, metalness = 0.04, extra = {}) {
   return new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
 }
 
+// Renders a crisp high-DPI keycap legend onto an offscreen canvas texture.
 function keyLabelTex(text, bgInt, fg) {
   const c = document.createElement('canvas');
   c.width = 256;
@@ -285,6 +288,7 @@ function makePaperPlane() {
   return mesh;
 }
 
+// Initializes the Three.js scene, sky-down camera, calculator mesh, and desk props.
 function createSceneContext(stageEl) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 100);
@@ -297,7 +301,8 @@ function createSceneContext(stageEl) {
   renderer.outputEncoding = THREE.sRGBEncoding;
   stageEl.appendChild(renderer.domElement);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.54));
+  const ambient = new THREE.AmbientLight(0xffffff, 0.54);
+  scene.add(ambient);
 
   const sun = new THREE.DirectionalLight(0xfff6e8, 0.92);
   sun.position.set(6.5, 13, 5.5);
@@ -317,9 +322,10 @@ function createSceneContext(stageEl) {
   fill.position.set(-7, 6, -5);
   scene.add(fill);
 
+  const groundMat = stdMat(0x9e978b, 0.95, 0.02);
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(44, 44),
-    stdMat(0x9e978b, 0.95, 0.02)
+    groundMat
   );
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
@@ -346,35 +352,66 @@ function createSceneContext(stageEl) {
 
   const keyGroups = [];
   const actors = [];
+  let isDarkMode = false;
+  let deskMatMaterial = null;
 
   function drawLcd() {
     const w = lcdCanvas.width;
     const h = lcdCanvas.height;
 
-    lcdCtx.fillStyle = '#8fa382';
+    lcdCtx.fillStyle = isDarkMode ? '#0f1914' : '#8fa382';
     lcdCtx.fillRect(0, 0, w, h);
 
-    lcdCtx.strokeStyle = '#5f7054';
+    lcdCtx.strokeStyle = isDarkMode ? '#274636' : '#5f7054';
     lcdCtx.lineWidth = 6;
     lcdCtx.strokeRect(4, 4, w - 8, h - 8);
 
     const sheen = lcdCtx.createLinearGradient(0, 0, w * 0.6, h);
-    sheen.addColorStop(0, 'rgba(255,255,255,0.08)');
+    sheen.addColorStop(0, isDarkMode ? 'rgba(126,245,181,0.06)' : 'rgba(255,255,255,0.08)');
     sheen.addColorStop(0.5, 'rgba(255,255,255,0)');
     lcdCtx.fillStyle = sheen;
     lcdCtx.fillRect(0, 0, w, h);
 
-    lcdCtx.fillStyle = '#35452e';
+    lcdCtx.fillStyle = isDarkMode ? '#4fa87a' : '#35452e';
     lcdCtx.textAlign = 'right';
     lcdCtx.font = '500 28px "JetBrains Mono", monospace';
     lcdCtx.fillText(calc.expr.slice(-28), w - 26, 66);
 
-    lcdCtx.fillStyle = '#1c2618';
+    lcdCtx.fillStyle = isDarkMode ? '#7ef5b5' : '#1c2618';
     const size = calc.value.length > 10 ? 72 : 96;
     lcdCtx.font = `700 ${size}px "JetBrains Mono", monospace`;
     lcdCtx.fillText(calc.value, w - 26, 188);
 
     lcdTex.needsUpdate = true;
+  }
+
+  // Switches lighting, desk surface, and LCD colors between light and dark mode.
+  function setDarkMode(dark) {
+    isDarkMode = Boolean(dark);
+    if (isDarkMode) {
+      document.documentElement.style.background = 'radial-gradient(circle at 30% 20%, #151821, #0a0c12)';
+      document.body.style.background = 'radial-gradient(circle at 30% 20%, #151821, #0a0c12)';
+      groundMat.color.setHex(0x1b1f29);
+      if (deskMatMaterial) deskMatMaterial.color.setHex(0x11141c);
+      ambient.color.setHex(0x94a3b8);
+      ambient.intensity = 0.44;
+      sun.color.setHex(0xffe8c8);
+      sun.intensity = 0.85;
+      fill.color.setHex(0x6366f1);
+      fill.intensity = 0.36;
+    } else {
+      document.documentElement.style.background = 'radial-gradient(circle at 30% 20%, #d8d5ce, #b8b3a8)';
+      document.body.style.background = 'radial-gradient(circle at 30% 20%, #d8d5ce, #b8b3a8)';
+      groundMat.color.setHex(0x9e978b);
+      if (deskMatMaterial) deskMatMaterial.color.setHex(0x7f796e);
+      ambient.color.setHex(0xffffff);
+      ambient.intensity = 0.54;
+      sun.color.setHex(0xfff6e8);
+      sun.intensity = 0.92;
+      fill.color.setHex(0xd0e2ff);
+      fill.intensity = 0.29;
+    }
+    drawLcd();
   }
 
   function buildCalculator() {
@@ -464,9 +501,10 @@ function createSceneContext(stageEl) {
     const sideX = BODY_W / 2 + 1.55;
     const colors = [0xd95d39, 0x3d5a80, 0xe9c46a, 0x4d9078, 0x7f5539];
 
+    deskMatMaterial = stdMat(0x7f796e, 0.92, 0.02);
     const mat = new THREE.Mesh(
       new THREE.ShapeGeometry(roundedRect(BODY_W + 1.2, BODY_H + 1.1, 0.45)),
-      stdMat(0x7f796e, 0.92, 0.02)
+      deskMatMaterial
     );
     mat.rotation.x = -Math.PI / 2;
     mat.position.y = 0.008;
@@ -603,5 +641,5 @@ function createSceneContext(stageEl) {
   drawLcd();
   fitCamera();
 
-  return { scene, camera, renderer, calcRoot, keyGroups, actors, drawLcd, fitCamera };
+  return { scene, camera, renderer, calcRoot, keyGroups, actors, drawLcd, fitCamera, setDarkMode };
 }

@@ -1,11 +1,13 @@
 let audioCtx = null;
 let soundOn = true;
 
+// Toggles synthesized mechanical key audio on or off.
 function toggleSound() {
   soundOn = !soundOn;
   return soundOn;
 }
 
+// Plays a short pitch-bent triangle pulse tuned by key type.
 function clickSound(kind) {
   if (!soundOn) return;
   try {

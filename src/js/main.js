@@ -1,14 +1,42 @@
+// Connects pointer raycasting, keyboard shortcuts, HUD actions, and the render loop.
 window.addEventListener('DOMContentLoaded', () => {
   const stage = document.getElementById('stage');
-  const readout = document.getElementById('readout');
   const copyBtn = document.getElementById('copy-btn');
+  const themeBtn = document.getElementById('theme-btn');
+  const moonIcon = document.getElementById('icon-moon');
+  const sunIcon = document.getElementById('icon-sun');
+  const themeLabel = document.getElementById('theme-label');
+  const soundLabel = document.getElementById('sound-label');
   const muteBtn = document.getElementById('mute-btn');
   const volOnIcon = document.getElementById('icon-vol-on');
   const volOffIcon = document.getElementById('icon-vol-off');
   const toastEl = document.getElementById('toast');
 
   const ctx = createSceneContext(stage);
-  const { scene, camera, renderer, calcRoot, keyGroups, actors, drawLcd, fitCamera } = ctx;
+  const { scene, camera, renderer, calcRoot, keyGroups, actors, drawLcd, fitCamera, setDarkMode } = ctx;
+
+  let darkMode = false;
+  try {
+    darkMode = localStorage.getItem('desk_calc_dark') === '1';
+  } catch (e) {}
+
+  function applyTheme(dark, notify) {
+    darkMode = dark;
+    setDarkMode(darkMode);
+    moonIcon.classList.toggle('hidden', darkMode);
+    sunIcon.classList.toggle('hidden', !darkMode);
+    themeLabel.textContent = darkMode ? 'Light' : 'Dark';
+    try {
+      localStorage.setItem('desk_calc_dark', darkMode ? '1' : '0');
+    } catch (e) {}
+    if (notify) showToast(darkMode ? 'Dark mode' : 'Light mode');
+  }
+
+  applyTheme(darkMode, false);
+
+  themeBtn.addEventListener('click', () => {
+    applyTheme(!darkMode, true);
+  });
 
   const keyAnims = new Map();
   const bounce = { on: false, t: 0, dur: 0.72, dir: 1 };
@@ -31,6 +59,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const ray = new THREE.Raycaster();
   const ptr = new THREE.Vector2();
 
+  // Raycasts pointer coordinates against the 3D keycap groups.
   function pickKey(cx, cy) {
     const r = renderer.domElement.getBoundingClientRect();
     ptr.x = ((cx - r.left) / r.width) * 2 - 1;
@@ -53,7 +82,6 @@ window.addEventListener('DOMContentLoaded', () => {
     clickSound(g.userData.def.kind);
     pressInput(g.userData.def.id, startBounce);
     drawLcd();
-    readout.textContent = calc.value;
   }
 
   copyBtn.addEventListener('click', () => {
@@ -83,6 +111,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const enabled = toggleSound();
     volOnIcon.classList.toggle('hidden', !enabled);
     volOffIcon.classList.toggle('hidden', enabled);
+    soundLabel.textContent = enabled ? 'Sound' : 'Muted';
     showToast(enabled ? 'Sound on' : 'Muted');
   });
 
@@ -118,6 +147,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const clock = new THREE.Clock();
   let lastT = 0;
 
+  // Main animation loop for calculator bounce, character motion, and keycap springs.
   function tick() {
     requestAnimationFrame(tick);
     const t = clock.getElapsedTime();
