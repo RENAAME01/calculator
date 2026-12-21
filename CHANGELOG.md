@@ -2,6 +2,40 @@
 
 All notable changes to **3D Desk Calculator** are documented here.
 
+## [2.4.0] - 2026-12-21
+
+### Added
+- **Full 4-Side Perimeter 3D Dioramas:** Expanded every theme's miniature environment to surround the calculator on all 4 sides (Left, Right, Top, and Bottom) so both desktop and portrait mobile screens are framed with rich themed props — including a ruler, sticky notes & notebook (Classic), Lunar Rover buggy & mission flag (Lunar), stone lantern, Zen stones & 4 swimming Koi fish (Zen Koi Pond), twin synthwave speakers & retro gamepad (Arcade Neon), brick train & scattered blocks (Toy Brick World), hovering steampunk airship & brass compass (Clockwork Brass), and flickering campfire & wrapped gift boxes (Alpine Cabin).
+
+### Changed
+- Slightly widened vertical camera framing (`fitCamera`) so top and bottom perimeter props stay clearly visible on both mobile and desktop screens.
+- Synced updated assets into `android/app/src/main/assets/www/` and bumped version to `v2.4.0` (`versionCode 11`).
+
+## [2.3.1] - 2026-12-21
+
+### Fixed
+- Eliminated keycap Z-fighting and corner overhang glitches on **Zen Koi Pond** (3/7) and **Alpine Cabin** (7/7) pebble/pillow buttons by elevating the label plane cleanly above the beveled top surface, switching pebble faces to circular geometry, and enabling `polygonOffset` for mobile GPU stability.
+- Synced fixed `scene.js` to Android WebView assets and bumped version to `v2.3.1` (`versionCode 10`).
+
+## [2.3.0] - 2026-12-21
+
+### Added
+- **7 Distinct 3D Calculator Worlds:** Expanded the continuous 3D scene to 7 architecturally unique side-by-side workstations — **Classic Studio**, **Lunar Mission** (solar wings, round keys, lander, astronaut, radar), **Zen Koi Pond** (pebble keys, wooden pier, Torii gate, swimming Koi fish), **Arcade Neon** (neon rails, cabinet, neon palms, holo-crystals), **Toy Brick World** (studded chassis, brick castle, toy car, balloon), **Clockwork Brass** (brass rivets, typewriter keys, spinning interlocking gears, telescope, Edison tube), and **Alpine Cabin** (wood frame, cabin, hopping snowman, snowy pines, snowflakes).
+
+### Changed
+- Removed Left/Right side arrow buttons and consolidated theme switching into a single clickable **Theme** button (`Copy` + `Theme`) in the bottom HUD with smooth cubic ease-in-out camera gliding.
+- Synced updated 7-world assets to Android (`android/app/src/main/assets/www/`) and bumped version to `v2.3.0` (`versionCode 9`).
+
+## [2.2.0] - 2026-12-21
+
+### Added
+- **Multi-Theme 3D Desk World:** Built 4 distinct side-by-side 3D calculator workstations (**Classic Studio**, **Midnight Cyber**, **Matcha Botanical**, and **Retro Sunset**), each with its own custom calculator colorway, LCD palette, desk surface, and unique miniature 3D environment props.
+- **Smooth Ease-In-Out Camera Panning:** Added Left (`‹`) and Right (`›`) side arrow buttons, bottom theme dot indicators, and `ArrowLeft`/`ArrowRight` keyboard shortcuts that glide the camera smoothly between adjacent 3D workstations using cubic ease-in-out with blended scene lighting.
+
+### Changed
+- Removed the Sound mute toggle button from the bottom HUD for a cleaner layout.
+- Synced updated multi-theme Web assets into `android/app/src/main/assets/www/` and bumped Android `versionCode` to `8` (`2.2.0`).
+
 ## [2.1.2] - 2026-12-20
 
 ### Added

@@ -1,47 +1,84 @@
-// Connects pointer raycasting, keyboard shortcuts, HUD actions, and the render loop.
+// Connects pointer raycasting, keyboard shortcuts, single Theme button camera glide, and render loop.
 window.addEventListener('DOMContentLoaded', () => {
   const stage = document.getElementById('stage');
   const copyBtn = document.getElementById('copy-btn');
   const themeBtn = document.getElementById('theme-btn');
-  const moonIcon = document.getElementById('icon-moon');
-  const sunIcon = document.getElementById('icon-sun');
-  const themeLabel = document.getElementById('theme-label');
-  const soundLabel = document.getElementById('sound-label');
-  const muteBtn = document.getElementById('mute-btn');
-  const volOnIcon = document.getElementById('icon-vol-on');
-  const volOffIcon = document.getElementById('icon-vol-off');
+  const themeNameEl = document.getElementById('theme-name');
+  const themeCounterEl = document.getElementById('theme-counter');
   const toastEl = document.getElementById('toast');
 
   const ctx = createSceneContext(stage);
-  const { scene, camera, renderer, calcRoot, keyGroups, actors, drawLcd, fitCamera, setDarkMode } = ctx;
+  const { scene, camera, renderer, stations, allActors, drawLcd, fitCamera, setCameraX } = ctx;
 
-  let darkMode = false;
+  let activeThemeIdx = 0;
   try {
-    darkMode = localStorage.getItem('desk_calc_dark') === '1';
+    const saved = parseInt(localStorage.getItem('desk_calc_theme_idx'), 10);
+    if (!Number.isNaN(saved) && saved >= 0 && saved < stations.length) {
+      activeThemeIdx = saved;
+    }
   } catch (e) {}
 
-  function applyTheme(dark, notify) {
-    darkMode = dark;
-    setDarkMode(darkMode);
-    moonIcon.classList.toggle('hidden', darkMode);
-    sunIcon.classList.toggle('hidden', !darkMode);
-    themeLabel.textContent = darkMode ? 'Light' : 'Dark';
-    try {
-      localStorage.setItem('desk_calc_dark', darkMode ? '1' : '0');
-    } catch (e) {}
-    if (notify) showToast(darkMode ? 'Dark mode' : 'Light mode');
+  // Cubic ease-in-out curve for smooth horizontal camera gliding across 3D worlds.
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
 
-  applyTheme(darkMode, false);
+  const camGlide = {
+    active: false,
+    startX: stations[activeThemeIdx].x,
+    targetX: stations[activeThemeIdx].x,
+    currentX: stations[activeThemeIdx].x,
+    elapsed: 0,
+    duration: 0.95
+  };
 
-  themeBtn.addEventListener('click', () => {
-    applyTheme(!darkMode, true);
-  });
+  function updateThemeHud(idx) {
+    const theme = stations[idx].theme;
+    themeNameEl.textContent = theme.name;
+    themeCounterEl.textContent = `${idx + 1}/${stations.length}`;
+    document.documentElement.style.background = theme.bgCss;
+    document.body.style.background = theme.bgCss;
+  }
+
+  function goToTheme(nextIdx, animate) {
+    const wrapped = (nextIdx + stations.length) % stations.length;
+    activeThemeIdx = wrapped;
+    hovered = null;
+    renderer.domElement.style.cursor = 'default';
+
+    const targetX = stations[activeThemeIdx].x;
+    updateThemeHud(activeThemeIdx);
+
+    try {
+      localStorage.setItem('desk_calc_theme_idx', String(activeThemeIdx));
+    } catch (e) {}
+
+    if (!animate) {
+      camGlide.active = false;
+      camGlide.currentX = targetX;
+      camGlide.startX = targetX;
+      camGlide.targetX = targetX;
+      setCameraX(targetX);
+      return;
+    }
+
+    const distance = Math.abs(targetX - camGlide.currentX);
+    camGlide.startX = camGlide.currentX;
+    camGlide.targetX = targetX;
+    camGlide.elapsed = 0;
+    camGlide.duration = Math.min(1.45, 0.82 + (distance / STATION_SPACING) * 0.11);
+    camGlide.active = true;
+  }
+
+  // Clicking the Theme button glides smoothly to the next 3D workstation.
+  themeBtn.addEventListener('click', () => goToTheme(activeThemeIdx + 1, true));
 
   const keyAnims = new Map();
-  const bounce = { on: false, t: 0, dur: 0.72, dir: 1 };
+  const bounce = { on: false, t: 0, dur: 0.72, dir: 1, stationIndex: activeThemeIdx };
   let hovered = null;
   let toastTimer = null;
+
+  goToTheme(activeThemeIdx, false);
 
   function showToast(msg) {
     toastEl.textContent = msg;
@@ -54,18 +91,18 @@ window.addEventListener('DOMContentLoaded', () => {
     bounce.on = true;
     bounce.t = 0;
     bounce.dir *= -1;
+    bounce.stationIndex = activeThemeIdx;
   }
 
   const ray = new THREE.Raycaster();
   const ptr = new THREE.Vector2();
 
-  // Raycasts pointer coordinates against the 3D keycap groups.
   function pickKey(cx, cy) {
     const r = renderer.domElement.getBoundingClientRect();
     ptr.x = ((cx - r.left) / r.width) * 2 - 1;
     ptr.y = -((cy - r.top) / r.height) * 2 + 1;
     ray.setFromCamera(ptr, camera);
-    const hits = ray.intersectObjects(keyGroups, true);
+    const hits = ray.intersectObjects(stations[activeThemeIdx].keyGroups, true);
     if (!hits.length) return null;
     let o = hits[0].object;
     while (o) {
@@ -107,14 +144,6 @@ window.addEventListener('DOMContentLoaded', () => {
     document.body.removeChild(ta);
   }
 
-  muteBtn.addEventListener('click', () => {
-    const enabled = toggleSound();
-    volOnIcon.classList.toggle('hidden', !enabled);
-    volOffIcon.classList.toggle('hidden', enabled);
-    soundLabel.textContent = enabled ? 'Sound' : 'Muted';
-    showToast(enabled ? 'Sound on' : 'Muted');
-  });
-
   renderer.domElement.addEventListener('pointerdown', (e) => {
     const k = pickKey(e.clientX, e.clientY);
     if (k) hitKey(k);
@@ -127,6 +156,17 @@ window.addEventListener('DOMContentLoaded', () => {
 
   window.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goToTheme(activeThemeIdx - 1, true);
+      return;
+    }
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      goToTheme(activeThemeIdx + 1, true);
+      return;
+    }
+
     let id = null;
     if (/^[0-9]$/.test(e.key)) id = e.key;
     else if (e.key === '.') id = '.';
@@ -135,7 +175,8 @@ window.addEventListener('DOMContentLoaded', () => {
     else if (e.key === 'Backspace') id = 'DEL';
     else if (e.key === 'Escape' || e.key.toLowerCase() === 'c') id = 'AC';
     if (!id) return;
-    const g = keyGroups.find((item) => item.userData.def.id === id);
+
+    const g = stations[activeThemeIdx].keyGroups.find((item) => item.userData.def.id === id);
     if (g) {
       e.preventDefault();
       hitKey(g);
@@ -147,12 +188,20 @@ window.addEventListener('DOMContentLoaded', () => {
   const clock = new THREE.Clock();
   let lastT = 0;
 
-  // Main animation loop for calculator bounce, character motion, and keycap springs.
   function tick() {
     requestAnimationFrame(tick);
     const t = clock.getElapsedTime();
     const dt = Math.min(0.05, t - lastT);
     lastT = t;
+
+    if (camGlide.active) {
+      camGlide.elapsed += dt;
+      const p = Math.min(1, camGlide.elapsed / camGlide.duration);
+      const eased = easeInOutCubic(p);
+      camGlide.currentX = camGlide.startX + (camGlide.targetX - camGlide.startX) * eased;
+      setCameraX(camGlide.currentX);
+      if (p >= 1) camGlide.active = false;
+    }
 
     let posY = 0;
     let rotX = 0;
@@ -173,42 +222,73 @@ window.addEventListener('DOMContentLoaded', () => {
       if (p >= 1) bounce.on = false;
     }
 
-    calcRoot.position.y = posY;
-    calcRoot.rotation.x = rotX;
-    calcRoot.rotation.z = rotZ;
+    stations.forEach((st, idx) => {
+      if (idx === bounce.stationIndex) {
+        st.calcRoot.position.y = posY;
+        st.calcRoot.rotation.x = rotX;
+        st.calcRoot.rotation.z = rotZ;
+      } else {
+        st.calcRoot.position.y = 0;
+        st.calcRoot.rotation.x = 0;
+        st.calcRoot.rotation.z = 0;
+      }
+    });
 
-    actors.forEach((a) => {
-      const ph = a.phase;
+    allActors.forEach((a) => {
+      const ph = a.phase || 0;
+      const localCheer = a.stationIndex === bounce.stationIndex ? cheer : 0;
       if (a.kind === 'sit') {
         a.f.lLeg.rotation.x = Math.sin(t * 2.6 + ph) * 0.22;
         a.f.rLeg.rotation.x = -Math.sin(t * 2.6 + ph) * 0.22;
         a.f.head.rotation.y = Math.sin(t * 1.1 + ph) * 0.18;
-        a.f.root.position.y = a.y + cheer * 0.12;
-      } else if (a.kind === 'curious') {
-        a.f.root.position.y = a.y + Math.abs(Math.sin(t * 1.8 + ph)) * 0.03 + cheer * 0.24;
-        a.f.lArm.rotation.z = 0.25 + cheer * 1.8;
-        a.f.rArm.rotation.z = -0.25 - cheer * 1.8;
+        a.f.root.position.y = a.y + localCheer * 0.12;
       } else if (a.kind === 'wave') {
         a.f.rArm.rotation.z = 2.4 + Math.sin(t * 5.2 + ph) * 0.35;
-        a.f.root.position.y = a.y + cheer * 0.22;
+        a.f.root.position.y = a.y + localCheer * 0.22;
+      } else if (a.kind === 'lowGrav') {
+        a.f.root.position.y = a.y + Math.abs(Math.sin(t * 1.4 + ph)) * 0.24 + localCheer * 0.35;
+        a.f.rArm.rotation.z = 2.2 + Math.sin(t * 2.6 + ph) * 0.25;
       } else if (a.kind === 'plane') {
         a.m.position.y = a.y + Math.sin(t * 1.3 + ph) * 0.14;
         a.m.position.x = a.x + Math.cos(t * 0.8 + ph) * 0.12;
+      } else if (a.kind === 'spinFloat') {
+        a.m.position.y = a.y + Math.sin(t * 1.6 + ph) * 0.14 + localCheer * 0.20;
+        a.m.rotation.y = t * 1.0 + ph;
+        a.m.rotation.x = Math.sin(t * 0.8 + ph) * 0.18;
+      } else if (a.kind === 'spinY') {
+        a.m.rotation.y = t * a.speed;
+      } else if (a.kind === 'gearZ') {
+        a.m.rotation.y = t * a.speed;
+      } else if (a.kind === 'koi') {
+        const ang = t * a.speed + ph;
+        const nx = a.cx + Math.cos(ang) * a.rx;
+        const nz = a.cz + Math.sin(ang) * a.rz;
+        const dx = -Math.sin(ang) * a.rx * a.speed;
+        const dz = Math.cos(ang) * a.rz * a.speed;
+        a.m.position.set(nx, 0.08, nz);
+        a.m.rotation.y = Math.atan2(dx, dz);
+      } else if (a.kind === 'hop') {
+        a.m.position.y = a.y + Math.abs(Math.sin(t * 2.2 + ph)) * 0.06 + localCheer * 0.28;
+      } else if (a.kind === 'flicker') {
+        const sY = 0.90 + Math.sin(t * 11 + ph) * 0.14 + localCheer * 0.25;
+        a.m.scale.set(1, sY, 1);
       }
     });
 
-    keyGroups.forEach((g) => {
-      const baseZ = g.userData.baseZ;
-      let targetZ = baseZ;
-      if (keyAnims.has(g)) {
-        const anim = keyAnims.get(g);
-        anim.p += 0.14;
-        if (anim.p >= 1) keyAnims.delete(g);
-        else targetZ = baseZ - Math.sin(anim.p * Math.PI) * 0.15;
-      } else if (hovered === g) {
-        targetZ = baseZ + 0.032;
-      }
-      g.position.z += (targetZ - g.position.z) * 0.32;
+    stations.forEach((st) => {
+      st.keyGroups.forEach((g) => {
+        const baseZ = g.userData.baseZ;
+        let targetZ = baseZ;
+        if (keyAnims.has(g)) {
+          const anim = keyAnims.get(g);
+          anim.p += 0.14;
+          if (anim.p >= 1) keyAnims.delete(g);
+          else targetZ = baseZ - Math.sin(anim.p * Math.PI) * 0.15;
+        } else if (hovered === g) {
+          targetZ = baseZ + 0.032;
+        }
+        g.position.z += (targetZ - g.position.z) * 0.32;
+      });
     });
 
     renderer.render(scene, camera);

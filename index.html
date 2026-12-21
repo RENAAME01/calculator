@@ -25,7 +25,7 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap');
     * { -webkit-tap-highlight-color: transparent; }
-    html, body { background: radial-gradient(circle at 30% 20%, #d8d5ce, #b8b3a8); transition: background 0.35s ease; }
+    html, body { background: radial-gradient(circle at 30% 20%, #d8d5ce, #b8b3a8); transition: background 0.75s ease; }
     #stage canvas { display: block; width: 100%; height: 100%; }
   </style>
 </head>
@@ -41,36 +41,15 @@
       <span id="copy-label">Copy</span>
     </button>
 
-    <button id="theme-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode" class="pointer-events-auto flex items-center gap-2 rounded-2xl bg-stone-900/80 hover:bg-stone-800/90 active:scale-95 backdrop-blur-md border border-white/10 shadow-lg px-3.5 py-2 text-xs font-medium text-stone-100 transition-all">
-      <svg id="icon-moon" class="w-3.5 h-3.5 text-stone-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    <button id="theme-btn" type="button" aria-label="Switch 3D theme" title="Switch 3D theme" class="pointer-events-auto flex items-center gap-2 rounded-2xl bg-stone-900/80 hover:bg-stone-800/90 active:scale-95 backdrop-blur-md border border-white/10 shadow-lg px-3.5 py-2 text-xs font-medium text-stone-100 transition-all">
+      <svg class="w-3.5 h-3.5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M12 3a9 9 0 0 0 0 18"></path>
+        <circle cx="15.5" cy="9.5" r="1.2" fill="currentColor"></circle>
+        <circle cx="15.5" cy="14.5" r="1.2" fill="currentColor"></circle>
       </svg>
-      <svg id="icon-sun" class="w-3.5 h-3.5 text-amber-300 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="5"></circle>
-        <line x1="12" y1="1" x2="12" y2="3"></line>
-        <line x1="12" y1="21" x2="12" y2="23"></line>
-        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-        <line x1="1" y1="12" x2="3" y2="12"></line>
-        <line x1="21" y1="12" x2="23" y2="12"></line>
-        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-      </svg>
-      <span id="theme-label">Dark</span>
-    </button>
-
-    <button id="mute-btn" type="button" aria-label="Toggle sound" title="Toggle sound" class="pointer-events-auto flex items-center gap-2 rounded-2xl bg-stone-900/80 hover:bg-stone-800/90 active:scale-95 backdrop-blur-md border border-white/10 shadow-lg px-3.5 py-2 text-xs font-medium text-stone-100 transition-all">
-      <svg id="icon-vol-on" class="w-3.5 h-3.5 text-stone-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-      </svg>
-      <svg id="icon-vol-off" class="w-3.5 h-3.5 text-stone-400 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-        <line x1="23" y1="9" x2="17" y2="15"></line>
-        <line x1="17" y1="9" x2="23" y2="15"></line>
-      </svg>
-      <span id="sound-label">Sound</span>
+      <span id="theme-name">Classic Studio</span>
+      <span id="theme-counter" class="text-[10px] text-stone-400 font-mono">1/7</span>
     </button>
   </footer>
 

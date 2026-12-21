@@ -1,7 +1,7 @@
 {
   "name": "3d-desk-calculator",
-  "version": "2.1.2",
-  "description": "Interactive 3D desk calculator built with Three.js and Tailwind CSS, now also available for Android.",
+  "version": "2.4.0",
+  "description": "Interactive 7-world 3D desk calculator built with Three.js and Tailwind CSS, available on Web and Android.",
   "scripts": {
     "dev": "npx serve .",
     "build:css": "tailwindcss -i ./src/styles/input.css -o ./dist/output.css --minify",
