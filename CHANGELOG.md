@@ -2,6 +2,25 @@
 
 All notable changes to **3D Desk Calculator** are documented here.
 
+## [2.5.1] - 2026-12-21
+
+### Changed
+- Removed the manual Refresh icon button next to the `Live` badge in Currency Mode for a cleaner top rate pill.
+- Updated Currency Mode startup (`main.js`) to automatically fetch fresh live exchange rates on every page load while retaining cached/offline fallback rates when offline.
+- Synced updated Web assets into `android/app/src/main/assets/www/` and bumped version to `v2.5.1` (`versionCode 13`).
+
+## [2.5.0] - 2026-12-21
+
+### Added
+- **Top Mode Switcher (`Calculator` | `Currency`):** Added a floating segmented mode toggle at the top of the screen (plus `ArrowUp` / `ArrowDown` keyboard shortcuts) to switch cleanly between Standard Calculator mode and Live Currency Converter mode.
+- **Vertical Y-Axis 3D World Transition — Global Mint Vault:** Placed a dedicated Currency Converter 3D environment perpendicular to the 7 horizontal calculator themes (along the screen Y-axis / world `-Z`), so switching modes glides the camera smoothly upward/downward with cubic ease-in-out and blended emerald-gold lighting.
+- **Global Mint Vault 3D Diorama:** Built a bespoke dark emerald-and-gold banking terminal surrounded on all 4 sides by 3D gold bullion bars, coin stacks, cash bundles, a rotating 3D forex globe, a steel bank vault door with spinning wheel, and floating spinning gold coins.
+- **Free Live Exchange Rate Engine (`src/js/currency.js`):** Fetches live rates with zero API key required from `open.er-api.com` (with `api.frankfurter.app` fallback), caches rates in `localStorage` for 6 hours, and includes built-in offline fallback rates for 12 major currencies (`USD`, `INR`, `EUR`, `GBP`, `AED`, `JPY`, `CAD`, `AUD`, `SGD`, `CHF`, `CNY`, `SAR`).
+- **Dedicated Currency Mode UI:** Shows a clean currency pair control bar (`From` / `Swap ⇄` / `To` + live rate, status badge, and manual refresh) and swaps the bottom HUD to `Copy Converted` and `Swap Pair` actions while rendering live dual-line conversion readouts directly on the 3D LCD.
+
+### Changed
+- Synced updated `index.html` and all 5 JS modules (including `src/js/currency.js`) into `android/app/src/main/assets/www/` and bumped Android version to `v2.5.0` (`versionCode 12`).
+
 ## [2.4.0] - 2026-12-21
 
 ### Added

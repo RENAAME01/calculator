@@ -1,5 +1,6 @@
-// 7 side-by-side creative 3D calculator worlds with full 4-side miniature environments.
+// 7 side-by-side creative 3D calculator worlds (X-axis) + dedicated Currency Mint Vault world (vertical Y-axis glide).
 const STATION_SPACING = 24;
+const CURRENCY_Z_OFFSET = -22;
 
 const THEMES = [
   {
@@ -179,6 +180,33 @@ const THEMES = [
   }
 ];
 
+// Dedicated Currency Converter world sitting on the vertical Y-axis (world -Z).
+const CURRENCY_THEME = {
+  id: 'currency_vault',
+  name: 'Global Mint Vault',
+  keyShape: 'square',
+  bgCss: 'radial-gradient(circle at 30% 20%, #123c2d, #061712)',
+  groundColor: 0x114232,
+  matColor: 0x0a291f,
+  ambientColor: 0xffeec9,
+  ambientInt: 0.50,
+  sunColor: 0xffe4a8,
+  sunInt: 1.02,
+  fillColor: 0x34d399,
+  fillInt: 0.32,
+  chassis: { color: 0x0f3b2c, rough: 0.42, metal: 0.32 },
+  bezel: { color: 0xd4a348, rough: 0.25, metal: 0.78 },
+  solar: { bg: 0x082219, bar: 0xfacc15 },
+  lcd: { bg: '#071d16', border: '#d4a348', sheen: 'rgba(250,204,21,0.10)', expr: '#fcd34d', val: '#6ee7b7' },
+  keys: {
+    num: { bg: 0x154d3a, fg: '#ecfdf5', rough: 0.44, metal: 0.16 },
+    op:  { bg: 0x1f634c, fg: '#fde68a', rough: 0.40, metal: 0.24 },
+    fn:  { bg: 0x6e5421, fg: '#fef3c7', rough: 0.34, metal: 0.55 },
+    clr: { bg: 0x7f1d1d, fg: '#fee2e2', rough: 0.42, metal: 0.18 },
+    eq:  { bg: 0xd99b26, fg: '#1a1205', rough: 0.24, metal: 0.74 }
+  }
+};
+
 const KEY_SIZE = 0.82;
 const KEY_GAP = 0.16;
 const GRID_W = 4 * KEY_SIZE + 3 * KEY_GAP;
@@ -263,18 +291,15 @@ function makeBook(w, h, d, color) {
   pages.castShadow = true;
   pages.receiveShadow = true;
   g.add(pages);
-
   const coverMat = stdMat(color, 0.65, 0.05);
   const coverGeo = new THREE.BoxGeometry(w, h * 0.14, d);
   const top = new THREE.Mesh(coverGeo, coverMat);
   top.position.y = h * 0.44;
   top.castShadow = true;
   g.add(top);
-
   const bot = new THREE.Mesh(coverGeo, coverMat);
   bot.position.y = -h * 0.44;
   g.add(bot);
-
   const spine = new THREE.Mesh(new THREE.BoxGeometry(w * 0.12, h, d), coverMat);
   spine.position.x = -w * 0.46;
   g.add(spine);
@@ -309,7 +334,6 @@ function makeFigure(cfg) {
     cap.position.y = 0.02;
     cap.rotation.x = -0.18;
     head.add(cap);
-
     const eyeGeo = new THREE.SphereGeometry(0.02, 8, 8);
     const eL = new THREE.Mesh(eyeGeo, eyeMat);
     eL.position.set(-0.055, 0.01, 0.145);
@@ -482,7 +506,7 @@ function makePaperPlane(color = 0xffffff) {
   return mesh;
 }
 
-// --- Lunar Mission Props ---
+// --- Lunar, Koi, Arcade, Bricks, Steampunk, Alpine Props ---
 function makeLunarLander() {
   const g = new THREE.Group();
   const gold = stdMat(0xd4a024, 0.32, 0.78);
@@ -577,7 +601,6 @@ function makeCrater(r) {
   return ring;
 }
 
-// --- Zen Koi Pond Props ---
 function makeKoiFish(bodyCol = 0xf97316, spotCol = 0xffffff) {
   const g = new THREE.Group();
   const body = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), stdMat(bodyCol, 0.35, 0.08));
@@ -691,7 +714,6 @@ function makeBonsai() {
   return g;
 }
 
-// --- Arcade Neon Props ---
 function makeArcadeCabinet() {
   const g = new THREE.Group();
   const bodyMat = stdMat(0x1e1636, 0.35, 0.45);
@@ -800,7 +822,6 @@ function makeCyberBot(accentColor = 0x22d3ee) {
   return { root, head, lArm, rArm, lLeg, rLeg };
 }
 
-// --- Toy Brick World Props ---
 function makeToyBrick(w, h, d, color, studsX = 2, studsZ = 2) {
   const g = new THREE.Group();
   const mat = stdMat(color, 0.22, 0.04);
@@ -866,7 +887,6 @@ function makeToyBalloon() {
   return g;
 }
 
-// --- Steampunk Clockwork Props ---
 function makeGear(radius, teeth, thick, color = 0xc9963b) {
   const g = new THREE.Group();
   const mat = stdMat(color, 0.28, 0.76);
@@ -952,7 +972,6 @@ function makeEdisonTube() {
   return g;
 }
 
-// --- Alpine Cabin Props ---
 function makeSnowPine(scale = 1) {
   const g = new THREE.Group();
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.35, 8), stdMat(0x5c3a21, 0.85, 0));
@@ -1057,10 +1076,86 @@ function makeMiniCabin() {
   return g;
 }
 
-// Initializes all 7 themed stations side-by-side along the X-axis.
+// --- Dedicated Global Mint Vault (Currency Mode) Props ---
+function makeGoldBar() {
+  const g = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.24, 4), stdMat(0xf5b700, 0.22, 0.86));
+  g.rotation.y = Math.PI / 4;
+  g.scale.set(1.85, 1, 0.85);
+  g.position.y = 0.12;
+  g.castShadow = true;
+  return g;
+}
+
+function makeCoinStack(count, color = 0xfacc15) {
+  const g = new THREE.Group();
+  const mat = stdMat(color, 0.24, 0.82);
+  for (let i = 0; i < count; i++) {
+    const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.075, 16), mat);
+    coin.position.set((Math.sin(i * 1.9) * 0.025), 0.04 + i * 0.082, (Math.cos(i * 1.4) * 0.025));
+    coin.castShadow = true;
+    g.add(coin);
+  }
+  return g;
+}
+
+function makeCashBundle() {
+  const g = new THREE.Group();
+  const bills = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.28, 0.56), stdMat(0x2e8b57, 0.72, 0.04));
+  bills.position.y = 0.14;
+  bills.castShadow = true;
+  g.add(bills);
+  const band = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.295, 0.58), stdMat(0xf5b700, 0.35, 0.4));
+  band.position.y = 0.14;
+  g.add(band);
+  return g;
+}
+
+function makeForexGlobe() {
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.34, 0.14, 14), stdMat(0xd4a348, 0.26, 0.8));
+  base.position.y = 0.07;
+  g.add(base);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.50, 0.035, 8, 22), stdMat(0xd4a348, 0.26, 0.8));
+  ring.position.y = 0.64;
+  g.add(ring);
+  const orb = new THREE.Group();
+  orb.position.y = 0.64;
+  const ocean = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 14), stdMat(0x1d4ed8, 0.35, 0.15));
+  ocean.castShadow = true;
+  orb.add(ocean);
+  const landMat = stdMat(0x22c55e, 0.65, 0.05);
+  [[0.36, 0.12, 0.14], [-0.34, 0.18, -0.12], [0.05, -0.20, 0.35]].forEach(([x, y, z]) => {
+    const patch = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), landMat);
+    patch.position.set(x, y, z);
+    orb.add(patch);
+  });
+  g.add(orb);
+  return { root: g, orb };
+}
+
+function makeVaultDoor() {
+  const g = new THREE.Group();
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.05, 0.32), stdMat(0x334155, 0.32, 0.72));
+  frame.position.y = 0.525;
+  frame.castShadow = true;
+  g.add(frame);
+  const wheel = new THREE.Group();
+  wheel.position.set(0, 0.54, 0.20);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.04, 8, 16), stdMat(0xf5b700, 0.22, 0.85));
+  wheel.add(rim);
+  for (let i = 0; i < 4; i++) {
+    const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.54, 6), stdMat(0xf5b700, 0.22, 0.85));
+    spoke.rotation.z = (i / 4) * Math.PI;
+    wheel.add(spoke);
+  }
+  g.add(wheel);
+  return { root: g, wheel };
+}
+
+// Initializes all 7 Calculator stations (X-axis) + the dedicated Currency Vault station (Y-axis / -Z).
 function createSceneContext(stageEl) {
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 200);
+  const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 220);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -1120,7 +1215,7 @@ function createSceneContext(stageEl) {
   const stations = [];
   const allActors = [];
 
-  function buildThemedCalculator(theme, stationRoot, stationIndex) {
+  function buildThemedCalculator(theme, stationRoot, stationKey) {
     const calcRoot = new THREE.Group();
     stationRoot.add(calcRoot);
 
@@ -1170,7 +1265,15 @@ function createSceneContext(stageEl) {
       sideGear.rotation.x = Math.PI / 2;
       sideGear.position.set(BODY_W / 2 + 0.18, BODY_H / 2 - 1.35, -0.16);
       calcFlat.add(sideGear);
-      allActors.push({ stationIndex, kind: 'gearZ', m: sideGear, speed: 0.7 });
+      allActors.push({ stationKey, kind: 'gearZ', m: sideGear, speed: 0.7 });
+    } else if (theme.id === 'currency_vault') {
+      // Gold trim rails on the luxury currency banking terminal
+      const goldMat = stdMat(0xd4a348, 0.22, 0.84);
+      [-1, 1].forEach((dir) => {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.09, BODY_H - 0.5, 0.18), goldMat);
+        rail.position.set(dir * (BODY_W / 2 + 0.05), 0, -0.08);
+        calcFlat.add(rail);
+      });
     }
 
     const solarW = 1.25;
@@ -1251,13 +1354,12 @@ function createSceneContext(stageEl) {
     return { calcRoot, keyGroups, lcdCanvas, lcdCtx, lcdTex };
   }
 
-  // Places rich 3D props on all 4 sides (Left, Right, Top, Bottom) of each calculator.
-  function buildStationEnvironment(theme, stationRoot, stationIndex) {
+  function buildStationEnvironment(theme, stationRoot, stationKey) {
     const propsGroup = new THREE.Group();
     stationRoot.add(propsGroup);
 
     const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(STATION_SPACING, 48),
+      new THREE.PlaneGeometry(STATION_SPACING, 22),
       stdMat(theme.groundColor, theme.id === 'koi' ? 0.18 : 0.94, theme.id === 'koi' ? 0.12 : 0.02)
     );
     floor.rotation.x = -Math.PI / 2;
@@ -1276,7 +1378,6 @@ function createSceneContext(stageEl) {
 
     if (theme.id === 'classic') {
       const colors = [0xd95d39, 0x3d5a80, 0xe9c46a, 0x4d9078, 0x7f5539];
-      // Left & Right
       let y = 0;
       [
         { w: 1.55, h: 0.28, d: 1.10, col: colors[0], rot: 0.18 },
@@ -1293,7 +1394,7 @@ function createSceneContext(stageEl) {
       reader.root.position.set(-sideX - 0.09, y, 1.17);
       reader.root.rotation.y = 0.45;
       propsGroup.add(reader.root);
-      allActors.push({ stationIndex, kind: 'sit', f: reader, y, phase: 0.4 });
+      allActors.push({ stationKey, kind: 'sit', f: reader, y, phase: 0.4 });
 
       const pencil = makePencil();
       pencil.scale.setScalar(1.35);
@@ -1315,9 +1416,8 @@ function createSceneContext(stageEl) {
       waver.root.position.set(BODY_W / 2 + 0.92, 0, 1.95);
       waver.root.rotation.y = -0.55;
       propsGroup.add(waver.root);
-      allActors.push({ stationIndex, kind: 'wave', f: waver, y: 0, phase: 0.9 });
+      allActors.push({ stationKey, kind: 'wave', f: waver, y: 0, phase: 0.9 });
 
-      // Top (-z): wooden ruler, open notebook stack, sitting kid, floating plane
       const ruler = makeRuler();
       ruler.position.set(-0.35, 0, topZ - 0.15);
       ruler.rotation.y = 0.06;
@@ -1338,9 +1438,8 @@ function createSceneContext(stageEl) {
       planeTop.position.set(0.55, 0.72, topZ - 0.35);
       planeTop.rotation.set(0.08, 0.65, -0.1);
       propsGroup.add(planeTop);
-      allActors.push({ stationIndex, kind: 'plane', m: planeTop, x: 0.55, y: 0.72, phase: 0.4 });
+      allActors.push({ stationKey, kind: 'plane', m: planeTop, x: 0.55, y: 0.72, phase: 0.4 });
 
-      // Bottom (+z): sticky pad, second pencil, curious kid
       const sticky = makeStickyPad(0xfef08a);
       sticky.position.set(-1.55, 0, botZ + 0.15);
       sticky.rotation.y = 0.22;
@@ -1356,10 +1455,9 @@ function createSceneContext(stageEl) {
       botKid.root.position.set(1.75, 0, botZ + 0.15);
       botKid.root.rotation.y = -2.6;
       propsGroup.add(botKid.root);
-      allActors.push({ stationIndex, kind: 'wave', f: botKid, y: 0, phase: 1.5 });
+      allActors.push({ stationKey, kind: 'wave', f: botKid, y: 0, phase: 1.5 });
 
     } else if (theme.id === 'lunar') {
-      // Left & Right
       const lander = makeLunarLander();
       lander.scale.setScalar(1.18);
       lander.position.set(-sideX - 0.35, 0, -1.25);
@@ -1370,20 +1468,19 @@ function createSceneContext(stageEl) {
       astro.root.position.set(-sideX - 0.10, 0, 1.75);
       astro.root.rotation.y = 0.85;
       propsGroup.add(astro.root);
-      allActors.push({ stationIndex, kind: 'lowGrav', f: astro, y: 0, phase: 0.5 });
+      allActors.push({ stationKey, kind: 'lowGrav', f: astro, y: 0, phase: 0.5 });
 
       const radar = makeRadarDish();
       radar.root.scale.setScalar(1.22);
       radar.root.position.set(sideX + 0.30, 0, -1.35);
       propsGroup.add(radar.root);
-      allActors.push({ stationIndex, kind: 'spinY', m: radar.head, speed: 0.9 });
+      allActors.push({ stationKey, kind: 'spinY', m: radar.head, speed: 0.9 });
 
       const earth = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 12), stdMat(0x2563eb, 0.45, 0.1));
       earth.position.set(sideX + 0.45, 1.15, 1.65);
       propsGroup.add(earth);
-      allActors.push({ stationIndex, kind: 'spinFloat', m: earth, x: sideX + 0.45, y: 1.15, phase: 1.1 });
+      allActors.push({ stationKey, kind: 'spinFloat', m: earth, x: sideX + 0.45, y: 1.15, phase: 1.1 });
 
-      // Top (-z): Lunar Rover buggy + moon crater + glowing satellite
       const rover = makeLunarRover();
       rover.scale.setScalar(1.18);
       rover.position.set(-0.65, 0, topZ - 0.15);
@@ -1394,7 +1491,6 @@ function createSceneContext(stageEl) {
       topCrater.position.set(1.55, 0.02, topZ - 0.10);
       propsGroup.add(topCrater);
 
-      // Bottom (+z): Mission flag, craters, bouncing mini astronaut
       const flag = makeMoonFlag();
       flag.scale.setScalar(1.15);
       flag.position.set(-1.65, 0, botZ + 0.15);
@@ -1409,10 +1505,9 @@ function createSceneContext(stageEl) {
       botAstro.root.position.set(1.75, 0, botZ + 0.20);
       botAstro.root.rotation.y = -2.5;
       propsGroup.add(botAstro.root);
-      allActors.push({ stationIndex, kind: 'lowGrav', f: botAstro, y: 0, phase: 2.0 });
+      allActors.push({ stationKey, kind: 'lowGrav', f: botAstro, y: 0, phase: 2.0 });
 
     } else if (theme.id === 'koi') {
-      // Left & Right
       const torii = makeToriiGate();
       torii.scale.setScalar(1.12);
       torii.position.set(-sideX - 0.35, 0, -1.55);
@@ -1431,7 +1526,6 @@ function createSceneContext(stageEl) {
         propsGroup.add(lp);
       });
 
-      // Top (-z): Stone lantern + stacked Zen stones + third swimming Koi!
       const lantern = makeStoneLantern();
       lantern.scale.setScalar(1.18);
       lantern.position.set(-1.55, 0, topZ - 0.15);
@@ -1439,9 +1533,8 @@ function createSceneContext(stageEl) {
 
       const koiTop = makeKoiFish(0xfacc15, 0xffffff);
       propsGroup.add(koiTop);
-      allActors.push({ stationIndex, kind: 'koi', m: koiTop, cx: 0.15, cz: topZ - 0.15, rx: 1.05, rz: 0.42, speed: 0.78, phase: 1.0 });
+      allActors.push({ stationKey, kind: 'koi', m: koiTop, cx: 0.15, cz: topZ - 0.15, rx: 1.05, rz: 0.42, speed: 0.78, phase: 1.0 });
 
-      // Bottom (+z): Stacked Zen stones + lily pad + bonsai stones
       const stones = makeZenStones();
       stones.scale.setScalar(1.3);
       stones.position.set(1.65, 0, botZ + 0.18);
@@ -1449,18 +1542,17 @@ function createSceneContext(stageEl) {
 
       const koiBot = makeKoiFish(0xf97316, 0x1f2937);
       propsGroup.add(koiBot);
-      allActors.push({ stationIndex, kind: 'koi', m: koiBot, cx: 0.0, cz: botZ + 0.18, rx: 1.0, rz: 0.35, speed: -0.72, phase: 0.5 });
+      allActors.push({ stationKey, kind: 'koi', m: koiBot, cx: 0.0, cz: botZ + 0.18, rx: 1.0, rz: 0.35, speed: -0.72, phase: 0.5 });
 
       const koiL = makeKoiFish(0xf97316, 0xffffff);
       propsGroup.add(koiL);
-      allActors.push({ stationIndex, kind: 'koi', m: koiL, cx: -sideX - 0.25, cz: 0.45, rx: 0.65, rz: 1.05, speed: 0.85, phase: 0 });
+      allActors.push({ stationKey, kind: 'koi', m: koiL, cx: -sideX - 0.25, cz: 0.45, rx: 0.65, rz: 1.05, speed: 0.85, phase: 0 });
 
       const koiR = makeKoiFish(0xef4444, 0xfef3c7);
       propsGroup.add(koiR);
-      allActors.push({ stationIndex, kind: 'koi', m: koiR, cx: sideX + 0.35, cz: 0.95, rx: 0.70, rz: 1.0, speed: -0.75, phase: 2.1 });
+      allActors.push({ stationKey, kind: 'koi', m: koiR, cx: sideX + 0.35, cz: 0.95, rx: 0.70, rz: 1.0, speed: -0.75, phase: 2.1 });
 
     } else if (theme.id === 'arcade') {
-      // Left & Right
       const cab = makeArcadeCabinet();
       cab.scale.setScalar(1.15);
       cab.position.set(-sideX - 0.35, 0, -1.35);
@@ -1482,9 +1574,8 @@ function createSceneContext(stageEl) {
       bot.root.position.set(sideX + 0.25, 0, 1.55);
       bot.root.rotation.y = -0.6;
       propsGroup.add(bot.root);
-      allActors.push({ stationIndex, kind: 'wave', f: bot, y: 0, phase: 0.6 });
+      allActors.push({ stationKey, kind: 'wave', f: bot, y: 0, phase: 0.6 });
 
-      // Top (-z): Twin synthwave speakers + floating glowing holo-crystal
       const spkL = makeSynthSpeaker();
       spkL.position.set(-1.55, 0, topZ - 0.15);
       spkL.rotation.y = 0.25;
@@ -1495,7 +1586,6 @@ function createSceneContext(stageEl) {
       spkR.rotation.y = -0.25;
       propsGroup.add(spkR);
 
-      // Bottom (+z): Retro gamepad + neon cyber bot
       const pad = makeGamepad();
       pad.scale.setScalar(1.12);
       pad.position.set(-1.25, 0, botZ + 0.18);
@@ -1507,7 +1597,7 @@ function createSceneContext(stageEl) {
       bot2.root.position.set(1.75, 0, botZ + 0.18);
       bot2.root.rotation.y = -2.4;
       propsGroup.add(bot2.root);
-      allActors.push({ stationIndex, kind: 'wave', f: bot2, y: 0, phase: 1.9 });
+      allActors.push({ stationKey, kind: 'wave', f: bot2, y: 0, phase: 1.9 });
 
       [[-sideX - 0.45, 0.95, 0.25, 0x22d3ee, 0.2], [0, 0.95, topZ - 0.15, 0xec4899, 1.1], [sideX + 0.55, 0.88, 0.05, 0xec4899, 1.8]].forEach(([cx, cy, cz, col, ph]) => {
         const crys = new THREE.Mesh(
@@ -1516,11 +1606,10 @@ function createSceneContext(stageEl) {
         );
         crys.position.set(cx, cy, cz);
         propsGroup.add(crys);
-        allActors.push({ stationIndex, kind: 'spinFloat', m: crys, x: cx, y: cy, phase: ph });
+        allActors.push({ stationKey, kind: 'spinFloat', m: crys, x: cx, y: cy, phase: ph });
       });
 
     } else if (theme.id === 'bricks') {
-      // Left & Right
       const b1 = makeToyBrick(1.3, 0.42, 1.3, 0x2563eb, 3, 3);
       b1.position.set(-sideX - 0.30, 0, -1.45);
       propsGroup.add(b1);
@@ -1550,9 +1639,8 @@ function createSceneContext(stageEl) {
       balloon.scale.setScalar(1.15);
       balloon.position.set(sideX + 0.40, 0.95, -1.15);
       propsGroup.add(balloon);
-      allActors.push({ stationIndex, kind: 'spinFloat', m: balloon, x: sideX + 0.40, y: 0.95, phase: 0.4 });
+      allActors.push({ stationKey, kind: 'spinFloat', m: balloon, x: sideX + 0.40, y: 0.95, phase: 0.4 });
 
-      // Top (-z): Colorful brick train + yellow brick stack
       const train = makeBrickTrain();
       train.scale.setScalar(1.12);
       train.position.set(-0.35, 0, topZ - 0.15);
@@ -1564,7 +1652,6 @@ function createSceneContext(stageEl) {
       topBlock.rotation.y = -0.25;
       propsGroup.add(topBlock);
 
-      // Bottom (+z): Scattered primary-color toy bricks
       const bb1 = makeToyBrick(1.1, 0.30, 0.56, 0xdc2626, 3, 2);
       bb1.position.set(-1.55, 0, botZ + 0.18);
       bb1.rotation.y = 0.25;
@@ -1576,16 +1663,15 @@ function createSceneContext(stageEl) {
       propsGroup.add(bb2);
 
     } else if (theme.id === 'steampunk') {
-      // Left & Right
       const g1 = makeGear(0.75, 12, 0.14, 0xc9963b);
       g1.position.set(-sideX - 0.25, 0.08, 1.35);
       propsGroup.add(g1);
-      allActors.push({ stationIndex, kind: 'spinY', m: g1, speed: 0.75 });
+      allActors.push({ stationKey, kind: 'spinY', m: g1, speed: 0.75 });
 
       const g2 = makeGear(0.48, 8, 0.14, 0x9c6b27);
       g2.position.set(-sideX - 0.95, 0.08, 0.35);
       propsGroup.add(g2);
-      allActors.push({ stationIndex, kind: 'spinY', m: g2, speed: -1.15 });
+      allActors.push({ stationKey, kind: 'spinY', m: g2, speed: -1.15 });
 
       const scope = makeBrassTelescope();
       scope.scale.setScalar(1.18);
@@ -1601,26 +1687,24 @@ function createSceneContext(stageEl) {
       const g3 = makeGear(0.68, 10, 0.14, 0xd4a348);
       g3.position.set(sideX + 0.35, 0.08, 1.45);
       propsGroup.add(g3);
-      allActors.push({ stationIndex, kind: 'spinY', m: g3, speed: -0.65 });
+      allActors.push({ stationKey, kind: 'spinY', m: g3, speed: -0.65 });
 
       const ledger = makeBook(1.45, 0.32, 1.05, 0x7c2d12);
       ledger.position.set(sideX + 0.35, 0.16, 0.10);
       ledger.rotation.y = -0.22;
       propsGroup.add(ledger);
 
-      // Top (-z): Floating Steampunk Airship + interlocking brass gear
       const airship = makeMiniAirship();
       airship.scale.setScalar(1.22);
       airship.position.set(0.35, 0.75, topZ - 0.15);
       propsGroup.add(airship);
-      allActors.push({ stationIndex, kind: 'plane', m: airship, x: 0.35, y: 0.75, phase: 0.5 });
+      allActors.push({ stationKey, kind: 'plane', m: airship, x: 0.35, y: 0.75, phase: 0.5 });
 
       const topGear = makeGear(0.62, 10, 0.14, 0xc9963b);
       topGear.position.set(-1.55, 0.08, topZ - 0.12);
       propsGroup.add(topGear);
-      allActors.push({ stationIndex, kind: 'spinY', m: topGear, speed: 0.85 });
+      allActors.push({ stationKey, kind: 'spinY', m: topGear, speed: 0.85 });
 
-      // Bottom (+z): Brass compass + spinning gear
       const compass = makeBrassCompass();
       compass.scale.setScalar(1.15);
       compass.position.set(-1.45, 0, botZ + 0.18);
@@ -1629,10 +1713,9 @@ function createSceneContext(stageEl) {
       const botGear = makeGear(0.55, 9, 0.14, 0xb88635);
       botGear.position.set(1.55, 0.08, botZ + 0.16);
       propsGroup.add(botGear);
-      allActors.push({ stationIndex, kind: 'spinY', m: botGear, speed: -0.9 });
+      allActors.push({ stationKey, kind: 'spinY', m: botGear, speed: -0.9 });
 
     } else if (theme.id === 'alpine') {
-      // Left & Right
       const cabin = makeMiniCabin();
       cabin.scale.setScalar(1.18);
       cabin.position.set(-sideX - 0.35, 0, -1.35);
@@ -1644,7 +1727,7 @@ function createSceneContext(stageEl) {
       snowman.position.set(-sideX - 0.15, 0, 1.75);
       snowman.rotation.y = 0.65;
       propsGroup.add(snowman);
-      allActors.push({ stationIndex, kind: 'hop', m: snowman, y: 0, phase: 0.5 });
+      allActors.push({ stationKey, kind: 'hop', m: snowman, y: 0, phase: 0.5 });
 
       const pine1 = makeSnowPine(1.22);
       pine1.position.set(sideX + 0.40, 0, -1.45);
@@ -1663,12 +1746,11 @@ function createSceneContext(stageEl) {
       cocoa.position.set(sideX + 0.25, 0, 0.65);
       propsGroup.add(cocoa);
 
-      // Top (-z): Cozy campfire + snowy pine grove
       const fire = makeCampfire();
       fire.root.scale.setScalar(1.25);
       fire.root.position.set(0.0, 0, topZ - 0.15);
       propsGroup.add(fire.root);
-      allActors.push({ stationIndex, kind: 'flicker', m: fire.flame, phase: 0.2 });
+      allActors.push({ stationKey, kind: 'flicker', m: fire.flame, phase: 0.2 });
 
       const topPineL = makeSnowPine(1.05);
       topPineL.position.set(-1.65, 0, topZ - 0.20);
@@ -1678,7 +1760,6 @@ function createSceneContext(stageEl) {
       topPineR.position.set(1.65, 0, topZ - 0.20);
       propsGroup.add(topPineR);
 
-      // Bottom (+z): Gift boxes + cute hopping snowman
       const gift1 = makeGiftBox(0xdc2626, 0xfacc15);
       gift1.position.set(-1.55, 0, botZ + 0.18);
       gift1.rotation.y = 0.28;
@@ -1690,17 +1771,81 @@ function createSceneContext(stageEl) {
       gift2.rotation.y = -0.35;
       propsGroup.add(gift2);
 
-      // Drifting 3D snowflakes all around
-      [
-        [-sideX - 0.4, 1.1, 0.2, 0.3],
-        [sideX + 0.5, 1.2, 0.4, 1.4],
-        [-0.9, 1.1, topZ - 0.1, 2.2],
-        [0.9, 1.0, botZ + 0.1, 3.5]
-      ].forEach(([fx, fy, fz, ph]) => {
+      [[-sideX - 0.4, 1.1, 0.2, 0.3], [sideX + 0.5, 1.2, 0.4, 1.4], [-0.9, 1.1, topZ - 0.1, 2.2], [0.9, 1.0, botZ + 0.1, 3.5]].forEach(([fx, fy, fz, ph]) => {
         const flake = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), stdMat(0xffffff, 0.4, 0.1));
         flake.position.set(fx, fy, fz);
         propsGroup.add(flake);
-        allActors.push({ stationIndex, kind: 'spinFloat', m: flake, x: fx, y: fy, phase: ph });
+        allActors.push({ stationKey, kind: 'spinFloat', m: flake, x: fx, y: fy, phase: ph });
+      });
+
+    } else if (theme.id === 'currency_vault') {
+      // Dedicated Global Mint Vault 4-side 3D props!
+      const bar1 = makeGoldBar();
+      bar1.position.set(-sideX - 0.35, 0.12, -1.25);
+      bar1.rotation.y = 0.45;
+      propsGroup.add(bar1);
+
+      const bar2 = makeGoldBar();
+      bar2.position.set(-sideX - 0.15, 0.12, -0.55);
+      bar2.rotation.y = 0.35;
+      propsGroup.add(bar2);
+
+      const barTop = makeGoldBar();
+      barTop.position.set(-sideX - 0.25, 0.36, -0.90);
+      barTop.rotation.y = 0.40;
+      propsGroup.add(barTop);
+
+      const coinsL = makeCoinStack(8, 0xfacc15);
+      coinsL.position.set(-sideX - 0.20, 0, 1.55);
+      propsGroup.add(coinsL);
+
+      const coinsL2 = makeCoinStack(5, 0xe2e8f0);
+      coinsL2.position.set(-sideX + 0.35, 0, 2.05);
+      propsGroup.add(coinsL2);
+
+      const globe = makeForexGlobe();
+      globe.root.scale.setScalar(1.22);
+      globe.root.position.set(sideX + 0.35, 0, -1.35);
+      propsGroup.add(globe.root);
+      allActors.push({ stationKey, kind: 'spinY', m: globe.orb, speed: 0.65 });
+
+      const cash1 = makeCashBundle();
+      cash1.position.set(sideX + 0.35, 0, 1.35);
+      cash1.rotation.y = -0.25;
+      propsGroup.add(cash1);
+
+      const cash2 = makeCashBundle();
+      cash2.position.set(sideX + 0.30, 0.28, 1.30);
+      cash2.rotation.y = 0.15;
+      propsGroup.add(cash2);
+
+      // Top (-z): Steel Bank Vault Door + Gold Bars
+      const vault = makeVaultDoor();
+      vault.root.scale.setScalar(1.12);
+      vault.root.position.set(-0.20, 0, topZ - 0.25);
+      propsGroup.add(vault.root);
+      allActors.push({ stationKey, kind: 'spinZ', m: vault.wheel, speed: 0.7 });
+
+      const topCoins = makeCoinStack(6, 0xfacc15);
+      topCoins.position.set(1.65, 0, topZ - 0.12);
+      propsGroup.add(topCoins);
+
+      // Bottom (+z): Cash bundle + coin stack + floating spinning gold coins
+      const botCash = makeCashBundle();
+      botCash.position.set(-1.45, 0, botZ + 0.18);
+      botCash.rotation.y = 0.22;
+      propsGroup.add(botCash);
+
+      const botCoins = makeCoinStack(7, 0xf5b700);
+      botCoins.position.set(1.55, 0, botZ + 0.18);
+      propsGroup.add(botCoins);
+
+      [[-sideX - 0.35, 1.05, 0.35, 0.3], [sideX + 0.45, 1.0, 0.15, 1.8]].forEach(([cx, cy, cz, ph]) => {
+        const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.06, 16), stdMat(0xfacc15, 0.2, 0.88));
+        coin.rotation.x = Math.PI / 2;
+        coin.position.set(cx, cy, cz);
+        propsGroup.add(coin);
+        allActors.push({ stationKey, kind: 'spinFloat', m: coin, x: cx, y: cy, phase: ph });
       });
     }
   }
@@ -1708,91 +1853,129 @@ function createSceneContext(stageEl) {
   THEMES.forEach((theme, idx) => {
     const x = idx * STATION_SPACING;
     const stationRoot = new THREE.Group();
-    stationRoot.position.x = x;
+    stationRoot.position.set(x, 0, 0);
     scene.add(stationRoot);
 
     const calcParts = buildThemedCalculator(theme, stationRoot, idx);
     buildStationEnvironment(theme, stationRoot, idx);
 
-    stations.push({
-      index: idx,
-      x,
-      theme,
-      root: stationRoot,
-      ...calcParts
-    });
+    stations.push({ index: idx, x, theme, root: stationRoot, ...calcParts });
   });
 
+  // Build dedicated Currency Mint Vault station on the vertical axis (world -Z).
+  const fxRoot = new THREE.Group();
+  fxRoot.position.set(0, 0, CURRENCY_Z_OFFSET);
+  scene.add(fxRoot);
+  const fxParts = buildThemedCalculator(CURRENCY_THEME, fxRoot, 'currency');
+  buildStationEnvironment(CURRENCY_THEME, fxRoot, 'currency');
+  const currencyStation = {
+    index: 'currency',
+    z: CURRENCY_Z_OFFSET,
+    theme: CURRENCY_THEME,
+    root: fxRoot,
+    ...fxParts
+  };
+
+  function drawSingleLcd(st, topLine, mainLine) {
+    const { lcdCanvas, lcdCtx, lcdTex, theme } = st;
+    const w = lcdCanvas.width;
+    const h = lcdCanvas.height;
+    const c = theme.lcd;
+
+    lcdCtx.fillStyle = c.bg;
+    lcdCtx.fillRect(0, 0, w, h);
+
+    lcdCtx.strokeStyle = c.border;
+    lcdCtx.lineWidth = 6;
+    lcdCtx.strokeRect(4, 4, w - 8, h - 8);
+
+    const sheen = lcdCtx.createLinearGradient(0, 0, w * 0.6, h);
+    sheen.addColorStop(0, c.sheen);
+    sheen.addColorStop(0.5, 'rgba(255,255,255,0)');
+    lcdCtx.fillStyle = sheen;
+    lcdCtx.fillRect(0, 0, w, h);
+
+    lcdCtx.fillStyle = c.expr;
+    lcdCtx.textAlign = 'right';
+    lcdCtx.font = '600 28px "JetBrains Mono", monospace';
+    lcdCtx.fillText(topLine.slice(-30), w - 26, 66);
+
+    lcdCtx.fillStyle = c.val;
+    const len = mainLine.length;
+    const size = len > 13 ? 56 : (len > 10 ? 70 : 92);
+    lcdCtx.font = `700 ${size}px "JetBrains Mono", monospace`;
+    lcdCtx.fillText(mainLine, w - 26, 188);
+
+    lcdTex.needsUpdate = true;
+  }
+
   function drawLcd() {
-    stations.forEach((st) => {
-      const { lcdCanvas, lcdCtx, lcdTex, theme } = st;
-      const w = lcdCanvas.width;
-      const h = lcdCanvas.height;
-      const c = theme.lcd;
-
-      lcdCtx.fillStyle = c.bg;
-      lcdCtx.fillRect(0, 0, w, h);
-
-      lcdCtx.strokeStyle = c.border;
-      lcdCtx.lineWidth = 6;
-      lcdCtx.strokeRect(4, 4, w - 8, h - 8);
-
-      const sheen = lcdCtx.createLinearGradient(0, 0, w * 0.6, h);
-      sheen.addColorStop(0, c.sheen);
-      sheen.addColorStop(0.5, 'rgba(255,255,255,0)');
-      lcdCtx.fillStyle = sheen;
-      lcdCtx.fillRect(0, 0, w, h);
-
-      lcdCtx.fillStyle = c.expr;
-      lcdCtx.textAlign = 'right';
-      lcdCtx.font = '500 28px "JetBrains Mono", monospace';
-      lcdCtx.fillText(calc.expr.slice(-28), w - 26, 66);
-
-      lcdCtx.fillStyle = c.val;
-      const size = calc.value.length > 10 ? 72 : 96;
-      lcdCtx.font = `700 ${size}px "JetBrains Mono", monospace`;
-      lcdCtx.fillText(calc.value, w - 26, 188);
-
-      lcdTex.needsUpdate = true;
-    });
+    stations.forEach((st) => drawSingleLcd(st, calc.expr, calc.value));
+    const fxTop = `${calc.value} ${fxState.from} → ${fxState.to}`;
+    const fxVal = formatCurrencyDisplay(calc.value);
+    drawSingleLcd(currencyStation, fxTop, fxVal);
   }
 
   let camDist = 11.8;
   let currentCamX = 0;
+  let currentCamZ = 0;
   const tmpColorA = new THREE.Color();
   const tmpColorB = new THREE.Color();
+  const tmpAmb = new THREE.Color();
+  const tmpSun = new THREE.Color();
+  const tmpFill = new THREE.Color();
 
-  function setCameraX(x) {
+  // Smoothly positions camera along X (themes) and Z/screen-Y (Currency Mode) and blends lighting.
+  function setCameraPos(x, z) {
     currentCamX = x;
-    camera.position.set(x, camDist * 0.92, camDist * 0.39);
-    camera.lookAt(x, 0, 0.15);
+    currentCamZ = z;
+    camera.position.set(x, camDist * 0.92, z + camDist * 0.39);
+    camera.lookAt(x, 0, z + 0.15);
 
-    sun.position.set(x + 6.5, 13, 5.5);
-    sun.target.position.set(x, 0, 0);
+    sun.position.set(x + 6.5, 13, z + 5.5);
+    sun.target.position.set(x, 0, z);
     sun.target.updateMatrixWorld();
-    fill.position.set(x - 7, 6, -5);
+    fill.position.set(x - 7, 6, z - 5);
 
+    // 1. Horizontal theme blend along X
     const pos = Math.max(0, Math.min(THEMES.length - 1, x / STATION_SPACING));
     const i0 = Math.floor(pos);
     const i1 = Math.min(THEMES.length - 1, i0 + 1);
-    const f = pos - i0;
+    const fx = pos - i0;
     const t0 = THEMES[i0];
     const t1 = THEMES[i1];
 
-    tmpColorA.setHex(t0.ambientColor);
-    tmpColorB.setHex(t1.ambientColor);
-    ambient.color.copy(tmpColorA).lerp(tmpColorB, f);
-    ambient.intensity = t0.ambientInt + (t1.ambientInt - t0.ambientInt) * f;
+    tmpAmb.setHex(t0.ambientColor).lerp(tmpColorB.setHex(t1.ambientColor), fx);
+    let ambI = t0.ambientInt + (t1.ambientInt - t0.ambientInt) * fx;
 
-    tmpColorA.setHex(t0.sunColor);
-    tmpColorB.setHex(t1.sunColor);
-    sun.color.copy(tmpColorA).lerp(tmpColorB, f);
-    sun.intensity = t0.sunInt + (t1.sunInt - t0.sunInt) * f;
+    tmpSun.setHex(t0.sunColor).lerp(tmpColorB.setHex(t1.sunColor), fx);
+    let sunI = t0.sunInt + (t1.sunInt - t0.sunInt) * fx;
 
-    tmpColorA.setHex(t0.fillColor);
-    tmpColorB.setHex(t1.fillColor);
-    fill.color.copy(tmpColorA).lerp(tmpColorB, f);
-    fill.intensity = t0.fillInt + (t1.fillInt - t0.fillInt) * f;
+    tmpFill.setHex(t0.fillColor).lerp(tmpColorB.setHex(t1.fillColor), fx);
+    let fillI = t0.fillInt + (t1.fillInt - t0.fillInt) * fx;
+
+    // 2. Vertical mode blend toward Currency Vault along -Z
+    const fz = Math.max(0, Math.min(1, z / CURRENCY_Z_OFFSET));
+    if (fz > 0) {
+      tmpColorA.setHex(CURRENCY_THEME.ambientColor);
+      tmpAmb.lerp(tmpColorA, fz);
+      ambI += (CURRENCY_THEME.ambientInt - ambI) * fz;
+
+      tmpColorA.setHex(CURRENCY_THEME.sunColor);
+      tmpSun.lerp(tmpColorA, fz);
+      sunI += (CURRENCY_THEME.sunInt - sunI) * fz;
+
+      tmpColorA.setHex(CURRENCY_THEME.fillColor);
+      tmpFill.lerp(tmpColorA, fz);
+      fillI += (CURRENCY_THEME.fillInt - fillI) * fz;
+    }
+
+    ambient.color.copy(tmpAmb);
+    ambient.intensity = ambI;
+    sun.color.copy(tmpSun);
+    sun.intensity = sunI;
+    fill.color.copy(tmpFill);
+    fill.intensity = fillI;
   }
 
   function fitCamera() {
@@ -1807,11 +1990,11 @@ function createSceneContext(stageEl) {
     const distW = ((BODY_W + 3.6) * 1.15) / (2 * Math.tan(fov / 2) * camera.aspect);
     camDist = Math.max(distH, distW, 11.4);
 
-    setCameraX(currentCamX);
+    setCameraPos(currentCamX, currentCamZ);
   }
 
   drawLcd();
   fitCamera();
 
-  return { scene, camera, renderer, stations, allActors, drawLcd, fitCamera, setCameraX };
+  return { scene, camera, renderer, stations, currencyStation, allActors, drawLcd, fitCamera, setCameraPos };
 }
