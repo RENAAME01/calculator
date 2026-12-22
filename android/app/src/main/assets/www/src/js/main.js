@@ -16,6 +16,12 @@ window.addEventListener('DOMContentLoaded', () => {
   const fxRateText = document.getElementById('fx-rate-text');
   const fxStatusBadge = document.getElementById('fx-status-badge');
   const toastEl = document.getElementById('toast');
+  const downloadApkBtn = document.getElementById('download-apk-btn');
+
+  // Hide the Download for Android button inside the Android WebView app.
+  if (downloadApkBtn && window.location.hostname === 'appassets.androidplatform.net') {
+    downloadApkBtn.classList.add('hidden');
+  }
 
   const ctx = createSceneContext(stage);
   const { scene, camera, renderer, stations, currencyStation, allActors, drawLcd, fitCamera, setCameraPos } = ctx;
