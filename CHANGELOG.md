@@ -2,6 +2,20 @@
 
 All notable changes to **GOD CALCULATOR** are documented here.
 
+## [3.0.0] - 2026-12-23
+
+### Added
+- **3D Birthday & Age Calculator (`Starlight Birthday Lounge`):** Added a dedicated third vertical Y-axis 3D world (`+Z`) with a royal indigo & rose-gold console, 3D birthday cakes with flickering candles, floating party balloons, gift boxes, party hats, a full-size high-legibility 3D display (exact age in years/months/days, born weekday, zodiac sign, next birthday countdown, and total days/weeks/months/hours lived), a single wide 3D `COPY AGE` button, and a clear `Select Date of Birth` picker.
+- **Custom 3D Currency Converter Terminal:** Replaced the standard 4×5 calculator grid in Currency Mode with a bespoke emerald-and-gold 3D banking terminal featuring a dual-card 3D Forex LCD (`FROM`, live rate + status divider, `TO`), a slim 3D quick-amount preset bar (`100`, `500`, `1K`, `5K`), and a clean 4×4 converter keypad (`⇄`, `⌫`, `C`, double-wide `0`, `COPY`).
+- **Responsive "Download for Android" Button:** Added a theme-matched top-right APK download button (`Download for Android` on desktop, compact `APK` on mobile, hidden inside Android WebView).
+- **Custom Web & Android App Icons:** Added matching SVG/PNG favicons (`16px`, `32px`, `180px`, `512px`) and Android adaptive + mipmap launcher icons across all densities (`mdpi`–`xxxhdpi`).
+
+### Changed
+- **Rebranded to GOD CALCULATOR:** Updated project name, titles, metadata, Android app label, workflows, and documentation everywhere.
+- **Seamless 3D Transitions:** Replaced per-station floor planes with a single continuous `sharedGround` that smoothly interpolates floor color, roughness, metalness, and lighting across all 7 horizontal themes and both vertical Y-axis worlds (zero hard seam/cut).
+- **Offline Asset Bundling & Stability:** Bundled Three.js `r128` locally (`src/vendor/three.min.js`) and compiled Tailwind CSS (`dist/output.css`), added `AbortController` timeouts + rate validation in `currency.js`, repeat-equals & `1e13` scientific notation in `calculator.js`, and throttled `pointermove` raycasting in `main.js`.
+- Synced all updated web assets into `android/app/src/main/assets/www/` and bumped version to `v3.0.0` (`versionCode 14`).
+
 ## [2.5.1] - 2026-12-21
 
 ### Changed

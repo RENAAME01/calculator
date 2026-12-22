@@ -1,9 +1,9 @@
-# GOD CALCULATOR (v2.5.1)
+# GOD CALCULATOR (v3.0.0)
 
 Interactive 7-world 3D standard calculator & live **Currency Converter** built with Three.js and Tailwind CSS — **available on Web and Android**.
 
 - **Live Demo:** [calculator.karannegi.com](https://calculator.karannegi.com/)
-- **Android APK:** Download `GOD-CALCULATOR-v2.5.1.apk` from the **Releases** section on the right sidebar.
+- **Android APK:** Download `GOD-CALCULATOR-v3.0.0.apk` from the **Releases** section on the right sidebar.
 
 ## Live Demo
 
@@ -40,7 +40,7 @@ Add `light-mode.png` and `dark-mode.png` inside `screenshots/` to showcase the w
 ## Project Structure
 
 ```
-god-calculator-v2.5.1/
+god-calculator-v3.0.0/
 ├── index.html
 ├── package.json
 ├── tailwind.config.js
@@ -88,7 +88,7 @@ npm run build:css
 
 ## Download or Build Android APK
 
-- **Direct Download:** Open **Releases** on the right side of this repository and download `GOD-CALCULATOR-v2.5.1.apk`.
+- **Direct Download:** Open **Releases** on the right side of this repository and download `GOD-CALCULATOR-v3.0.0.apk`.
 - **GitHub Actions:** Pushing to `main` or `master` automatically compiles and publishes the latest APK to **Releases**.
 - **Android Studio:** Open `android/`, sync Gradle, and run **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
 
