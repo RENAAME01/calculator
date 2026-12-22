@@ -3,13 +3,64 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Calculator chassis (safe-zone centered 28..80 x 20..88) -->
+    <path
+        android:fillColor="#34383E"
+        android:strokeColor="#52575E"
+        android:strokeWidth="1.4"
+        android:pathData="M34,20h40a7,7 0 0,1 7,7v54a7,7 0 0,1 -7,7h-40a7,7 0 0,1 -7,-7v-54a7,7 0 0,1 7,-7z" />
+
+    <!-- Subtle gold solar strip -->
+    <path
+        android:fillColor="#D4A348"
+        android:pathData="M59,25.5h5v2h-5z M65.5,25.5h5v2h-5z M72,25.5h4v2h-4z" />
+
+    <!-- LCD bezel & sage screen -->
+    <path
+        android:fillColor="#16181A"
+        android:pathData="M35,31h38a3,3 0 0,1 3,3v12a3,3 0 0,1 -3,3h-38a3,3 0 0,1 -3,-3v-12a3,3 0 0,1 3,-3z" />
     <path
         android:fillColor="#8FA382"
-        android:pathData="M30,28h48a4,4 0 0,1 4,4v14a4,4 0 0,1 -4,4h-48a4,4 0 0,1 -4,-4v-14a4,4 0 0,1 4,-4z" />
+        android:pathData="M36.5,32.5h35a2,2 0 0,1 2,2v9a2,2 0 0,1 -2,2h-35a2,2 0 0,1 -2,-2v-9a2,2 0 0,1 2,-2z" />
+    <!-- LCD readout "0" -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#1E2A19"
+        android:strokeWidth="1.6"
+        android:pathData="M65.5,35.5h4a1.5,1.5 0 0,1 1.5,1.5v4a1.5,1.5 0 0,1 -1.5,1.5h-4a1.5,1.5 0 0,1 -1.5,-1.5v-4a1.5,1.5 0 0,1 1.5,-1.5z" />
+
+    <!-- Row 1 keys -->
+    <path
+        android:fillColor="#6B4234"
+        android:pathData="M35,54h9a2.2,2.2 0 0,1 2.2,2.2v4.6a2.2,2.2 0 0,1 -2.2,2.2h-9a2.2,2.2 0 0,1 -2.2,-2.2v-4.6a2.2,2.2 0 0,1 2.2,-2.2z" />
     <path
         android:fillColor="#F4F4F0"
-        android:pathData="M30,58h12v10h-12z M48,58h12v10h-12z M30,72h12v10h-12z M48,72h12v10h-12z" />
+        android:pathData="M49.5,54h9a2.2,2.2 0 0,1 2.2,2.2v4.6a2.2,2.2 0 0,1 -2.2,2.2h-9a2.2,2.2 0 0,1 -2.2,-2.2v-4.6a2.2,2.2 0 0,1 2.2,-2.2z" />
+    <path
+        android:fillColor="#9A7943"
+        android:pathData="M64,54h9a2.2,2.2 0 0,1 2.2,2.2v4.6a2.2,2.2 0 0,1 -2.2,2.2h-9a2.2,2.2 0 0,1 -2.2,-2.2v-4.6a2.2,2.2 0 0,1 2.2,-2.2z" />
+
+    <!-- Row 2 keys -->
+    <path
+        android:fillColor="#F4F4F0"
+        android:pathData="M35,65.5h9a2.2,2.2 0 0,1 2.2,2.2v4.6a2.2,2.2 0 0,1 -2.2,2.2h-9a2.2,2.2 0 0,1 -2.2,-2.2v-4.6a2.2,2.2 0 0,1 2.2,-2.2z" />
+    <path
+        android:fillColor="#F4F4F0"
+        android:pathData="M49.5,65.5h9a2.2,2.2 0 0,1 2.2,2.2v4.6a2.2,2.2 0 0,1 -2.2,2.2h-9a2.2,2.2 0 0,1 -2.2,-2.2v-4.6a2.2,2.2 0 0,1 2.2,-2.2z" />
+
+    <!-- Row 3 keys -->
+    <path
+        android:fillColor="#F4F4F0"
+        android:pathData="M35,77h9a2.2,2.2 0 0,1 2.2,2.2v3.6a2.2,2.2 0 0,1 -2.2,2.2h-9a2.2,2.2 0 0,1 -2.2,-2.2v-3.6a2.2,2.2 0 0,1 2.2,-2.2z" />
+    <path
+        android:fillColor="#F4F4F0"
+        android:pathData="M49.5,77h9a2.2,2.2 0 0,1 2.2,2.2v3.6a2.2,2.2 0 0,1 -2.2,2.2h-9a2.2,2.2 0 0,1 -2.2,-2.2v-3.6a2.2,2.2 0 0,1 2.2,-2.2z" />
+
+    <!-- Tall burnt-orange Equals key -->
     <path
         android:fillColor="#EB5E28"
-        android:pathData="M66,58h16v24h-16z" />
+        android:pathData="M64,65.5h9a2.5,2.5 0 0,1 2.5,2.5v14.5a2.5,2.5 0 0,1 -2.5,2.5h-9a2.5,2.5 0 0,1 -2.5,-2.5v-14.5a2.5,2.5 0 0,1 2.5,-2.5z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M65.2,72.8h6.6v1.6h-6.6z M65.2,76.4h6.6v1.6h-6.6z" />
 </vector>
