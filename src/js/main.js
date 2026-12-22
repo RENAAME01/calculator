@@ -1,4 +1,4 @@
-// Connects Calculator & Currency modes, X/Y ease-in-out camera glides, live FX UI, and 3D render loop.
+// Connects Calculator, Currency & Birthday modes, X/Y ease-in-out camera glides, and 3D render loop.
 window.addEventListener('DOMContentLoaded', () => {
   const stage = document.getElementById('stage');
   const copyBtn = document.getElementById('copy-btn');
@@ -8,13 +8,14 @@ window.addEventListener('DOMContentLoaded', () => {
   const themeCounterEl = document.getElementById('theme-counter');
   const modeCalcBtn = document.getElementById('mode-calc-btn');
   const modeFxBtn = document.getElementById('mode-fx-btn');
-  const fxPanel = document.getElementById('fx-panel');
+  const modeBdayBtn = document.getElementById('mode-bday-btn');
+  const calcFooter = document.getElementById('calc-footer');
+  const fxBar = document.getElementById('fx-bar');
   const fxFromEl = document.getElementById('fx-from');
   const fxToEl = document.getElementById('fx-to');
-  const fxSwapTop = document.getElementById('fx-swap-top');
-  const fxSwapBottom = document.getElementById('fx-swap-bottom');
-  const fxRateText = document.getElementById('fx-rate-text');
-  const fxStatusBadge = document.getElementById('fx-status-badge');
+  const fxSwapBtn = document.getElementById('fx-swap-btn');
+  const bdayBar = document.getElementById('bday-bar');
+  const bdayPicker = document.getElementById('bday-picker');
   const toastEl = document.getElementById('toast');
   const downloadApkBtn = document.getElementById('download-apk-btn');
 
@@ -24,9 +25,11 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   const ctx = createSceneContext(stage);
-  const { scene, camera, renderer, stations, currencyStation, allActors, drawLcd, fitCamera, setCameraPos } = ctx;
+  const { scene, camera, renderer, stations, currencyStation, birthdayStation, allActors, drawLcd, fitCamera, setCameraPos } = ctx;
 
-  let activeMode = 'calc'; // 'calc' | 'currency'
+  let activeMode = 'calc'; // 'calc' | 'currency' | 'birthday'
+  let fxAmount = '100';
+  let fxSwapTurns = 0;
   let activeThemeIdx = 0;
   try {
     const saved = parseInt(localStorage.getItem('desk_calc_theme_idx'), 10);
@@ -51,16 +54,65 @@ window.addEventListener('DOMContentLoaded', () => {
   function updateFxHud() {
     fxFromEl.value = fxState.from;
     fxToEl.value = fxState.to;
-    fxRateText.textContent = getUnitRateText();
-    fxStatusBadge.textContent = fxState.status;
-    if (fxState.status === 'Live') {
-      fxStatusBadge.className = 'px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300';
-    } else if (fxState.status === 'Cached') {
-      fxStatusBadge.className = 'px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300';
-    } else {
-      fxStatusBadge.className = 'px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-stone-500/30 text-stone-300';
+    drawLcd(fxAmount);
+  }
+
+  function pressFxInput(def) {
+    const id = def.id;
+    if (def.preset) {
+      fxAmount = def.preset;
+    } else if (id === 'SWAP') {
+      handleSwap();
+      return;
+    } else if (id === 'COPY') {
+      copyText(formatCurrencyDisplay(fxAmount));
+      startBounce();
+      return;
+    } else if (id === 'AC') {
+      fxAmount = '0';
+    } else if (id === 'DEL') {
+      fxAmount = fxAmount.length > 1 ? fxAmount.slice(0, -1) : '0';
+    } else if (id === '.') {
+      if (!fxAmount.includes('.') && fxAmount.length < 11) fxAmount += '.';
+    } else if (/^[0-9]$/.test(id)) {
+      if (fxAmount === '0') fxAmount = id;
+      else if (fxAmount.length < 12) fxAmount += id;
     }
-    drawLcd();
+    drawLcd(fxAmount);
+  }
+
+  function updateBdayHud() {
+    if (bdayPicker) {
+      const iso = getBirthdayIso();
+      if (iso) bdayPicker.value = iso;
+    }
+    drawLcd(fxAmount);
+  }
+
+  function pressBdayInput(def) {
+    const id = def.id;
+    if (def.field) {
+      selectBirthdayField(def.field);
+    } else if (id === 'STEP_UP') {
+      stepBirthdayField(1);
+    } else if (id === 'STEP_DN') {
+      stepBirthdayField(-1);
+    } else if (id === 'DEL') {
+      backspaceBirthday();
+    } else if (id === 'AC') {
+      clearBirthday();
+    } else if (id === 'NEXT') {
+      const order = ['day', 'month', 'year'];
+      const next = order[(order.indexOf(bdayState.activeField) + 1) % order.length];
+      selectBirthdayField(next);
+    } else if (id === 'COPY') {
+      copyText(formatBirthdaySummary());
+      startBounce();
+      return;
+    } else if (/^[0-9]$/.test(id)) {
+      inputBirthdayDigit(id);
+    }
+    updateBdayHud();
   }
 
   // Cubic ease-in-out curve for smooth camera gliding on both X (themes) and Y/-Z (currency mode).
@@ -131,47 +183,105 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function setFloatBarVisible(el, visible) {
+    if (!el) return;
+    if (visible) {
+      el.classList.remove('opacity-0', '-translate-y-2', 'pointer-events-none');
+      el.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+    } else {
+      el.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
+      el.classList.add('opacity-0', '-translate-y-2', 'pointer-events-none');
+    }
+  }
+
   function setMode(mode, animate) {
     if (activeMode === mode && animate) return;
     activeMode = mode;
     hovered = null;
     renderer.domElement.style.cursor = 'default';
 
+    const isCalc = mode === 'calc';
     const isFx = mode === 'currency';
-    modeCalcBtn.setAttribute('aria-selected', String(!isFx));
+    const isBday = mode === 'birthday';
+    modeCalcBtn.setAttribute('aria-selected', String(isCalc));
     modeFxBtn.setAttribute('aria-selected', String(isFx));
+    if (modeBdayBtn) modeBdayBtn.setAttribute('aria-selected', String(isBday));
 
+    const baseTab = 'px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all';
+    modeCalcBtn.className = isCalc
+      ? `${baseTab} bg-white text-stone-900 shadow-sm`
+      : `${baseTab} text-stone-300 hover:text-white`;
+    modeFxBtn.className = isFx
+      ? `${baseTab} bg-amber-400 text-stone-950 shadow-sm flex items-center gap-1`
+      : `${baseTab} text-stone-300 hover:text-white flex items-center gap-1`;
+    if (modeBdayBtn) {
+      modeBdayBtn.className = isBday
+        ? `${baseTab} bg-rose-400 text-stone-950 shadow-sm flex items-center gap-1`
+        : `${baseTab} text-stone-300 hover:text-white flex items-center gap-1`;
+    }
+
+    setFloatBarVisible(fxBar, isFx);
+    setFloatBarVisible(bdayBar, isBday);
+    if (calcFooter) {
+      if (isCalc) {
+        calcFooter.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+        calcFooter.classList.add('opacity-100', 'translate-y-0');
+      } else {
+        calcFooter.classList.remove('opacity-100', 'translate-y-0');
+        calcFooter.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+      }
+    }
+
+    const alignX = stations[activeThemeIdx].x;
     if (isFx) {
-      modeCalcBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all text-stone-300 hover:text-white';
-      modeFxBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-amber-400 text-stone-950 shadow-sm flex items-center gap-1.5';
-      fxPanel.classList.remove('hidden');
-      themeBtn.classList.add('hidden');
-      fxSwapBottom.classList.remove('hidden');
-      copyLabelEl.textContent = 'Copy Converted';
-      document.documentElement.style.background = CURRENCY_THEME.bgCss;
-      document.body.style.background = CURRENCY_THEME.bgCss;
-
-      // Align the Currency Vault station directly above the active calculator on the vertical Y-axis!
-      const alignX = stations[activeThemeIdx].x;
+      // Carry over a positive calculator value into the 3D Currency Terminal.
+      const calcNum = parseFloat(calc.value);
+      if (Number.isFinite(calcNum) && calcNum > 0) {
+        fxAmount = calc.value;
+      }
+      updateFxHud();
       currencyStation.root.position.x = alignX;
       startCameraGlide(alignX, CURRENCY_Z_OFFSET, animate);
       refreshLiveRates(false, updateFxHud);
+    } else if (isBday) {
+      updateBdayHud();
+      birthdayStation.root.position.x = alignX;
+      startCameraGlide(alignX, BIRTHDAY_Z_OFFSET, animate);
     } else {
-      modeCalcBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-white text-stone-900 shadow-sm';
-      modeFxBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all text-stone-300 hover:text-white flex items-center gap-1.5';
-      fxPanel.classList.add('hidden');
-      themeBtn.classList.remove('hidden');
-      fxSwapBottom.classList.add('hidden');
       copyLabelEl.textContent = 'Copy';
       updateThemeHud(activeThemeIdx);
-
-      startCameraGlide(stations[activeThemeIdx].x, 0, animate);
+      startCameraGlide(alignX, 0, animate);
     }
   }
 
   modeCalcBtn.addEventListener('click', () => setMode('calc', true));
   modeFxBtn.addEventListener('click', () => setMode('currency', true));
+  if (modeBdayBtn) modeBdayBtn.addEventListener('click', () => setMode('birthday', true));
   themeBtn.addEventListener('click', () => goToTheme(activeThemeIdx + 1, true));
+
+  if (bdayPicker) {
+    const todayIso = new Date().toISOString().split('T')[0];
+    bdayPicker.max = todayIso;
+    bdayPicker.min = '1900-01-01';
+    bdayPicker.addEventListener('change', () => {
+      if (setBirthdayFromIso(bdayPicker.value)) {
+        clickSound('fn');
+        drawLcd(fxAmount);
+        startBounce();
+      }
+    });
+    if (bdayBar) {
+      bdayBar.addEventListener('click', (e) => {
+        if (e.target === bdayPicker) return;
+        if (typeof bdayPicker.showPicker === 'function') {
+          try { bdayPicker.showPicker(); } catch (err) { bdayPicker.focus(); bdayPicker.click(); }
+        } else {
+          bdayPicker.focus();
+          bdayPicker.click();
+        }
+      });
+    }
+  }
 
   fxFromEl.addEventListener('change', () => {
     setCurrencyPair(fxFromEl.value, fxToEl.value);
@@ -185,12 +295,14 @@ window.addEventListener('DOMContentLoaded', () => {
 
   function handleSwap() {
     swapCurrencies();
+    fxSwapTurns += 1;
+    if (fxSwapBtn) fxSwapBtn.style.transform = `rotate(${fxSwapTurns * 180}deg)`;
+    clickSound('op');
     updateFxHud();
     startBounce();
   }
 
-  fxSwapTop.addEventListener('click', handleSwap);
-  fxSwapBottom.addEventListener('click', handleSwap);
+  if (fxSwapBtn) fxSwapBtn.addEventListener('click', handleSwap);
 
   const keyAnims = new Map();
   const bounce = { on: false, t: 0, dur: 0.72, dir: 1, stationKey: activeThemeIdx };
@@ -199,6 +311,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   goToTheme(activeThemeIdx, false);
   updateFxHud();
+  updateBdayHud();
   // Always fetch fresh live rates automatically on every page load.
   refreshLiveRates(true, updateFxHud);
 
@@ -213,14 +326,16 @@ window.addEventListener('DOMContentLoaded', () => {
     bounce.on = true;
     bounce.t = 0;
     bounce.dir *= -1;
-    bounce.stationKey = activeMode === 'currency' ? 'currency' : activeThemeIdx;
+    bounce.stationKey = activeMode === 'currency' ? 'currency' : (activeMode === 'birthday' ? 'birthday' : activeThemeIdx);
   }
 
   const ray = new THREE.Raycaster();
   const ptr = new THREE.Vector2();
 
   function getActiveKeyGroups() {
-    return activeMode === 'currency' ? currencyStation.keyGroups : stations[activeThemeIdx].keyGroups;
+    if (activeMode === 'currency') return currencyStation.keyGroups;
+    if (activeMode === 'birthday') return birthdayStation.keyGroups;
+    return stations[activeThemeIdx].keyGroups;
   }
 
   function pickKey(cx, cy) {
@@ -243,20 +358,25 @@ window.addEventListener('DOMContentLoaded', () => {
     if (!g) return;
     keyAnims.set(g, { p: 0 });
     clickSound(g.userData.def.kind);
-    pressInput(g.userData.def.id, startBounce);
-    drawLcd();
+    if (activeMode === 'currency') {
+      pressFxInput(g.userData.def);
+    } else if (activeMode === 'birthday') {
+      pressBdayInput(g.userData.def);
+    } else {
+      pressInput(g.userData.def.id, startBounce);
+      drawLcd(fxAmount);
+    }
   }
 
-  copyBtn.addEventListener('click', () => {
-    const text = activeMode === 'currency'
-      ? formatCurrencyDisplay(calc.value)
-      : calc.value;
+  function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => showToast(`Copied ${text}`)).catch(() => fallbackCopy(text));
     } else {
       fallbackCopy(text);
     }
-  });
+  }
+
+  copyBtn.addEventListener('click', () => copyText(calc.value));
 
   function fallbackCopy(text) {
     const ta = document.createElement('textarea');
@@ -289,7 +409,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   window.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (document.activeElement && document.activeElement.tagName === 'SELECT') return;
+    if (document.activeElement && (document.activeElement.tagName === 'SELECT' || document.activeElement.tagName === 'INPUT')) return;
 
     if (e.key === 'ArrowLeft' && activeMode === 'calc') {
       e.preventDefault();
@@ -301,14 +421,64 @@ window.addEventListener('DOMContentLoaded', () => {
       goToTheme(activeThemeIdx + 1, true);
       return;
     }
-    if (e.key === 'ArrowUp' && activeMode === 'calc') {
-      e.preventDefault();
-      setMode('currency', true);
+    if (e.key === 'ArrowUp') {
+      if (activeMode === 'calc') {
+        e.preventDefault();
+        setMode('currency', true);
+        return;
+      }
+      if (activeMode === 'birthday') {
+        e.preventDefault();
+        setMode('calc', true);
+        return;
+      }
+    }
+    if (e.key === 'ArrowDown') {
+      if (activeMode === 'currency') {
+        e.preventDefault();
+        setMode('calc', true);
+        return;
+      }
+      if (activeMode === 'calc') {
+        e.preventDefault();
+        setMode('birthday', true);
+        return;
+      }
+    }
+
+    if (activeMode === 'currency') {
+      let fxKey = null;
+      if (/^[0-9]$/.test(e.key)) fxKey = e.key;
+      else if (e.key === '.') fxKey = '.';
+      else if (e.key === 'Backspace') fxKey = 'DEL';
+      else if (e.key === 'Escape' || e.key.toLowerCase() === 'c') fxKey = 'AC';
+      else if (e.key === 'Enter') fxKey = 'COPY';
+      if (fxKey) {
+        const g = getActiveKeyGroups().find((item) => item.userData.def.id === fxKey);
+        if (g) {
+          e.preventDefault();
+          hitKey(g);
+        }
+      }
       return;
     }
-    if (e.key === 'ArrowDown' && activeMode === 'currency') {
-      e.preventDefault();
-      setMode('calc', true);
+
+    if (activeMode === 'birthday') {
+      let bKey = null;
+      if (/^[0-9]$/.test(e.key)) bKey = e.key;
+      else if (e.key === 'Backspace') bKey = 'DEL';
+      else if (e.key === 'Escape' || e.key.toLowerCase() === 'c') bKey = 'AC';
+      else if (e.key === 'Enter') bKey = 'COPY';
+      else if (e.key === 'Tab') bKey = 'NEXT';
+      else if (e.key === '+' || e.key === '=') bKey = 'STEP_UP';
+      else if (e.key === '-') bKey = 'STEP_DN';
+      if (bKey) {
+        const g = getActiveKeyGroups().find((item) => item.userData.def.id === bKey);
+        if (g) {
+          e.preventDefault();
+          hitKey(g);
+        }
+      }
       return;
     }
 
@@ -374,7 +544,7 @@ window.addEventListener('DOMContentLoaded', () => {
       if (p >= 1) bounce.on = false;
     }
 
-    const allStations = [...stations, currencyStation];
+    const allStations = [...stations, currencyStation, birthdayStation];
     allStations.forEach((st) => {
       if (st.index === bounce.stationKey) {
         st.calcRoot.position.y = posY;
