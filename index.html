@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>GOD CALCULATOR</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
   <link rel="stylesheet" href="dist/output.css" />
   <script src="src/vendor/three.min.js" defer></script>
   <script src="src/js/sound.js" defer></script>
@@ -21,33 +25,35 @@
 <body class="m-0 p-0 w-full h-full overflow-hidden select-none font-sans text-stone-100">
   <main id="stage" class="fixed inset-0 w-full h-full touch-none"></main>
 
-  <!-- Top-Right Download for Android Button (hidden inside Android WebView app) -->
-  <a
-    id="download-apk-btn"
-    href="GOD-CALCULATOR-v2.5.1.apk"
-    download="GOD-CALCULATOR-v2.5.1.apk"
-    aria-label="Download for Android"
-    title="Download APK for Android"
-    class="fixed top-4 right-4 z-10 pointer-events-auto inline-flex items-center gap-1.5 rounded-2xl bg-stone-900/80 hover:bg-stone-800/90 active:scale-95 backdrop-blur-md border border-emerald-400/30 shadow-lg px-3 py-2 text-xs font-semibold text-emerald-300 transition-all whitespace-nowrap"
-  >
-    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-      <polyline points="7 10 12 15 17 10"></polyline>
-      <line x1="12" y1="15" x2="12" y2="3"></line>
-    </svg>
-    <span>Download for Android</span>
-  </a>
+  <!-- Top Mode Switcher & Responsive Android Download Button -->
+  <header class="fixed top-4 inset-x-0 z-10 flex flex-col items-center gap-2 px-4 pointer-events-none">
+    <div class="w-full max-w-5xl flex items-center justify-center sm:relative">
+      <div class="pointer-events-auto inline-flex items-center p-1 rounded-2xl bg-stone-900/80 backdrop-blur-md border border-white/10 shadow-lg" role="tablist" aria-label="App mode">
+        <button id="mode-calc-btn" type="button" role="tab" aria-selected="true" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-white text-stone-900 shadow-sm">
+          Calculator
+        </button>
+        <button id="mode-fx-btn" type="button" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all text-stone-300 hover:text-white flex items-center gap-1.5">
+          <span class="text-amber-300">₹/$</span>
+          <span>Currency</span>
+        </button>
+      </div>
 
-  <!-- Top Mode Switcher -->
-  <header class="fixed top-4 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 px-3 w-full max-w-md pointer-events-none">
-    <div class="pointer-events-auto inline-flex items-center p-1 rounded-2xl bg-stone-900/80 backdrop-blur-md border border-white/10 shadow-lg" role="tablist" aria-label="App mode">
-      <button id="mode-calc-btn" type="button" role="tab" aria-selected="true" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-white text-stone-900 shadow-sm">
-        Calculator
-      </button>
-      <button id="mode-fx-btn" type="button" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all text-stone-300 hover:text-white flex items-center gap-1.5">
-        <span class="text-amber-300">₹/$</span>
-        <span>Currency</span>
-      </button>
+      <a
+        id="download-apk-btn"
+        href="GOD-CALCULATOR-v2.5.1.apk"
+        download="GOD-CALCULATOR-v2.5.1.apk"
+        aria-label="Download for Android"
+        title="Download for Android"
+        class="pointer-events-auto ml-2 sm:ml-0 sm:absolute sm:right-0 inline-flex items-center gap-1.5 rounded-2xl bg-stone-900/80 hover:bg-stone-800/90 active:scale-95 backdrop-blur-md border border-white/10 shadow-lg px-3 py-2 text-xs font-medium text-stone-100 transition-all whitespace-nowrap"
+      >
+        <svg class="w-3.5 h-3.5 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span class="hidden sm:inline">Download for Android</span>
+        <span class="sm:hidden">APK</span>
+      </a>
     </div>
 
     <!-- Dedicated Currency Converter Bar (visible only in Currency Mode) -->
