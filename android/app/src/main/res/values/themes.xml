@@ -1,5 +1,5 @@
 <resources>
-    <style name="Theme.DeskCalculator3D" parent="Theme.AppCompat.Light.NoActionBar">
+    <style name="Theme.GodCalculator" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="android:windowBackground">@color/desk_bg</item>
     </style>
     <color name="desk_bg">#D8D5CE</color>

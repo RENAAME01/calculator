@@ -117,6 +117,32 @@ function swapCurrencies() {
   saveCurrencyPair();
 }
 
+// Fetches JSON with an AbortController timeout so slow networks fall back cleanly.
+async function fetchJsonWithTimeout(url, timeoutMs) {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    const res = await fetch(url, {
+      cache: 'no-store',
+      signal: controller ? controller.signal : undefined
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+function hasValidRates(parsed) {
+  if (!parsed || typeof parsed !== 'object') return false;
+  let validCount = 0;
+  for (const code of Object.keys(FALLBACK_RATES)) {
+    const val = parsed[code];
+    if (typeof val === 'number' && Number.isFinite(val) && val > 0) validCount++;
+  }
+  return validCount >= 3;
+}
+
 // Fetches fresh mid-market rates from free keyless endpoints with automatic fallback.
 async function refreshLiveRates(force, onUpdate) {
   const fresh = Date.now() - fxState.updatedAt < FX_TTL_MS;
@@ -138,11 +164,9 @@ async function refreshLiveRates(force, onUpdate) {
 
   for (const ep of endpoints) {
     try {
-      const res = await fetch(ep.url, { cache: 'no-store' });
-      if (!res.ok) continue;
-      const data = await res.json();
+      const data = await fetchJsonWithTimeout(ep.url, 6000);
       const parsed = ep.parse(data);
-      if (parsed && parsed.INR) {
+      if (hasValidRates(parsed)) {
         fxState.rates = { ...FALLBACK_RATES, ...parsed, USD: 1 };
         fxState.updatedAt = Date.now();
         fxState.status = 'Live';
