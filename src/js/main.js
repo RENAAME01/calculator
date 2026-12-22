@@ -271,9 +271,14 @@ window.addEventListener('DOMContentLoaded', () => {
     if (k) hitKey(k);
   });
 
+  let hoverDirty = false;
+  let lastPointerX = 0;
+  let lastPointerY = 0;
+
   window.addEventListener('pointermove', (e) => {
-    hovered = pickKey(e.clientX, e.clientY);
-    renderer.domElement.style.cursor = hovered ? 'pointer' : 'default';
+    lastPointerX = e.clientX;
+    lastPointerY = e.clientY;
+    hoverDirty = true;
   });
 
   window.addEventListener('keydown', (e) => {
@@ -327,6 +332,12 @@ window.addEventListener('DOMContentLoaded', () => {
     const t = clock.getElapsedTime();
     const dt = Math.min(0.05, t - lastT);
     lastT = t;
+
+    if (hoverDirty) {
+      hoverDirty = false;
+      hovered = pickKey(lastPointerX, lastPointerY);
+      renderer.domElement.style.cursor = hovered ? 'pointer' : 'default';
+    }
 
     if (camGlide.active) {
       camGlide.elapsed += dt;

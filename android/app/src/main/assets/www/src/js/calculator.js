@@ -27,13 +27,15 @@ const calc = {
   expr: '',
   prev: null,
   op: null,
-  waitNext: false
+  waitNext: false,
+  lastOp: null,
+  lastOperand: null
 };
 
 // Formats results cleanly and avoids floating-point noise on the LCD.
 function fmt(n) {
   if (!isFinite(n) || Number.isNaN(n)) return 'Error';
-  if (Math.abs(n) >= 1e11 || (Math.abs(n) > 0 && Math.abs(n) < 1e-7)) {
+  if (Math.abs(n) >= 1e13 || (Math.abs(n) > 0 && Math.abs(n) < 1e-7)) {
     return n.toExponential(5).replace(/\.?0+e/, 'e');
   }
   return String(Math.round(n * 1e9) / 1e9);
@@ -54,12 +56,18 @@ function pressInput(id, onFinalResult) {
     calc.expr = '';
     calc.prev = null;
     calc.op = null;
+    calc.lastOp = null;
+    calc.lastOperand = null;
   }
 
   if (/^[0-9]$/.test(id)) {
     if (calc.waitNext) {
       calc.value = id;
       calc.waitNext = false;
+      if (!calc.op) {
+        calc.lastOp = null;
+        calc.lastOperand = null;
+      }
     } else {
       calc.value = calc.value === '0' ? id : (calc.value.length < 13 ? calc.value + id : calc.value);
     }
@@ -67,6 +75,10 @@ function pressInput(id, onFinalResult) {
     if (calc.waitNext) {
       calc.value = '0.';
       calc.waitNext = false;
+      if (!calc.op) {
+        calc.lastOp = null;
+        calc.lastOperand = null;
+      }
     } else if (!calc.value.includes('.')) {
       calc.value += '.';
     }
@@ -76,6 +88,8 @@ function pressInput(id, onFinalResult) {
     calc.prev = null;
     calc.op = null;
     calc.waitNext = false;
+    calc.lastOp = null;
+    calc.lastOperand = null;
   } else if (id === 'DEL') {
     if (!calc.waitNext) {
       calc.value = calc.value.length > 1 ? calc.value.slice(0, -1) : '0';
@@ -97,16 +111,23 @@ function pressInput(id, onFinalResult) {
       calc.value = fmt(calc.prev);
     }
     calc.op = id;
+    calc.lastOp = null;
+    calc.lastOperand = null;
     calc.expr = `${fmt(calc.prev)} ${sym}`;
     calc.waitNext = true;
-  } else if (id === '=' && calc.op !== null && calc.prev !== null) {
-    const cur = parseFloat(calc.value);
-    const sym = { '+': '+', '-': '−', '*': '×', '/': '÷' }[calc.op];
-    const res = fmt(evalOp(calc.prev, cur, calc.op));
-    calc.expr = `${fmt(calc.prev)} ${sym} ${fmt(cur)} =`;
+  } else if (id === '=' && (calc.op !== null && calc.prev !== null || calc.lastOp !== null)) {
+    const isRepeat = calc.op === null;
+    const op = isRepeat ? calc.lastOp : calc.op;
+    const left = isRepeat ? parseFloat(calc.value) : calc.prev;
+    const right = isRepeat ? calc.lastOperand : parseFloat(calc.value);
+    const sym = { '+': '+', '-': '−', '*': '×', '/': '÷' }[op];
+    const res = fmt(evalOp(left, right, op));
+    calc.expr = `${fmt(left)} ${sym} ${fmt(right)} =`;
     calc.value = res;
     calc.prev = null;
     calc.op = null;
+    calc.lastOp = res === 'Error' ? null : op;
+    calc.lastOperand = res === 'Error' ? null : right;
     calc.waitNext = true;
     if (res !== 'Error' && onFinalResult) onFinalResult();
   }

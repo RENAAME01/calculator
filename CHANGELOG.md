@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **3D Desk Calculator** are documented here.
+All notable changes to **GOD CALCULATOR** are documented here.
 
 ## [2.5.1] - 2026-12-21
 

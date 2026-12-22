@@ -1,7 +1,7 @@
 {
-  "name": "3d-desk-calculator",
+  "name": "god-calculator",
   "version": "2.5.1",
-  "description": "Interactive 7-world 3D desk calculator with a live Currency Converter mode & Global Mint Vault 3D world, built with Three.js and Tailwind CSS for Web and Android.",
+  "description": "GOD CALCULATOR — Interactive 7-world 3D calculator with a live Currency Converter mode & Global Mint Vault 3D world, built with Three.js and Tailwind CSS for Web and Android.",
   "scripts": {
     "dev": "npx serve .",
     "build:css": "tailwindcss -i ./src/styles/input.css -o ./dist/output.css --minify",
