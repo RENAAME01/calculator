@@ -1,6 +1,7 @@
-// 7 side-by-side creative 3D calculator worlds (X-axis) + dedicated Currency Mint Vault world (vertical Y-axis glide).
+// 7 side-by-side creative 3D calculator worlds (X-axis) + Currency Mint Vault (-Z) & Birthday Celebration Lounge (+Z) on the vertical Y-axis.
 const STATION_SPACING = 24;
 const CURRENCY_Z_OFFSET = -22;
+const BIRTHDAY_Z_OFFSET = 22;
 
 const THEMES = [
   {
@@ -207,6 +208,33 @@ const CURRENCY_THEME = {
   }
 };
 
+// Dedicated Birthday & Age Calculator world sitting on the lower vertical Y-axis (world +Z).
+const BIRTHDAY_THEME = {
+  id: 'birthday_lounge',
+  name: 'Starlight Birthday Lounge',
+  keyShape: 'pebble',
+  bgCss: 'radial-gradient(circle at 30% 20%, #3b1d5e, #160a29)',
+  groundColor: 0x261742,
+  matColor: 0x1a0f30,
+  ambientColor: 0xfce7f3,
+  ambientInt: 0.52,
+  sunColor: 0xffedd5,
+  sunInt: 0.98,
+  fillColor: 0xf472b6,
+  fillInt: 0.36,
+  chassis: { color: 0x251442, rough: 0.38, metal: 0.28 },
+  bezel: { color: 0xe879a8, rough: 0.26, metal: 0.68 },
+  solar: { bg: 0x1a0f30, bar: 0xf9a8d4 },
+  lcd: { bg: '#120824', border: '#f472b6', sheen: 'rgba(244,114,182,0.12)', expr: '#fbcfe8', val: '#fde047' },
+  keys: {
+    num: { bg: 0x36205c, fg: '#fdf4ff', rough: 0.40, metal: 0.14 },
+    op:  { bg: 0x9d174d, fg: '#fce7f3', rough: 0.34, metal: 0.24 },
+    fn:  { bg: 0x5b21b6, fg: '#ede9fe', rough: 0.38, metal: 0.22 },
+    clr: { bg: 0x881337, fg: '#ffe4e6', rough: 0.40, metal: 0.16 },
+    eq:  { bg: 0xf59e0b, fg: '#1c1003', rough: 0.26, metal: 0.65 }
+  }
+};
+
 const KEY_SIZE = 0.82;
 const KEY_GAP = 0.16;
 const GRID_W = 4 * KEY_SIZE + 3 * KEY_GAP;
@@ -275,6 +303,38 @@ function keyLabelTex(text, bgInt, fg, circular = false) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, 128, 132);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.encoding = THREE.sRGBEncoding;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function rectKeyLabelTex(text, bgInt, fg, aspect) {
+  const h = 256;
+  const w = Math.max(256, Math.round(h * aspect));
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+
+  ctx.fillStyle = '#' + bgInt.toString(16).padStart(6, '0');
+  ctx.fillRect(0, 0, w, h);
+
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, 'rgba(255,255,255,0.18)');
+  g.addColorStop(0.45, 'rgba(255,255,255,0)');
+  g.addColorStop(1, 'rgba(0,0,0,0.16)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.fillStyle = fg;
+  const base = text.length >= 4 ? 76 : (text.length >= 2 ? 92 : 114);
+  const size = aspect > 1.7 && text.length >= 2 ? Math.min(base, 104) : base;
+  ctx.font = `700 ${size}px Inter, system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, w / 2, h / 2 + 4);
 
   const tex = new THREE.CanvasTexture(c);
   tex.encoding = THREE.sRGBEncoding;
@@ -1152,9 +1212,81 @@ function makeVaultDoor() {
   return { root: g, wheel };
 }
 
+// --- Dedicated Birthday Celebration Lounge Props ---
+function makeBirthdayCake() {
+  const g = new THREE.Group();
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.70, 0.06, 20), stdMat(0xfef3c7, 0.25, 0.4));
+  plate.position.y = 0.03;
+  g.add(plate);
+
+  const tier1 = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.56, 0.42, 20), stdMat(0xf472b6, 0.52, 0.04));
+  tier1.position.y = 0.27;
+  tier1.castShadow = true;
+  g.add(tier1);
+
+  const icing1 = new THREE.Mesh(new THREE.CylinderGeometry(0.555, 0.555, 0.10, 20), stdMat(0xfff1f2, 0.45, 0.02));
+  icing1.position.y = 0.46;
+  g.add(icing1);
+
+  const tier2 = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.38, 0.34, 18), stdMat(0xc084fc, 0.50, 0.04));
+  tier2.position.y = 0.67;
+  tier2.castShadow = true;
+  g.add(tier2);
+
+  const icing2 = new THREE.Mesh(new THREE.CylinderGeometry(0.375, 0.375, 0.08, 18), stdMat(0xfef08a, 0.42, 0.04));
+  icing2.position.y = 0.83;
+  g.add(icing2);
+
+  const flames = [];
+  [[-0.14, 0.06], [0, -0.10], [0.14, 0.06]].forEach(([cx, cz], idx) => {
+    const candleCol = idx === 0 ? 0x38bdf8 : (idx === 1 ? 0xfacc15 : 0xfb7185);
+    const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.24, 8), stdMat(candleCol, 0.4, 0.05));
+    candle.position.set(cx, 0.99, cz);
+    g.add(candle);
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.13, 6), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+    flame.position.set(cx, 1.17, cz);
+    g.add(flame);
+    flames.push(flame);
+  });
+  return { root: g, flames };
+}
+
+function makePartyBalloon(color = 0xf472b6) {
+  const g = new THREE.Group();
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 12), stdMat(color, 0.22, 0.15));
+  bulb.scale.set(0.92, 1.12, 0.92);
+  bulb.position.y = 0.62;
+  bulb.castShadow = true;
+  g.add(bulb);
+  const knot = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.09, 6), stdMat(color, 0.3, 0.1));
+  knot.position.y = 0.20;
+  g.add(knot);
+  const str = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.55, 4), stdMat(0xfef3c7, 0.7, 0));
+  str.position.y = -0.10;
+  g.add(str);
+  return g;
+}
+
+function makePartyHat(baseColor = 0xec4899, pomColor = 0xfacc15) {
+  const g = new THREE.Group();
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.30, 0.68, 14), stdMat(baseColor, 0.45, 0.08));
+  cone.position.y = 0.34;
+  cone.castShadow = true;
+  g.add(cone);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.04, 8, 16), stdMat(pomColor, 0.5, 0.05));
+  rim.rotation.x = Math.PI / 2;
+  rim.position.y = 0.04;
+  g.add(rim);
+  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), stdMat(pomColor, 0.6, 0.02));
+  pom.position.y = 0.71;
+  g.add(pom);
+  return g;
+}
+
 // Initializes all 7 Calculator stations (X-axis) + the dedicated Currency Vault station (Y-axis / -Z).
 function createSceneContext(stageEl) {
   const scene = new THREE.Scene();
+  scene.background = new THREE.Color(THEMES[0].groundColor);
   const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 220);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -1212,8 +1344,267 @@ function createSceneContext(stageEl) {
   const circleFaceGeo = new THREE.CircleGeometry(KEY_SIZE * 0.39, 20);
   const deskMatGeo = new THREE.ShapeGeometry(roundedRect(BODY_W + 1.2, BODY_H + 1.1, 0.45));
 
+  // Single continuous seamless floor plane so horizontal & vertical camera glides have zero seam/cut.
+  const sharedGroundMat = stdMat(THEMES[0].groundColor, 0.94, 0.02);
+  const sharedGround = new THREE.Mesh(new THREE.PlaneGeometry(460, 280), sharedGroundMat);
+  sharedGround.rotation.x = -Math.PI / 2;
+  sharedGround.position.set((THEMES.length - 1) * STATION_SPACING * 0.5, 0, 0);
+  sharedGround.receiveShadow = true;
+  scene.add(sharedGround);
+
   const stations = [];
   const allActors = [];
+
+  // Dedicated 3D Currency Converter Terminal (distinct layout: dual-card Forex LCD, preset bar, clean converter keypad).
+  function buildCurrencyTerminal(theme, stationRoot, stationKey) {
+    const calcRoot = new THREE.Group();
+    stationRoot.add(calcRoot);
+
+    const calcFlat = new THREE.Group();
+    calcFlat.rotation.x = -Math.PI / 2;
+    calcFlat.position.y = BODY_D + 0.08;
+    calcRoot.add(calcFlat);
+
+    const fxW = BODY_W + 0.26;
+    const fxH = BODY_H;
+    const fxGridW = fxW - PAD_X * 2;
+    const fxChassisGeo = new THREE.ExtrudeGeometry(roundedRect(fxW, fxH, 0.34), {
+      depth: BODY_D, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.07, bevelSegments: 4
+    });
+    fxChassisGeo.translate(0, 0, -BODY_D);
+
+    const chassis = new THREE.Mesh(fxChassisGeo, stdMat(theme.chassis.color, theme.chassis.rough, theme.chassis.metal));
+    chassis.castShadow = true;
+    chassis.receiveShadow = true;
+    calcFlat.add(chassis);
+
+    // Brushed gold banking rails & top accent bar
+    const goldMat = stdMat(0xd4a348, 0.22, 0.84);
+    [-1, 1].forEach((dir) => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.10, fxH - 0.55, 0.20), goldMat);
+      rail.position.set(dir * (fxW / 2 + 0.05), 0, -0.08);
+      rail.castShadow = true;
+      calcFlat.add(rail);
+    });
+    const topTrim = new THREE.Mesh(new THREE.BoxGeometry(fxGridW * 0.52, 0.07, 0.06), goldMat);
+    topTrim.position.set(0, fxH / 2 - 0.20, 0.06);
+    calcFlat.add(topTrim);
+
+    // Dual-Card Forex 3D Display
+    const fxDispH = 2.16;
+    const dispY = fxH / 2 - 0.36 - fxDispH / 2;
+    const fxBezelGeo = new THREE.ExtrudeGeometry(roundedRect(fxGridW + 0.16, fxDispH + 0.14, 0.16), {
+      depth: 0.07, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 2
+    });
+    const bezel = new THREE.Mesh(fxBezelGeo, stdMat(theme.bezel.color, theme.bezel.rough, theme.bezel.metal));
+    bezel.position.set(0, dispY, 0.03);
+    calcFlat.add(bezel);
+
+    const lcdCanvas = document.createElement('canvas');
+    lcdCanvas.width = 768;
+    lcdCanvas.height = 416;
+    const lcdCtx = lcdCanvas.getContext('2d');
+    const lcdTex = new THREE.CanvasTexture(lcdCanvas);
+    lcdTex.encoding = THREE.sRGBEncoding;
+    lcdTex.anisotropy = 4;
+
+    const lcd = new THREE.Mesh(new THREE.PlaneGeometry(fxGridW, fxDispH - 0.04), new THREE.MeshBasicMaterial({ map: lcdTex }));
+    lcd.position.set(0, dispY, 0.128);
+    calcFlat.add(lcd);
+
+    const keyGroups = [];
+    const gap = 0.15;
+    const colW = (fxGridW - 3 * gap) / 4;
+    const colX = (c, span = 1) => -fxGridW / 2 + c * (colW + gap) + (span * colW + (span - 1) * gap) / 2;
+
+    function addFxKey(def, x, y, w, h, palKey) {
+      const g = new THREE.Group();
+      g.position.set(x, y, 0.06);
+      const pal = theme.keys[palKey];
+      const geo = new THREE.ExtrudeGeometry(roundedRect(w - 0.04, h - 0.04, Math.min(0.13, h * 0.26)), {
+        depth: keyDepth * (h < 0.6 ? 0.72 : 1),
+        bevelEnabled: true,
+        bevelThickness: 0.04,
+        bevelSize: 0.035,
+        bevelSegments: 3
+      });
+      const body = new THREE.Mesh(geo, stdMat(pal.bg, pal.rough, pal.metal));
+      body.castShadow = true;
+      body.receiveShadow = true;
+      g.add(body);
+
+      const faceW = w - 0.10;
+      const faceH = h - 0.10;
+      const face = new THREE.Mesh(
+        new THREE.PlaneGeometry(faceW, faceH),
+        new THREE.MeshBasicMaterial({
+          map: rectKeyLabelTex(def.label, pal.bg, pal.fg, faceW / faceH),
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+          polygonOffsetUnits: -1
+        })
+      );
+      face.position.z = (h < 0.6 ? keyDepth * 0.72 : keyDepth) + 0.046;
+      g.add(face);
+
+      g.userData = { def, baseZ: 0.06 };
+      body.userData.keyGroup = g;
+      face.userData.keyGroup = g;
+      calcFlat.add(g);
+      keyGroups.push(g);
+    }
+
+    // Row 0: Slim 3D Quick-Amount Preset Bar (100, 500, 1K, 5K)
+    const presetH = 0.46;
+    const presetY = dispY - fxDispH / 2 - 0.26 - presetH / 2;
+    [
+      { id: 'P100', label: '100', kind: 'fn', preset: '100' },
+      { id: 'P500', label: '500', kind: 'fn', preset: '500' },
+      { id: 'P1K',  label: '1K',  kind: 'fn', preset: '1000' },
+      { id: 'P5K',  label: '5K',  kind: 'fn', preset: '5000' }
+    ].forEach((def, c) => addFxKey(def, colX(c), presetY, colW, presetH, 'fn'));
+
+    // Rows 1..4: Clean 3D Currency Converter Keypad (no math operators!)
+    const rowH = 0.78;
+    const gridTopY = presetY - presetH / 2 - 0.22;
+    const rowY = (r) => gridTopY - rowH / 2 - r * (rowH + gap);
+
+    const fxKeys = [
+      { id: '7', label: '7', kind: 'num', r: 0, c: 0, span: 1, pal: 'num' },
+      { id: '8', label: '8', kind: 'num', r: 0, c: 1, span: 1, pal: 'num' },
+      { id: '9', label: '9', kind: 'num', r: 0, c: 2, span: 1, pal: 'num' },
+      { id: 'SWAP', label: '⇄', kind: 'op', r: 0, c: 3, span: 1, pal: 'eq' },
+
+      { id: '4', label: '4', kind: 'num', r: 1, c: 0, span: 1, pal: 'num' },
+      { id: '5', label: '5', kind: 'num', r: 1, c: 1, span: 1, pal: 'num' },
+      { id: '6', label: '6', kind: 'num', r: 1, c: 2, span: 1, pal: 'num' },
+      { id: 'DEL', label: '⌫', kind: 'fn', r: 1, c: 3, span: 1, pal: 'op' },
+
+      { id: '1', label: '1', kind: 'num', r: 2, c: 0, span: 1, pal: 'num' },
+      { id: '2', label: '2', kind: 'num', r: 2, c: 1, span: 1, pal: 'num' },
+      { id: '3', label: '3', kind: 'num', r: 2, c: 2, span: 1, pal: 'num' },
+      { id: 'AC', label: 'C', kind: 'clr', r: 2, c: 3, span: 1, pal: 'clr' },
+
+      { id: '0', label: '0', kind: 'num', r: 3, c: 0, span: 2, pal: 'num' },
+      { id: '.', label: '.', kind: 'num', r: 3, c: 2, span: 1, pal: 'num' },
+      { id: 'COPY', label: 'COPY', kind: 'eq', r: 3, c: 3, span: 1, pal: 'eq' }
+    ];
+
+    fxKeys.forEach((k) => {
+      const kw = k.span * colW + (k.span - 1) * gap;
+      addFxKey(k, colX(k.c, k.span), rowY(k.r), kw, rowH, k.pal);
+    });
+
+    return { calcRoot, keyGroups, lcdCanvas, lcdCtx, lcdTex };
+  }
+
+  // Dedicated 3D Birthday & Age Calculator Terminal (custom multi-panel DOB LCD, DAY/MONTH/YEAR bar, +1/-1 date keypad).
+  function buildBirthdayTerminal(theme, stationRoot, stationKey) {
+    const calcRoot = new THREE.Group();
+    stationRoot.add(calcRoot);
+
+    const calcFlat = new THREE.Group();
+    calcFlat.rotation.x = -Math.PI / 2;
+    calcFlat.position.y = BODY_D + 0.08;
+    calcRoot.add(calcFlat);
+
+    const bdayW = BODY_W + 0.34;
+    const bdayH = BODY_H + 0.10;
+    const bdayGridW = bdayW - PAD_X * 2;
+    const bdayChassisGeo = new THREE.ExtrudeGeometry(roundedRect(bdayW, bdayH, 0.42), {
+      depth: BODY_D, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.08, bevelSegments: 5
+    });
+    bdayChassisGeo.translate(0, 0, -BODY_D);
+
+    const chassis = new THREE.Mesh(bdayChassisGeo, stdMat(theme.chassis.color, theme.chassis.rough, theme.chassis.metal));
+    chassis.castShadow = true;
+    chassis.receiveShadow = true;
+    calcFlat.add(chassis);
+
+    // Rose-gold & champagne celebration trim pillars + top crown bar
+    const roseGoldMat = stdMat(0xf472b6, 0.24, 0.72);
+    const champagneMat = stdMat(0xfde047, 0.22, 0.78);
+    [-1, 1].forEach((dir) => {
+      const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, bdayH - 0.80, 12), roseGoldMat);
+      rail.position.set(dir * (bdayW / 2 + 0.05), 0, -0.06);
+      rail.castShadow = true;
+      calcFlat.add(rail);
+    });
+    const crown = new THREE.Mesh(new THREE.BoxGeometry(bdayGridW * 0.46, 0.075, 0.06), champagneMat);
+    crown.position.set(0, bdayH / 2 - 0.19, 0.06);
+    calcFlat.add(crown);
+    [-1, 1].forEach((dir) => {
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.085, 0), champagneMat);
+      gem.position.set(dir * (bdayGridW * 0.28), bdayH / 2 - 0.19, 0.09);
+      calcFlat.add(gem);
+    });
+
+    // Full-Size 3D Birthday Display (large, ultra-legible dashboard filling the console)
+    const bdayDispH = 5.42;
+    const dispY = bdayH / 2 - 0.36 - bdayDispH / 2;
+    const bdayBezelGeo = new THREE.ExtrudeGeometry(roundedRect(bdayGridW + 0.16, bdayDispH + 0.14, 0.20), {
+      depth: 0.07, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 3
+    });
+    const bezel = new THREE.Mesh(bdayBezelGeo, stdMat(theme.bezel.color, theme.bezel.rough, theme.bezel.metal));
+    bezel.position.set(0, dispY, 0.03);
+    calcFlat.add(bezel);
+
+    const lcdCanvas = document.createElement('canvas');
+    lcdCanvas.width = 768;
+    lcdCanvas.height = 1016;
+    const lcdCtx = lcdCanvas.getContext('2d');
+    const lcdTex = new THREE.CanvasTexture(lcdCanvas);
+    lcdTex.encoding = THREE.sRGBEncoding;
+    lcdTex.anisotropy = 4;
+
+    const lcd = new THREE.Mesh(new THREE.PlaneGeometry(bdayGridW, bdayDispH - 0.04), new THREE.MeshBasicMaterial({ map: lcdTex }));
+    lcd.position.set(0, dispY, 0.128);
+    calcFlat.add(lcd);
+
+    // Single Wide 3D COPY Button at the bottom of the console
+    const keyGroups = [];
+    const copyW = bdayGridW;
+    const copyH = 0.88;
+    const copyY = dispY - bdayDispH / 2 - 0.34 - copyH / 2;
+    const copyDef = { id: 'COPY', label: 'COPY AGE', kind: 'eq' };
+    const pal = theme.keys.eq;
+
+    const g = new THREE.Group();
+    g.position.set(0, copyY, 0.06);
+    const copyGeo = new THREE.ExtrudeGeometry(roundedRect(copyW - 0.04, copyH - 0.04, 0.24), {
+      depth: keyDepth,
+      bevelEnabled: true,
+      bevelThickness: 0.05,
+      bevelSize: 0.04,
+      bevelSegments: 4
+    });
+    const copyBody = new THREE.Mesh(copyGeo, stdMat(pal.bg, pal.rough, pal.metal));
+    copyBody.castShadow = true;
+    copyBody.receiveShadow = true;
+    g.add(copyBody);
+
+    const faceW = copyW - 0.14;
+    const faceH = copyH - 0.14;
+    const copyFace = new THREE.Mesh(
+      new THREE.PlaneGeometry(faceW, faceH),
+      new THREE.MeshBasicMaterial({
+        map: rectKeyLabelTex(copyDef.label, pal.bg, pal.fg, faceW / faceH),
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1
+      })
+    );
+    copyFace.position.z = keyDepth + 0.056;
+    g.add(copyFace);
+
+    g.userData = { def: copyDef, baseZ: 0.06 };
+    copyBody.userData.keyGroup = g;
+    copyFace.userData.keyGroup = g;
+    calcFlat.add(g);
+    keyGroups.push(g);
+
+    return { calcRoot, keyGroups, lcdCanvas, lcdCtx, lcdTex };
+  }
 
   function buildThemedCalculator(theme, stationRoot, stationKey) {
     const calcRoot = new THREE.Group();
@@ -1358,13 +1749,7 @@ function createSceneContext(stageEl) {
     const propsGroup = new THREE.Group();
     stationRoot.add(propsGroup);
 
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(STATION_SPACING, 22),
-      stdMat(theme.groundColor, theme.id === 'koi' ? 0.18 : 0.94, theme.id === 'koi' ? 0.12 : 0.02)
-    );
-    floor.rotation.x = -Math.PI / 2;
-    floor.receiveShadow = true;
-    propsGroup.add(floor);
+    // Per-station floor removed in favor of seamless continuous sharedGround.
 
     const mat = new THREE.Mesh(deskMatGeo, stdMat(theme.matColor, 0.88, 0.04));
     mat.rotation.x = -Math.PI / 2;
@@ -1847,6 +2232,85 @@ function createSceneContext(stageEl) {
         propsGroup.add(coin);
         allActors.push({ stationKey, kind: 'spinFloat', m: coin, x: cx, y: cy, phase: ph });
       });
+    } else if (theme.id === 'birthday_lounge') {
+      // Dedicated Birthday Celebration Lounge 4-side 3D props!
+      const cake = makeBirthdayCake();
+      cake.root.scale.setScalar(1.22);
+      cake.root.position.set(-sideX - 0.35, 0, -1.15);
+      propsGroup.add(cake.root);
+      cake.flames.forEach((fl, idx) => {
+        allActors.push({ stationKey, kind: 'flicker', m: fl, phase: idx * 1.1 });
+      });
+
+      const giftL = makeGiftBox(0xec4899, 0xfde047);
+      giftL.scale.setScalar(1.18);
+      giftL.position.set(-sideX - 0.25, 0, 1.55);
+      giftL.rotation.y = 0.32;
+      propsGroup.add(giftL);
+
+      const giftR = makeGiftBox(0x38bdf8, 0xf472b6);
+      giftR.scale.setScalar(1.12);
+      giftR.position.set(sideX + 0.35, 0, 1.45);
+      giftR.rotation.y = -0.28;
+      propsGroup.add(giftR);
+
+      const hatR = makePartyHat(0xa855f7, 0xfde047);
+      hatR.scale.setScalar(1.18);
+      hatR.position.set(sideX + 0.35, 0, -1.25);
+      hatR.rotation.z = -0.08;
+      propsGroup.add(hatR);
+
+      const hatTop = makePartyHat(0xec4899, 0x38bdf8);
+      hatTop.scale.setScalar(1.05);
+      hatTop.position.set(-1.45, 0, topZ - 0.15);
+      propsGroup.add(hatTop);
+
+      const topGift = makeGiftBox(0xf59e0b, 0xffffff);
+      topGift.scale.setScalar(1.0);
+      topGift.position.set(1.55, 0, topZ - 0.15);
+      topGift.rotation.y = -0.22;
+      propsGroup.add(topGift);
+
+      const botGift = makeGiftBox(0x8b5cf6, 0xfde047);
+      botGift.scale.setScalar(0.95);
+      botGift.position.set(-1.55, 0, botZ + 0.20);
+      botGift.rotation.y = 0.25;
+      propsGroup.add(botGift);
+
+      const botCake = makeBirthdayCake();
+      botCake.root.scale.setScalar(0.88);
+      botCake.root.position.set(1.55, 0, botZ + 0.22);
+      propsGroup.add(botCake.root);
+      botCake.flames.forEach((fl, idx) => {
+        allActors.push({ stationKey, kind: 'flicker', m: fl, phase: idx * 1.7 + 0.5 });
+      });
+
+      // Floating Party Balloons
+      [
+        [-sideX - 0.55, 0.95, 0.35, 0xf472b6, 0.2],
+        [sideX + 0.55, 1.05, 0.15, 0x38bdf8, 1.3],
+        [0.05, 0.98, topZ - 0.22, 0xfacc15, 2.4]
+      ].forEach(([bx, by, bz, col, ph]) => {
+        const bal = makePartyBalloon(col);
+        bal.position.set(bx, by, bz);
+        propsGroup.add(bal);
+        allActors.push({ stationKey, kind: 'plane', m: bal, x: bx, y: by, phase: ph });
+      });
+
+      // Floating Confetti Gems
+      [
+        [-sideX - 0.10, 1.15, -2.25, 0xfde047, 0.5],
+        [sideX + 0.25, 1.10, -2.15, 0xf472b6, 1.6],
+        [-0.35, 0.95, botZ + 0.25, 0x38bdf8, 2.8]
+      ].forEach(([sx, sy, sz, col, ph]) => {
+        const star = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.16, 0),
+          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.45, roughness: 0.2, metalness: 0.5 })
+        );
+        star.position.set(sx, sy, sz);
+        propsGroup.add(star);
+        allActors.push({ stationKey, kind: 'spinFloat', m: star, x: sx, y: sy, phase: ph });
+      });
     }
   }
 
@@ -1866,7 +2330,7 @@ function createSceneContext(stageEl) {
   const fxRoot = new THREE.Group();
   fxRoot.position.set(0, 0, CURRENCY_Z_OFFSET);
   scene.add(fxRoot);
-  const fxParts = buildThemedCalculator(CURRENCY_THEME, fxRoot, 'currency');
+  const fxParts = buildCurrencyTerminal(CURRENCY_THEME, fxRoot, 'currency');
   buildStationEnvironment(CURRENCY_THEME, fxRoot, 'currency');
   const currencyStation = {
     index: 'currency',
@@ -1874,6 +2338,20 @@ function createSceneContext(stageEl) {
     theme: CURRENCY_THEME,
     root: fxRoot,
     ...fxParts
+  };
+
+  // Build dedicated Birthday Celebration Lounge station on the lower vertical axis (world +Z).
+  const bdayRoot = new THREE.Group();
+  bdayRoot.position.set(0, 0, BIRTHDAY_Z_OFFSET);
+  scene.add(bdayRoot);
+  const bdayParts = buildBirthdayTerminal(BIRTHDAY_THEME, bdayRoot, 'birthday');
+  buildStationEnvironment(BIRTHDAY_THEME, bdayRoot, 'birthday');
+  const birthdayStation = {
+    index: 'birthday',
+    z: BIRTHDAY_Z_OFFSET,
+    theme: BIRTHDAY_THEME,
+    root: bdayRoot,
+    ...bdayParts
   };
 
   function drawSingleLcd(st, topLine, mainLine) {
@@ -1909,11 +2387,229 @@ function createSceneContext(stageEl) {
     lcdTex.needsUpdate = true;
   }
 
-  function drawLcd() {
+  function drawCurrencyLcd(rawAmount) {
+    const { lcdCanvas, lcdCtx, lcdTex, theme } = currencyStation;
+    const w = lcdCanvas.width;
+    const h = lcdCanvas.height;
+    const c = theme.lcd;
+
+    lcdCtx.fillStyle = c.bg;
+    lcdCtx.fillRect(0, 0, w, h);
+
+    lcdCtx.strokeStyle = c.border;
+    lcdCtx.lineWidth = 6;
+    lcdCtx.strokeRect(4, 4, w - 8, h - 8);
+
+    const sheen = lcdCtx.createLinearGradient(0, 0, w * 0.6, h);
+    sheen.addColorStop(0, c.sheen);
+    sheen.addColorStop(0.5, 'rgba(255,255,255,0)');
+    lcdCtx.fillStyle = sheen;
+    lcdCtx.fillRect(0, 0, w, h);
+
+    const fromMeta = getCurrencyMeta(fxState.from);
+    const amountStr = rawAmount && rawAmount.length ? rawAmount : '0';
+    const [intPart, decPart] = amountStr.split('.');
+    const numInt = Number(intPart || '0');
+    const grouped = Number.isFinite(numInt) ? numInt.toLocaleString('en-US') : intPart;
+    const fromText = `${fromMeta.symbol}${decPart !== undefined ? `${grouped}.${decPart}` : grouped}`;
+    const toText = formatCurrencyDisplay(amountStr);
+
+    // Top FROM card
+    lcdCtx.fillStyle = 'rgba(255,255,255,0.06)';
+    lcdCtx.fillRect(22, 22, w - 44, 152);
+    lcdCtx.fillStyle = '#a7f3d0';
+    lcdCtx.textAlign = 'left';
+    lcdCtx.font = '700 24px Inter, system-ui, sans-serif';
+    lcdCtx.fillText(`FROM • ${fxState.from}`, 40, 58);
+
+    lcdCtx.fillStyle = '#ffffff';
+    lcdCtx.textAlign = 'right';
+    const fromSize = fromText.length > 12 ? 52 : (fromText.length > 9 ? 64 : 76);
+    lcdCtx.font = `700 ${fromSize}px "JetBrains Mono", monospace`;
+    lcdCtx.fillText(fromText, w - 40, 140);
+
+    // Center live rate divider
+    lcdCtx.fillStyle = 'rgba(212,163,72,0.22)';
+    lcdCtx.fillRect(22, 186, w - 44, 42);
+    lcdCtx.fillStyle = '#fcd34d';
+    lcdCtx.textAlign = 'left';
+    lcdCtx.font = '600 22px "JetBrains Mono", monospace';
+    lcdCtx.fillText(getUnitRateText(), 40, 215);
+    lcdCtx.fillStyle = fxState.status === 'Live' ? '#6ee7b7' : '#fde68a';
+    lcdCtx.textAlign = 'right';
+    lcdCtx.font = '700 20px Inter, system-ui, sans-serif';
+    lcdCtx.fillText(fxState.status.toUpperCase(), w - 40, 214);
+
+    // Bottom TO card
+    lcdCtx.fillStyle = 'rgba(16,185,129,0.12)';
+    lcdCtx.fillRect(22, 240, w - 44, 154);
+    lcdCtx.fillStyle = '#fcd34d';
+    lcdCtx.textAlign = 'left';
+    lcdCtx.font = '700 24px Inter, system-ui, sans-serif';
+    lcdCtx.fillText(`TO • ${fxState.to}`, 40, 276);
+
+    lcdCtx.fillStyle = c.val;
+    lcdCtx.textAlign = 'right';
+    const toSize = toText.length > 13 ? 52 : (toText.length > 10 ? 64 : 78);
+    lcdCtx.font = `700 ${toSize}px "JetBrains Mono", monospace`;
+    lcdCtx.fillText(toText, w - 40, 360);
+
+    lcdTex.needsUpdate = true;
+  }
+
+  function drawBirthdayLcd() {
+    const { lcdCanvas, lcdCtx, lcdTex, theme } = birthdayStation;
+    const w = lcdCanvas.width;
+    const h = lcdCanvas.height;
+    const c = theme.lcd;
+
+    lcdCtx.fillStyle = c.bg;
+    lcdCtx.fillRect(0, 0, w, h);
+
+    lcdCtx.strokeStyle = c.border;
+    lcdCtx.lineWidth = 8;
+    lcdCtx.strokeRect(4, 4, w - 8, h - 8);
+
+    const sheen = lcdCtx.createLinearGradient(0, 0, w * 0.7, h * 0.6);
+    sheen.addColorStop(0, c.sheen);
+    sheen.addColorStop(0.55, 'rgba(255,255,255,0)');
+    lcdCtx.fillStyle = sheen;
+    lcdCtx.fillRect(0, 0, w, h);
+
+    const stats = calculateBirthdayStats();
+
+    // 1. Top DOB + Zodiac Banner
+    lcdCtx.fillStyle = 'rgba(255,255,255,0.06)';
+    lcdCtx.fillRect(28, 28, w - 224, 174);
+    lcdCtx.strokeStyle = 'rgba(244,114,182,0.40)';
+    lcdCtx.lineWidth = 3;
+    lcdCtx.strokeRect(28, 28, w - 224, 174);
+
+    lcdCtx.textAlign = 'left';
+    lcdCtx.fillStyle = '#f9a8d4';
+    lcdCtx.font = '700 24px Inter, system-ui, sans-serif';
+    lcdCtx.fillText('DATE OF BIRTH', 50, 68);
+
+    lcdCtx.fillStyle = '#ffffff';
+    lcdCtx.font = '700 54px "JetBrains Mono", monospace';
+    const dobFormatted = stats.valid
+      ? `${String(stats.day).padStart(2, '0')} ${SHORT_MONTHS[stats.month - 1].toUpperCase()} ${stats.year}`
+      : 'SELECT DOB';
+    lcdCtx.fillText(dobFormatted, 50, 134);
+
+    lcdCtx.fillStyle = '#ddd6fe';
+    lcdCtx.font = '600 24px Inter, system-ui, sans-serif';
+    lcdCtx.fillText(stats.valid ? `BORN ON ${stats.bornWeekday.toUpperCase()}` : 'USE BUTTON ABOVE', 50, 180);
+
+    // Zodiac Pill
+    const zX = w - 180;
+    lcdCtx.fillStyle = 'rgba(253,224,71,0.14)';
+    lcdCtx.fillRect(zX, 28, 152, 174);
+    lcdCtx.strokeStyle = 'rgba(253,224,71,0.45)';
+    lcdCtx.lineWidth = 3;
+    lcdCtx.strokeRect(zX, 28, 152, 174);
+    lcdCtx.fillStyle = '#fde047';
+    lcdCtx.textAlign = 'center';
+    lcdCtx.font = '700 62px Inter, system-ui, sans-serif';
+    lcdCtx.fillText(stats.valid ? stats.zodiac.symbol : '?', zX + 76, 114);
+    lcdCtx.fillStyle = '#fbcfe8';
+    lcdCtx.font = '700 22px Inter, system-ui, sans-serif';
+    lcdCtx.fillText(stats.valid ? stats.zodiac.name.toUpperCase().slice(0, 9) : 'ZODIAC', zX + 76, 172);
+
+    // 2. Hero Age Panel (3 Large Stat Tiles: YEARS | MONTHS | DAYS)
+    lcdCtx.fillStyle = stats.valid && stats.isBirthdayToday ? 'rgba(250,204,21,0.18)' : 'rgba(168,85,247,0.16)';
+    lcdCtx.fillRect(28, 224, w - 56, 286);
+
+    lcdCtx.textAlign = 'center';
+    lcdCtx.fillStyle = stats.valid && stats.isBirthdayToday ? '#fde047' : '#f9a8d4';
+    lcdCtx.font = '700 28px Inter, system-ui, sans-serif';
+    const heroTitle = !stats.valid
+      ? stats.reason
+      : (stats.isBirthdayToday ? `HAPPY BIRTHDAY! TURNING ${stats.years}` : 'YOUR EXACT AGE');
+    lcdCtx.fillText(heroTitle, w / 2, 272);
+
+    if (stats.valid) {
+      const tileW = (w - 116) / 3;
+      const ageParts = [
+        { num: String(stats.years),  lbl: 'YEARS',  col: '#fde047' },
+        { num: String(stats.months), lbl: 'MONTHS', col: '#ffffff' },
+        { num: String(stats.days),   lbl: 'DAYS',   col: '#f9a8d4' }
+      ];
+      ageParts.forEach((p, idx) => {
+        const tx = 44 + idx * (tileW + 14);
+        lcdCtx.fillStyle = 'rgba(18,8,36,0.58)';
+        lcdCtx.fillRect(tx, 296, tileW, 192);
+        lcdCtx.strokeStyle = 'rgba(244,114,182,0.32)';
+        lcdCtx.lineWidth = 2;
+        lcdCtx.strokeRect(tx, 296, tileW, 192);
+
+        lcdCtx.fillStyle = p.col;
+        lcdCtx.font = '700 92px "JetBrains Mono", monospace';
+        lcdCtx.fillText(p.num, tx + tileW / 2, 412);
+
+        lcdCtx.fillStyle = '#fbcfe8';
+        lcdCtx.font = '700 24px Inter, system-ui, sans-serif';
+        lcdCtx.fillText(p.lbl, tx + tileW / 2, 466);
+      });
+    }
+
+    // 3. Next Birthday Countdown Banner
+    lcdCtx.fillStyle = 'rgba(244,114,182,0.16)';
+    lcdCtx.fillRect(28, 532, w - 56, 174);
+    lcdCtx.strokeStyle = 'rgba(244,114,182,0.42)';
+    lcdCtx.lineWidth = 3;
+    lcdCtx.strokeRect(28, 532, w - 56, 174);
+
+    lcdCtx.textAlign = 'center';
+    lcdCtx.fillStyle = '#fbcfe8';
+    lcdCtx.font = '700 24px Inter, system-ui, sans-serif';
+    lcdCtx.fillText('NEXT BIRTHDAY COUNTDOWN', w / 2, 574);
+
+    lcdCtx.fillStyle = '#fde047';
+    lcdCtx.font = '700 62px "JetBrains Mono", monospace';
+    const nextMain = !stats.valid
+      ? '---'
+      : (stats.isBirthdayToday ? 'TODAY!' : `${stats.daysUntil} DAYS LEFT`);
+    lcdCtx.fillText(nextMain, w / 2, 646);
+
+    lcdCtx.fillStyle = '#f5f3ff';
+    lcdCtx.font = '600 25px Inter, system-ui, sans-serif';
+    const nextSub = !stats.valid
+      ? ''
+      : (stats.isBirthdayToday ? 'Celebrate your special day!' : `Turning ${stats.nextAge} on ${stats.nextWeekday}`);
+    lcdCtx.fillText(nextSub, w / 2, 690);
+
+    // 4. Bottom 2x2 Life Stats Grid
+    const boxW = (w - 76) / 2;
+    const boxH = 122;
+    const totalMonths = stats.valid ? (stats.years * 12 + stats.months) : 0;
+    const lifeStats = [
+      { label: 'TOTAL DAYS',   val: stats.valid ? stats.totalDays.toLocaleString('en-US') : '---',  col: '#ffffff', bg: 'rgba(56,189,248,0.14)',  x: 28,          y: 728 },
+      { label: 'TOTAL WEEKS',  val: stats.valid ? stats.totalWeeks.toLocaleString('en-US') : '---', col: '#7dd3fc', bg: 'rgba(56,189,248,0.14)',  x: 48 + boxW,   y: 728 },
+      { label: 'TOTAL MONTHS', val: stats.valid ? totalMonths.toLocaleString('en-US') : '---',      col: '#f9a8d4', bg: 'rgba(168,85,247,0.16)', x: 28,          y: 866 },
+      { label: 'TOTAL HOURS',  val: stats.valid ? stats.totalHours.toLocaleString('en-US') : '---', col: '#fde047', bg: 'rgba(168,85,247,0.16)', x: 48 + boxW,   y: 866 }
+    ];
+
+    lifeStats.forEach((item) => {
+      lcdCtx.fillStyle = item.bg;
+      lcdCtx.fillRect(item.x, item.y, boxW, boxH);
+      lcdCtx.textAlign = 'left';
+      lcdCtx.fillStyle = '#e2e8f0';
+      lcdCtx.font = '700 22px Inter, system-ui, sans-serif';
+      lcdCtx.fillText(item.label, item.x + 22, item.y + 42);
+
+      lcdCtx.fillStyle = item.col;
+      lcdCtx.font = '700 44px "JetBrains Mono", monospace';
+      lcdCtx.fillText(item.val, item.x + 22, item.y + 98);
+    });
+
+    lcdTex.needsUpdate = true;
+  }
+
+  function drawLcd(fxAmountOverride) {
     stations.forEach((st) => drawSingleLcd(st, calc.expr, calc.value));
-    const fxTop = `${calc.value} ${fxState.from} → ${fxState.to}`;
-    const fxVal = formatCurrencyDisplay(calc.value);
-    drawSingleLcd(currencyStation, fxTop, fxVal);
+    drawCurrencyLcd(typeof fxAmountOverride === 'string' ? fxAmountOverride : calc.value);
+    drawBirthdayLcd();
   }
 
   let camDist = 11.8;
@@ -1924,6 +2620,7 @@ function createSceneContext(stageEl) {
   const tmpAmb = new THREE.Color();
   const tmpSun = new THREE.Color();
   const tmpFill = new THREE.Color();
+  const tmpGround = new THREE.Color();
 
   // Smoothly positions camera along X (themes) and Z/screen-Y (Currency Mode) and blends lighting.
   function setCameraPos(x, z) {
@@ -1954,20 +2651,32 @@ function createSceneContext(stageEl) {
     tmpFill.setHex(t0.fillColor).lerp(tmpColorB.setHex(t1.fillColor), fx);
     let fillI = t0.fillInt + (t1.fillInt - t0.fillInt) * fx;
 
-    // 2. Vertical mode blend toward Currency Vault along -Z
-    const fz = Math.max(0, Math.min(1, z / CURRENCY_Z_OFFSET));
-    if (fz > 0) {
-      tmpColorA.setHex(CURRENCY_THEME.ambientColor);
+    tmpGround.setHex(t0.groundColor).lerp(tmpColorB.setHex(t1.groundColor), fx);
+    let groundRough = (t0.id === 'koi' ? 0.18 : 0.94) + ((t1.id === 'koi' ? 0.18 : 0.94) - (t0.id === 'koi' ? 0.18 : 0.94)) * fx;
+    let groundMetal = (t0.id === 'koi' ? 0.12 : 0.02) + ((t1.id === 'koi' ? 0.12 : 0.02) - (t0.id === 'koi' ? 0.12 : 0.02)) * fx;
+
+    // 2. Vertical mode blend toward Currency Vault (-Z) or Birthday Lounge (+Z) — 100% seamless floor + lighting
+    const fzUp = Math.max(0, Math.min(1, z / CURRENCY_Z_OFFSET));
+    const fzDn = Math.max(0, Math.min(1, z / BIRTHDAY_Z_OFFSET));
+    const vertTarget = fzUp > 0 ? CURRENCY_THEME : (fzDn > 0 ? BIRTHDAY_THEME : null);
+    const fz = fzUp > 0 ? fzUp : fzDn;
+    if (vertTarget && fz > 0) {
+      tmpColorA.setHex(vertTarget.ambientColor);
       tmpAmb.lerp(tmpColorA, fz);
-      ambI += (CURRENCY_THEME.ambientInt - ambI) * fz;
+      ambI += (vertTarget.ambientInt - ambI) * fz;
 
-      tmpColorA.setHex(CURRENCY_THEME.sunColor);
+      tmpColorA.setHex(vertTarget.sunColor);
       tmpSun.lerp(tmpColorA, fz);
-      sunI += (CURRENCY_THEME.sunInt - sunI) * fz;
+      sunI += (vertTarget.sunInt - sunI) * fz;
 
-      tmpColorA.setHex(CURRENCY_THEME.fillColor);
+      tmpColorA.setHex(vertTarget.fillColor);
       tmpFill.lerp(tmpColorA, fz);
-      fillI += (CURRENCY_THEME.fillInt - fillI) * fz;
+      fillI += (vertTarget.fillInt - fillI) * fz;
+
+      tmpColorA.setHex(vertTarget.groundColor);
+      tmpGround.lerp(tmpColorA, fz);
+      groundRough += (0.94 - groundRough) * fz;
+      groundMetal += (0.02 - groundMetal) * fz;
     }
 
     ambient.color.copy(tmpAmb);
@@ -1976,6 +2685,10 @@ function createSceneContext(stageEl) {
     sun.intensity = sunI;
     fill.color.copy(tmpFill);
     fill.intensity = fillI;
+    sharedGroundMat.color.copy(tmpGround);
+    sharedGroundMat.roughness = groundRough;
+    sharedGroundMat.metalness = groundMetal;
+    scene.background.copy(tmpGround);
   }
 
   function fitCamera() {
@@ -1996,5 +2709,5 @@ function createSceneContext(stageEl) {
   drawLcd();
   fitCamera();
 
-  return { scene, camera, renderer, stations, currencyStation, allActors, drawLcd, fitCamera, setCameraPos };
+  return { scene, camera, renderer, stations, currencyStation, birthdayStation, allActors, drawLcd, fitCamera, setCameraPos };
 }

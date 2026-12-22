@@ -13,6 +13,7 @@
   <script src="src/js/sound.js" defer></script>
   <script src="src/js/calculator.js" defer></script>
   <script src="src/js/currency.js" defer></script>
+  <script src="src/js/birthday.js" defer></script>
   <script src="src/js/scene.js" defer></script>
   <script src="src/js/main.js" defer></script>
   <style>
@@ -20,21 +21,26 @@
     html, body { background: radial-gradient(circle at 30% 20%, #d8d5ce, #b8b3a8); transition: background 0.75s ease; }
     #stage canvas { display: block; width: 100%; height: 100%; }
     select { appearance: none; -webkit-appearance: none; }
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.85) sepia(0.3) saturate(2) hue-rotate(300deg); cursor: pointer; }
   </style>
 </head>
 <body class="m-0 p-0 w-full h-full overflow-hidden select-none font-sans text-stone-100">
   <main id="stage" class="fixed inset-0 w-full h-full touch-none"></main>
 
   <!-- Top Mode Switcher & Responsive Android Download Button -->
-  <header class="fixed top-4 inset-x-0 z-10 flex flex-col items-center gap-2 px-4 pointer-events-none">
+  <header class="fixed top-4 inset-x-0 z-10 flex flex-col items-center gap-2 px-3 sm:px-4 pointer-events-none">
     <div class="w-full max-w-5xl flex items-center justify-center sm:relative">
       <div class="pointer-events-auto inline-flex items-center p-1 rounded-2xl bg-stone-900/80 backdrop-blur-md border border-white/10 shadow-lg" role="tablist" aria-label="App mode">
-        <button id="mode-calc-btn" type="button" role="tab" aria-selected="true" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-white text-stone-900 shadow-sm">
+        <button id="mode-calc-btn" type="button" role="tab" aria-selected="true" class="px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all bg-white text-stone-900 shadow-sm">
           Calculator
         </button>
-        <button id="mode-fx-btn" type="button" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all text-stone-300 hover:text-white flex items-center gap-1.5">
+        <button id="mode-fx-btn" type="button" role="tab" aria-selected="false" class="px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all text-stone-300 hover:text-white flex items-center gap-1">
           <span class="text-amber-300">₹/$</span>
           <span>Currency</span>
+        </button>
+        <button id="mode-bday-btn" type="button" role="tab" aria-selected="false" class="px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all text-stone-300 hover:text-white flex items-center gap-1">
+          <span class="text-rose-300">✦</span>
+          <span>Birthday</span>
         </button>
       </div>
 
@@ -44,7 +50,7 @@
         download="GOD-CALCULATOR-v2.5.1.apk"
         aria-label="Download for Android"
         title="Download for Android"
-        class="pointer-events-auto ml-2 sm:ml-0 sm:absolute sm:right-0 inline-flex items-center gap-1.5 rounded-2xl bg-stone-900/80 hover:bg-stone-800/90 active:scale-95 backdrop-blur-md border border-white/10 shadow-lg px-3 py-2 text-xs font-medium text-stone-100 transition-all whitespace-nowrap"
+        class="pointer-events-auto ml-1.5 sm:ml-0 sm:absolute sm:right-0 inline-flex items-center gap-1.5 rounded-2xl bg-stone-900/80 hover:bg-stone-800/90 active:scale-95 backdrop-blur-md border border-white/10 shadow-lg px-2.5 sm:px-3 py-2 text-[11px] sm:text-xs font-medium text-stone-100 transition-all whitespace-nowrap"
       >
         <svg class="w-3.5 h-3.5 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -56,12 +62,13 @@
       </a>
     </div>
 
-    <!-- Dedicated Currency Converter Bar (visible only in Currency Mode) -->
-    <div id="fx-panel" class="hidden pointer-events-auto flex flex-col items-center gap-1.5 w-full max-w-xs">
-      <div class="flex items-center justify-center gap-2 rounded-2xl bg-emerald-950/85 backdrop-blur-md border border-amber-400/25 shadow-lg px-3 py-1.5 w-full">
-        <select id="fx-from" aria-label="From currency" class="bg-emerald-900/80 hover:bg-emerald-800/90 text-amber-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 border border-amber-400/20 focus:outline-none cursor-pointer text-center"></select>
+    <!-- Shared floating slot below Mode Switcher for Currency & Birthday quick pickers -->
+    <div class="relative w-full flex justify-center h-11 pointer-events-none">
+      <!-- Minimal floating currency pair picker -->
+      <div id="fx-bar" class="absolute top-0 opacity-0 -translate-y-2 pointer-events-none transition-all duration-500 ease-out inline-flex items-center gap-2 rounded-2xl bg-stone-900/80 backdrop-blur-md border border-white/10 shadow-lg px-2.5 py-1.5">
+        <select id="fx-from" aria-label="From currency" class="bg-stone-800/90 hover:bg-stone-700/90 text-amber-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 border border-white/10 focus:outline-none cursor-pointer text-center"></select>
 
-        <button id="fx-swap-top" type="button" aria-label="Swap currencies" title="Swap currencies" class="w-8 h-8 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 active:scale-90 text-amber-300 flex items-center justify-center transition-all border border-amber-300/25">
+        <button id="fx-swap-btn" type="button" aria-label="Swap currencies" title="Swap currencies" class="w-7 h-7 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 active:scale-90 text-amber-300 flex items-center justify-center transition-transform duration-300 border border-amber-300/25">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="17 1 21 5 17 9"></polyline>
             <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
@@ -70,18 +77,27 @@
           </svg>
         </button>
 
-        <select id="fx-to" aria-label="To currency" class="bg-emerald-900/80 hover:bg-emerald-800/90 text-amber-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 border border-amber-400/20 focus:outline-none cursor-pointer text-center"></select>
+        <select id="fx-to" aria-label="To currency" class="bg-stone-800/90 hover:bg-stone-700/90 text-amber-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 border border-white/10 focus:outline-none cursor-pointer text-center"></select>
       </div>
 
-      <div class="flex items-center gap-2 rounded-full bg-stone-900/75 backdrop-blur-md border border-white/10 px-3 py-1 text-[11px] text-stone-200 shadow">
-        <span id="fx-rate-text" class="font-mono text-amber-200">1 USD = ₹85.20 INR</span>
-        <span id="fx-status-badge" class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300">Live</span>
+      <!-- Clear, inviting floating Date of Birth selector for Birthday Mode -->
+      <div id="bday-bar" role="button" tabindex="0" aria-label="Select Date of Birth" class="absolute top-0 opacity-0 -translate-y-2 pointer-events-none transition-all duration-500 ease-out inline-flex items-center gap-2.5 rounded-2xl bg-stone-900/90 hover:bg-stone-800/95 backdrop-blur-md border border-rose-400/60 shadow-lg px-3.5 py-1.5 cursor-pointer">
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-200 whitespace-nowrap">
+          <svg class="w-4 h-4 text-rose-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span>Select Date of Birth</span>
+        </span>
+        <input id="bday-picker" type="date" aria-label="Select Date of Birth" class="bg-rose-500/25 hover:bg-rose-500/35 text-white text-xs font-bold rounded-xl px-2.5 py-1 border border-rose-300/50 focus:outline-none focus:border-amber-300 cursor-pointer transition-colors" />
       </div>
     </div>
   </header>
 
-  <!-- Bottom HUD: Switches cleanly between Calculator controls and Currency controls -->
-  <footer class="fixed bottom-4 left-1/2 -translate-x-1/2 z-10 pointer-events-none px-3 w-full max-w-md flex items-center justify-center gap-2.5">
+  <!-- Bottom HUD (Calculator Mode — fades smoothly during 3D vertical glide) -->
+  <footer id="calc-footer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-10 pointer-events-none px-3 w-full max-w-md flex items-center justify-center gap-2.5 transition-all duration-500 ease-out opacity-100 translate-y-0">
     <button id="copy-btn" type="button" aria-label="Copy result" title="Copy result" class="pointer-events-auto flex items-center gap-2 rounded-2xl bg-stone-900/80 hover:bg-stone-800/90 active:scale-95 backdrop-blur-md border border-white/10 shadow-lg px-3.5 py-2 text-xs font-medium text-stone-100 transition-all">
       <svg class="w-3.5 h-3.5 text-stone-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -99,16 +115,6 @@
       </svg>
       <span id="theme-name">Classic Studio</span>
       <span id="theme-counter" class="text-[10px] text-stone-400 font-mono">1/7</span>
-    </button>
-
-    <button id="fx-swap-bottom" type="button" aria-label="Swap currencies" title="Swap currencies" class="hidden pointer-events-auto flex items-center gap-2 rounded-2xl bg-emerald-950/85 hover:bg-emerald-900/90 active:scale-95 backdrop-blur-md border border-amber-400/25 shadow-lg px-3.5 py-2 text-xs font-medium text-amber-200 transition-all">
-      <svg class="w-3.5 h-3.5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="17 1 21 5 17 9"></polyline>
-        <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
-        <polyline points="7 23 3 19 7 15"></polyline>
-        <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
-      </svg>
-      <span>Swap Pair</span>
     </button>
   </footer>
 
