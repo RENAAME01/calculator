@@ -14,6 +14,7 @@
   <script src="src/js/calculator.js" defer></script>
   <script src="src/js/currency.js" defer></script>
   <script src="src/js/birthday.js" defer></script>
+  <script src="src/js/units.js" defer></script>
   <script src="src/js/scene.js" defer></script>
   <script src="src/js/main.js" defer></script>
   <style>
@@ -27,29 +28,34 @@
 <body class="m-0 p-0 w-full h-full overflow-hidden select-none font-sans text-stone-100">
   <main id="stage" class="fixed inset-0 w-full h-full touch-none"></main>
 
-  <header class="fixed top-4 inset-x-0 z-10 flex flex-col items-center gap-2 px-3 sm:px-4 pointer-events-none">
+  <header class="fixed top-4 inset-x-0 z-10 flex flex-col items-center gap-2 px-2.5 sm:px-4 pointer-events-none">
     <div class="w-full max-w-5xl flex items-center justify-center sm:relative">
       <div class="pointer-events-auto inline-flex items-center p-1 rounded-2xl bg-stone-900/80 backdrop-blur-md border border-white/10 shadow-lg" role="tablist" aria-label="App mode">
-        <button id="mode-calc-btn" type="button" role="tab" aria-selected="true" class="px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all bg-white text-stone-900 shadow-sm">
-          Calculator
+        <button id="mode-calc-btn" type="button" role="tab" aria-selected="true" class="px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all bg-white text-stone-900 shadow-sm">
+          <span class="hidden sm:inline">Calculator</span>
+          <span class="sm:hidden">Calc</span>
         </button>
-        <button id="mode-fx-btn" type="button" role="tab" aria-selected="false" class="px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all text-stone-300 hover:text-white flex items-center gap-1">
+        <button id="mode-fx-btn" type="button" role="tab" aria-selected="false" class="px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all text-stone-300 hover:text-white flex items-center gap-1">
           <span class="text-amber-300">₹/$</span>
           <span>Currency</span>
         </button>
-        <button id="mode-bday-btn" type="button" role="tab" aria-selected="false" class="px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all text-stone-300 hover:text-white flex items-center gap-1">
+        <button id="mode-bday-btn" type="button" role="tab" aria-selected="false" class="px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all text-stone-300 hover:text-white flex items-center gap-1">
           <span class="text-rose-300">✦</span>
           <span>Birthday</span>
+        </button>
+        <button id="mode-units-btn" type="button" role="tab" aria-selected="false" class="px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all text-stone-300 hover:text-white flex items-center gap-1">
+          <span class="text-sky-300">⏣</span>
+          <span>Units</span>
         </button>
       </div>
 
       <a
         id="download-apk-btn"
-        href="GOD-CALCULATOR-v3.0.0.apk"
-        download="GOD-CALCULATOR-v3.0.0.apk"
+        href="GOD-CALCULATOR-v3.1.0.apk"
+        download="GOD-CALCULATOR-v3.1.0.apk"
         aria-label="Download for Android"
         title="Download for Android"
-        class="pointer-events-auto ml-1.5 sm:ml-0 sm:absolute sm:right-0 inline-flex items-center gap-1.5 rounded-2xl bg-stone-900/80 hover:bg-stone-800/90 active:scale-95 backdrop-blur-md border border-white/10 shadow-lg px-2.5 sm:px-3 py-2 text-[11px] sm:text-xs font-medium text-stone-100 transition-all whitespace-nowrap"
+        class="pointer-events-auto ml-1.5 sm:ml-0 sm:absolute sm:right-0 inline-flex items-center gap-1.5 rounded-2xl bg-stone-900/80 hover:bg-stone-800/90 active:scale-95 backdrop-blur-md border border-white/10 shadow-lg px-2 sm:px-3 py-2 text-[11px] sm:text-xs font-medium text-stone-100 transition-all whitespace-nowrap"
       >
         <svg class="w-3.5 h-3.5 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -88,6 +94,21 @@
           <span>Select Date of Birth</span>
         </span>
         <input id="bday-picker" type="date" aria-label="Select Date of Birth" class="bg-rose-500/25 hover:bg-rose-500/35 text-white text-xs font-bold rounded-xl px-2.5 py-1 border border-rose-300/50 focus:outline-none focus:border-amber-300 cursor-pointer transition-colors" />
+      </div>
+
+      <div id="unit-bar" class="absolute top-0 opacity-0 -translate-y-2 pointer-events-none transition-all duration-500 ease-out inline-flex items-center gap-2 rounded-2xl bg-stone-900/85 backdrop-blur-md border border-sky-400/35 shadow-lg px-2.5 py-1.5">
+        <select id="unit-from" aria-label="From unit" class="bg-stone-800/90 hover:bg-stone-700/90 text-sky-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 border border-white/10 focus:outline-none cursor-pointer text-center"></select>
+
+        <button id="unit-swap-btn" type="button" aria-label="Swap units" title="Swap units" class="w-7 h-7 rounded-xl bg-sky-400/20 hover:bg-sky-400/30 active:scale-90 text-sky-300 flex items-center justify-center transition-transform duration-300 border border-sky-300/25">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="17 1 21 5 17 9"></polyline>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+            <polyline points="7 23 3 19 7 15"></polyline>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+          </svg>
+        </button>
+
+        <select id="unit-to" aria-label="To unit" class="bg-stone-800/90 hover:bg-stone-700/90 text-sky-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 border border-white/10 focus:outline-none cursor-pointer text-center"></select>
       </div>
     </div>
   </header>
