@@ -1,4 +1,3 @@
-// Connects Calculator, Currency & Birthday modes, X/Y ease-in-out camera glides, and 3D render loop.
 window.addEventListener('DOMContentLoaded', () => {
   const stage = document.getElementById('stage');
   const copyBtn = document.getElementById('copy-btn');
@@ -19,7 +18,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const toastEl = document.getElementById('toast');
   const downloadApkBtn = document.getElementById('download-apk-btn');
 
-  // Hide the Download for Android button inside the Android WebView app.
+  // Hide APK download link inside Android WebView.
   if (downloadApkBtn && window.location.hostname === 'appassets.androidplatform.net') {
     downloadApkBtn.classList.add('hidden');
   }
@@ -38,7 +37,6 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   } catch (e) {}
 
-  // Populate currency selectors
   CURRENCIES.forEach((c) => {
     const opt1 = document.createElement('option');
     opt1.value = c.code;
@@ -115,7 +113,6 @@ window.addEventListener('DOMContentLoaded', () => {
     updateBdayHud();
   }
 
-  // Cubic ease-in-out curve for smooth camera gliding on both X (themes) and Y/-Z (currency mode).
   function easeInOutCubic(t) {
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
@@ -234,7 +231,6 @@ window.addEventListener('DOMContentLoaded', () => {
 
     const alignX = stations[activeThemeIdx].x;
     if (isFx) {
-      // Carry over a positive calculator value into the 3D Currency Terminal.
       const calcNum = parseFloat(calc.value);
       if (Number.isFinite(calcNum) && calcNum > 0) {
         fxAmount = calc.value;
@@ -312,7 +308,6 @@ window.addEventListener('DOMContentLoaded', () => {
   goToTheme(activeThemeIdx, false);
   updateFxHud();
   updateBdayHud();
-  // Always fetch fresh live rates automatically on every page load.
   refreshLiveRates(true, updateFxHud);
 
   function showToast(msg) {
