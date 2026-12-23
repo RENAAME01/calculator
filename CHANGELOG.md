@@ -1,5 +1,8 @@
 # Changelog
 
+## [3.2.1] - 2026-12-24
+- fix: add version query strings (`?v=3.2.1`) to CSS and JS script tags in `index.html` so mobile/in-app browsers do not load stale cached `main.js` against updated HTML (`versionCode 17`)
+
 ## [3.2.0] - 2026-12-24
 - feat: replace crowded top mode tabs with compact `Calculator` + `Tools` switcher drawer (2-column grid popover)
 - fix: populate unit `<select>` dropdowns using `u.code` instead of undefined `u.id`/`u.symbol` and add dropdown chevrons (`versionCode 16`)

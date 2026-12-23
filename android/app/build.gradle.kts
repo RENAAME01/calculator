@@ -11,8 +11,8 @@ android {
         applicationId = "com.karan.deskcalculator3d"
         minSdk = 24
         targetSdk = 34
-        versionCode = 16
-        versionName = "3.2.0"
+        versionCode = 17
+        versionName = "3.2.1"
     }
 
     buildTypes {
