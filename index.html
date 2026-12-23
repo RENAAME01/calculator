@@ -28,34 +28,28 @@
 <body class="m-0 p-0 w-full h-full overflow-hidden select-none font-sans text-stone-100">
   <main id="stage" class="fixed inset-0 w-full h-full touch-none"></main>
 
-  <header class="fixed top-4 inset-x-0 z-10 flex flex-col items-center gap-2 px-2.5 sm:px-4 pointer-events-none">
-    <div class="w-full max-w-5xl flex items-center justify-center sm:relative">
+  <header class="fixed top-4 inset-x-0 z-20 flex flex-col items-center gap-2 px-2.5 sm:px-4 pointer-events-none">
+    <div class="w-full max-w-5xl flex items-center justify-center relative">
       <div class="pointer-events-auto inline-flex items-center p-1 rounded-2xl bg-stone-900/80 backdrop-blur-md border border-white/10 shadow-lg" role="tablist" aria-label="App mode">
-        <button id="mode-calc-btn" type="button" role="tab" aria-selected="true" class="px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all bg-white text-stone-900 shadow-sm">
-          <span class="hidden sm:inline">Calculator</span>
-          <span class="sm:hidden">Calc</span>
+        <button id="mode-calc-btn" type="button" role="tab" aria-selected="true" class="px-3 sm:px-4 py-1.5 rounded-xl text-xs font-semibold transition-all bg-white text-stone-900 shadow-sm">
+          Calculator
         </button>
-        <button id="mode-fx-btn" type="button" role="tab" aria-selected="false" class="px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all text-stone-300 hover:text-white flex items-center gap-1">
-          <span class="text-amber-300">₹/$</span>
-          <span>Currency</span>
-        </button>
-        <button id="mode-bday-btn" type="button" role="tab" aria-selected="false" class="px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all text-stone-300 hover:text-white flex items-center gap-1">
-          <span class="text-rose-300">✦</span>
-          <span>Birthday</span>
-        </button>
-        <button id="mode-units-btn" type="button" role="tab" aria-selected="false" class="px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all text-stone-300 hover:text-white flex items-center gap-1">
-          <span class="text-sky-300">⏣</span>
-          <span>Units</span>
+        <button id="tools-menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="tools-menu" class="px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all text-stone-200 hover:text-white flex items-center gap-1.5">
+          <span id="tools-btn-icon" class="text-amber-300 leading-none">⊞</span>
+          <span id="tools-btn-label">Tools</span>
+          <svg id="tools-btn-chevron" class="w-3.5 h-3.5 opacity-75 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
         </button>
       </div>
 
       <a
         id="download-apk-btn"
-        href="GOD-CALCULATOR-v3.1.0.apk"
-        download="GOD-CALCULATOR-v3.1.0.apk"
+        href="GOD-CALCULATOR-v3.2.0.apk"
+        download="GOD-CALCULATOR-v3.2.0.apk"
         aria-label="Download for Android"
         title="Download for Android"
-        class="pointer-events-auto ml-1.5 sm:ml-0 sm:absolute sm:right-0 inline-flex items-center gap-1.5 rounded-2xl bg-stone-900/80 hover:bg-stone-800/90 active:scale-95 backdrop-blur-md border border-white/10 shadow-lg px-2 sm:px-3 py-2 text-[11px] sm:text-xs font-medium text-stone-100 transition-all whitespace-nowrap"
+        class="pointer-events-auto ml-2 sm:ml-0 sm:absolute sm:right-0 inline-flex items-center gap-1.5 rounded-2xl bg-stone-900/80 hover:bg-stone-800/90 active:scale-95 backdrop-blur-md border border-white/10 shadow-lg px-2.5 sm:px-3 py-2 text-xs font-medium text-stone-100 transition-all whitespace-nowrap"
       >
         <svg class="w-3.5 h-3.5 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -65,13 +59,56 @@
         <span class="hidden sm:inline">Download for Android</span>
         <span class="sm:hidden">APK</span>
       </a>
+
+      <div id="tools-menu" role="menu" aria-label="3D Tools" class="hidden absolute top-12 left-1/2 -translate-x-1/2 z-30 w-[296px] sm:w-[328px] rounded-2xl bg-stone-900/95 backdrop-blur-xl border border-white/15 shadow-2xl p-2.5 pointer-events-auto">
+        <div class="flex items-center justify-between px-1.5 pb-2">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-400">3D Tools</span>
+          <span class="text-[10px] text-stone-500 font-mono">↑ / ↓</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" role="menuitem" data-mode="calc" class="tool-item group flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left bg-white/5 hover:bg-white/10 border border-white/10 transition-all">
+            <span class="w-7 h-7 rounded-lg bg-white/15 text-white flex items-center justify-center text-xs font-bold shrink-0">⊞</span>
+            <span class="min-w-0">
+              <span class="block text-xs font-semibold text-white leading-tight truncate">Calculator</span>
+              <span class="block text-[10px] text-stone-400 leading-tight truncate">7 3D Worlds</span>
+            </span>
+          </button>
+
+          <button type="button" role="menuitem" data-mode="currency" class="tool-item group flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left bg-white/5 hover:bg-white/10 border border-white/10 transition-all">
+            <span class="w-7 h-7 rounded-lg bg-amber-400/20 text-amber-300 flex items-center justify-center text-[11px] font-bold shrink-0">₹/$</span>
+            <span class="min-w-0">
+              <span class="block text-xs font-semibold text-white leading-tight truncate">Currency</span>
+              <span class="block text-[10px] text-stone-400 leading-tight truncate">Live FX Rates</span>
+            </span>
+          </button>
+
+          <button type="button" role="menuitem" data-mode="birthday" class="tool-item group flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left bg-white/5 hover:bg-white/10 border border-white/10 transition-all">
+            <span class="w-7 h-7 rounded-lg bg-rose-400/20 text-rose-300 flex items-center justify-center text-xs font-bold shrink-0">✦</span>
+            <span class="min-w-0">
+              <span class="block text-xs font-semibold text-white leading-tight truncate">Birthday</span>
+              <span class="block text-[10px] text-stone-400 leading-tight truncate">Exact Age</span>
+            </span>
+          </button>
+
+          <button type="button" role="menuitem" data-mode="units" class="tool-item group flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left bg-white/5 hover:bg-white/10 border border-white/10 transition-all">
+            <span class="w-7 h-7 rounded-lg bg-sky-400/20 text-sky-300 flex items-center justify-center text-xs font-bold shrink-0">⏣</span>
+            <span class="min-w-0">
+              <span class="block text-xs font-semibold text-white leading-tight truncate">Units</span>
+              <span class="block text-[10px] text-stone-400 leading-tight truncate">Length &amp; Weight</span>
+            </span>
+          </button>
+        </div>
+      </div>
     </div>
 
     <div class="relative w-full flex justify-center h-11 pointer-events-none">
       <div id="fx-bar" class="absolute top-0 opacity-0 -translate-y-2 pointer-events-none transition-all duration-500 ease-out inline-flex items-center gap-2 rounded-2xl bg-stone-900/80 backdrop-blur-md border border-white/10 shadow-lg px-2.5 py-1.5">
-        <select id="fx-from" aria-label="From currency" class="bg-stone-800/90 hover:bg-stone-700/90 text-amber-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 border border-white/10 focus:outline-none cursor-pointer text-center"></select>
+        <div class="relative inline-flex items-center">
+          <select id="fx-from" aria-label="From currency" class="bg-stone-800/90 hover:bg-stone-700/90 text-amber-100 text-xs font-semibold rounded-xl pl-2.5 pr-6 py-1.5 border border-white/10 focus:outline-none cursor-pointer"></select>
+          <svg class="w-3 h-3 text-amber-300/80 absolute right-2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
 
-        <button id="fx-swap-btn" type="button" aria-label="Swap currencies" title="Swap currencies" class="w-7 h-7 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 active:scale-90 text-amber-300 flex items-center justify-center transition-transform duration-300 border border-amber-300/25">
+        <button id="fx-swap-btn" type="button" aria-label="Swap currencies" title="Swap currencies" class="w-7 h-7 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 active:scale-90 text-amber-300 flex items-center justify-center transition-transform duration-300 border border-amber-300/25 shrink-0">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="17 1 21 5 17 9"></polyline>
             <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
@@ -80,7 +117,10 @@
           </svg>
         </button>
 
-        <select id="fx-to" aria-label="To currency" class="bg-stone-800/90 hover:bg-stone-700/90 text-amber-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 border border-white/10 focus:outline-none cursor-pointer text-center"></select>
+        <div class="relative inline-flex items-center">
+          <select id="fx-to" aria-label="To currency" class="bg-stone-800/90 hover:bg-stone-700/90 text-amber-100 text-xs font-semibold rounded-xl pl-2.5 pr-6 py-1.5 border border-white/10 focus:outline-none cursor-pointer"></select>
+          <svg class="w-3 h-3 text-amber-300/80 absolute right-2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
       </div>
 
       <div id="bday-bar" role="button" tabindex="0" aria-label="Select Date of Birth" class="absolute top-0 opacity-0 -translate-y-2 pointer-events-none transition-all duration-500 ease-out inline-flex items-center gap-2.5 rounded-2xl bg-stone-900/90 hover:bg-stone-800/95 backdrop-blur-md border border-rose-400/60 shadow-lg px-3.5 py-1.5 cursor-pointer">
@@ -96,10 +136,13 @@
         <input id="bday-picker" type="date" aria-label="Select Date of Birth" class="bg-rose-500/25 hover:bg-rose-500/35 text-white text-xs font-bold rounded-xl px-2.5 py-1 border border-rose-300/50 focus:outline-none focus:border-amber-300 cursor-pointer transition-colors" />
       </div>
 
-      <div id="unit-bar" class="absolute top-0 opacity-0 -translate-y-2 pointer-events-none transition-all duration-500 ease-out inline-flex items-center gap-2 rounded-2xl bg-stone-900/85 backdrop-blur-md border border-sky-400/35 shadow-lg px-2.5 py-1.5">
-        <select id="unit-from" aria-label="From unit" class="bg-stone-800/90 hover:bg-stone-700/90 text-sky-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 border border-white/10 focus:outline-none cursor-pointer text-center"></select>
+      <div id="unit-bar" class="absolute top-0 opacity-0 -translate-y-2 pointer-events-none transition-all duration-500 ease-out inline-flex items-center gap-2 rounded-2xl bg-stone-900/85 backdrop-blur-md border border-sky-400/35 shadow-lg px-2.5 py-1.5 max-w-full">
+        <div class="relative inline-flex items-center">
+          <select id="unit-from" aria-label="Select source unit" class="bg-stone-800/90 hover:bg-stone-700/90 text-sky-100 text-xs font-semibold rounded-xl pl-2.5 pr-6 py-1.5 border border-white/10 focus:outline-none cursor-pointer"></select>
+          <svg class="w-3 h-3 text-sky-300/80 absolute right-2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
 
-        <button id="unit-swap-btn" type="button" aria-label="Swap units" title="Swap units" class="w-7 h-7 rounded-xl bg-sky-400/20 hover:bg-sky-400/30 active:scale-90 text-sky-300 flex items-center justify-center transition-transform duration-300 border border-sky-300/25">
+        <button id="unit-swap-btn" type="button" aria-label="Swap units" title="Swap units" class="w-7 h-7 rounded-xl bg-sky-400/20 hover:bg-sky-400/30 active:scale-90 text-sky-300 flex items-center justify-center transition-transform duration-300 border border-sky-300/25 shrink-0">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="17 1 21 5 17 9"></polyline>
             <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
@@ -108,7 +151,10 @@
           </svg>
         </button>
 
-        <select id="unit-to" aria-label="To unit" class="bg-stone-800/90 hover:bg-stone-700/90 text-sky-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 border border-white/10 focus:outline-none cursor-pointer text-center"></select>
+        <div class="relative inline-flex items-center">
+          <select id="unit-to" aria-label="Select target unit" class="bg-stone-800/90 hover:bg-stone-700/90 text-sky-100 text-xs font-semibold rounded-xl pl-2.5 pr-6 py-1.5 border border-white/10 focus:outline-none cursor-pointer"></select>
+          <svg class="w-3 h-3 text-sky-300/80 absolute right-2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
       </div>
     </div>
   </header>
