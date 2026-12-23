@@ -45,7 +45,7 @@ Master checklist of planned features and 3D worlds. Items get checked off (`[x]`
 - [ ] Number-to-Words Converter (Indian `Lakh / Crore` + International `Million / Billion`)
 
 ## 6. Navigation, 3D & App Polish
-- [ ] Compact `Tools` Switcher / Hub Drawer (keeps top bar clean on mobile as more 3D worlds are added)
+- [x] Compact `Tools` Switcher / Hub Drawer (keeps top bar clean on mobile as more 3D worlds are added) — shipped in `v3.2.0`
 - [ ] Sound Mute Toggle & Custom Key Switch Sound Profiles
 - [ ] Haptic Vibration Feedback on Android WebView key presses
 - [ ] PWA Support (`manifest.json` + Service Worker for offline web install)

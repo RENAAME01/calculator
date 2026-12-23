@@ -6,9 +6,12 @@ window.addEventListener('DOMContentLoaded', () => {
   const themeNameEl = document.getElementById('theme-name');
   const themeCounterEl = document.getElementById('theme-counter');
   const modeCalcBtn = document.getElementById('mode-calc-btn');
-  const modeFxBtn = document.getElementById('mode-fx-btn');
-  const modeBdayBtn = document.getElementById('mode-bday-btn');
-  const modeUnitsBtn = document.getElementById('mode-units-btn');
+  const toolsMenuBtn = document.getElementById('tools-menu-btn');
+  const toolsBtnIcon = document.getElementById('tools-btn-icon');
+  const toolsBtnLabel = document.getElementById('tools-btn-label');
+  const toolsBtnChevron = document.getElementById('tools-btn-chevron');
+  const toolsMenu = document.getElementById('tools-menu');
+  const toolItems = toolsMenu ? Array.from(toolsMenu.querySelectorAll('.tool-item')) : [];
   const calcFooter = document.getElementById('calc-footer');
   const fxBar = document.getElementById('fx-bar');
   const fxFromEl = document.getElementById('fx-from');
@@ -102,13 +105,13 @@ window.addEventListener('DOMContentLoaded', () => {
     unitToEl.innerHTML = '';
     list.forEach((u) => {
       const opt1 = document.createElement('option');
-      opt1.value = u.id;
-      opt1.textContent = `${u.symbol} (${u.name})`;
+      opt1.value = u.code;
+      opt1.textContent = `${u.code} · ${u.name}`;
       unitFromEl.appendChild(opt1);
 
       const opt2 = document.createElement('option');
-      opt2.value = u.id;
-      opt2.textContent = `${u.symbol} (${u.name})`;
+      opt2.value = u.code;
+      opt2.textContent = `${u.code} · ${u.name}`;
       unitToEl.appendChild(opt2);
     });
     unitFromEl.value = pair.from;
@@ -265,7 +268,23 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  const TOOL_UI = {
+    currency: { icon: '₹/$', label: 'Currency', pill: 'bg-amber-400 text-stone-950 shadow-sm', itemActive: 'border-amber-400/70 bg-amber-400/15' },
+    birthday: { icon: '✦',   label: 'Birthday', pill: 'bg-rose-400 text-stone-950 shadow-sm',  itemActive: 'border-rose-400/70 bg-rose-400/15' },
+    units:    { icon: '⏣',   label: 'Units',    pill: 'bg-sky-400 text-stone-950 shadow-sm',   itemActive: 'border-sky-400/70 bg-sky-400/15' }
+  };
+
+  let toolsMenuOpen = false;
+  function setToolsMenuOpen(open) {
+    if (!toolsMenu || !toolsMenuBtn) return;
+    toolsMenuOpen = open;
+    toolsMenu.classList.toggle('hidden', !open);
+    toolsMenuBtn.setAttribute('aria-expanded', String(open));
+    if (toolsBtnChevron) toolsBtnChevron.classList.toggle('rotate-180', open);
+  }
+
   function setMode(mode, animate) {
+    setToolsMenuOpen(false);
     if (activeMode === mode && animate) return;
     activeMode = mode;
     hovered = null;
@@ -276,27 +295,33 @@ window.addEventListener('DOMContentLoaded', () => {
     const isBday = mode === 'birthday';
     const isUnits = mode === 'units';
     modeCalcBtn.setAttribute('aria-selected', String(isCalc));
-    modeFxBtn.setAttribute('aria-selected', String(isFx));
-    if (modeBdayBtn) modeBdayBtn.setAttribute('aria-selected', String(isBday));
-    if (modeUnitsBtn) modeUnitsBtn.setAttribute('aria-selected', String(isUnits));
 
-    const baseTab = 'px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all';
+    const baseTab = 'px-3 sm:px-4 py-1.5 rounded-xl text-xs font-semibold transition-all';
     modeCalcBtn.className = isCalc
       ? `${baseTab} bg-white text-stone-900 shadow-sm`
       : `${baseTab} text-stone-300 hover:text-white`;
-    modeFxBtn.className = isFx
-      ? `${baseTab} bg-amber-400 text-stone-950 shadow-sm flex items-center gap-1`
-      : `${baseTab} text-stone-300 hover:text-white flex items-center gap-1`;
-    if (modeBdayBtn) {
-      modeBdayBtn.className = isBday
-        ? `${baseTab} bg-rose-400 text-stone-950 shadow-sm flex items-center gap-1`
-        : `${baseTab} text-stone-300 hover:text-white flex items-center gap-1`;
+
+    if (toolsMenuBtn) {
+      const meta = TOOL_UI[mode];
+      if (meta) {
+        toolsMenuBtn.className = `px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${meta.pill}`;
+        if (toolsBtnIcon) { toolsBtnIcon.textContent = meta.icon; toolsBtnIcon.className = 'leading-none'; }
+        if (toolsBtnLabel) toolsBtnLabel.textContent = meta.label;
+      } else {
+        toolsMenuBtn.className = 'px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all text-stone-200 hover:text-white flex items-center gap-1.5';
+        if (toolsBtnIcon) { toolsBtnIcon.textContent = '⊞'; toolsBtnIcon.className = 'text-amber-300 leading-none'; }
+        if (toolsBtnLabel) toolsBtnLabel.textContent = 'Tools';
+      }
     }
-    if (modeUnitsBtn) {
-      modeUnitsBtn.className = isUnits
-        ? `${baseTab} bg-sky-400 text-stone-950 shadow-sm flex items-center gap-1`
-        : `${baseTab} text-stone-300 hover:text-white flex items-center gap-1`;
-    }
+
+    toolItems.forEach((btn) => {
+      const m = btn.dataset.mode;
+      const active = m === mode;
+      const stateCls = active
+        ? (TOOL_UI[m] ? TOOL_UI[m].itemActive : 'border-white/40 bg-white/15')
+        : 'bg-white/5 hover:bg-white/10 border-white/10';
+      btn.className = `tool-item group flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left border transition-all ${stateCls}`;
+    });
 
     setFloatBarVisible(fxBar, isFx);
     setFloatBarVisible(bdayBar, isBday);
@@ -341,9 +366,21 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   modeCalcBtn.addEventListener('click', () => setMode('calc', true));
-  modeFxBtn.addEventListener('click', () => setMode('currency', true));
-  if (modeBdayBtn) modeBdayBtn.addEventListener('click', () => setMode('birthday', true));
-  if (modeUnitsBtn) modeUnitsBtn.addEventListener('click', () => setMode('units', true));
+  if (toolsMenuBtn) {
+    toolsMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setToolsMenuOpen(!toolsMenuOpen);
+    });
+  }
+  toolItems.forEach((btn) => {
+    btn.addEventListener('click', () => setMode(btn.dataset.mode, true));
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!toolsMenuOpen) return;
+    if (toolsMenu && !toolsMenu.contains(e.target) && toolsMenuBtn && !toolsMenuBtn.contains(e.target)) {
+      setToolsMenuOpen(false);
+    }
+  });
   themeBtn.addEventListener('click', () => goToTheme(activeThemeIdx + 1, true));
 
   if (bdayPicker) {
@@ -410,6 +447,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   populateUnitSelectors();
   goToTheme(activeThemeIdx, false);
+  setMode('calc', false);
   updateFxHud();
   updateBdayHud();
   updateUnitHud();
@@ -515,6 +553,10 @@ window.addEventListener('DOMContentLoaded', () => {
   });
 
   window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && toolsMenuOpen) {
+      setToolsMenuOpen(false);
+      return;
+    }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (document.activeElement && (document.activeElement.tagName === 'SELECT' || document.activeElement.tagName === 'INPUT')) return;
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.2.0] - 2026-12-24
+- feat: replace crowded top mode tabs with compact `Calculator` + `Tools` switcher drawer (2-column grid popover)
+- fix: populate unit `<select>` dropdowns using `u.code` instead of undefined `u.id`/`u.symbol` and add dropdown chevrons (`versionCode 16`)
+
 ## [3.1.0] - 2026-12-24
 - feat: add 3D Length & Weight Unit Converter on lower Y-axis (`+44Z`) with Workshop Measure Lab props, 3D `LENGTH`/`WEIGHT` toggle bar, dual-card LCD, and 4x4 keypad
 - docs: add `UPCOMING.md` roadmap checklist with Length & Weight marked shipped
