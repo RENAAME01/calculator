@@ -1,4 +1,3 @@
-// Live currency conversion module with free keyless API fetch, localStorage cache, and offline fallback.
 const CURRENCIES = [
   { code: 'USD', symbol: '$',  name: 'US Dollar' },
   { code: 'INR', symbol: '₹',  name: 'Indian Rupee' },
@@ -14,7 +13,7 @@ const CURRENCIES = [
   { code: 'SAR', symbol: '﷼',  name: 'Saudi Riyal' }
 ];
 
-// Built-in fallback rates (base USD) used only when offline and no cache exists.
+// Base USD fallback rates when offline with no cache.
 const FALLBACK_RATES = {
   USD: 1,
   INR: 85.20,
@@ -117,7 +116,6 @@ function swapCurrencies() {
   saveCurrencyPair();
 }
 
-// Fetches JSON with an AbortController timeout so slow networks fall back cleanly.
 async function fetchJsonWithTimeout(url, timeoutMs) {
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
@@ -143,7 +141,6 @@ function hasValidRates(parsed) {
   return validCount >= 3;
 }
 
-// Fetches fresh mid-market rates from free keyless endpoints with automatic fallback.
 async function refreshLiveRates(force, onUpdate) {
   const fresh = Date.now() - fxState.updatedAt < FX_TTL_MS;
   if (!force && fresh && fxState.status === 'Live') {

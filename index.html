@@ -27,7 +27,6 @@
 <body class="m-0 p-0 w-full h-full overflow-hidden select-none font-sans text-stone-100">
   <main id="stage" class="fixed inset-0 w-full h-full touch-none"></main>
 
-  <!-- Top Mode Switcher & Responsive Android Download Button -->
   <header class="fixed top-4 inset-x-0 z-10 flex flex-col items-center gap-2 px-3 sm:px-4 pointer-events-none">
     <div class="w-full max-w-5xl flex items-center justify-center sm:relative">
       <div class="pointer-events-auto inline-flex items-center p-1 rounded-2xl bg-stone-900/80 backdrop-blur-md border border-white/10 shadow-lg" role="tablist" aria-label="App mode">
@@ -62,9 +61,7 @@
       </a>
     </div>
 
-    <!-- Shared floating slot below Mode Switcher for Currency & Birthday quick pickers -->
     <div class="relative w-full flex justify-center h-11 pointer-events-none">
-      <!-- Minimal floating currency pair picker -->
       <div id="fx-bar" class="absolute top-0 opacity-0 -translate-y-2 pointer-events-none transition-all duration-500 ease-out inline-flex items-center gap-2 rounded-2xl bg-stone-900/80 backdrop-blur-md border border-white/10 shadow-lg px-2.5 py-1.5">
         <select id="fx-from" aria-label="From currency" class="bg-stone-800/90 hover:bg-stone-700/90 text-amber-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 border border-white/10 focus:outline-none cursor-pointer text-center"></select>
 
@@ -80,7 +77,6 @@
         <select id="fx-to" aria-label="To currency" class="bg-stone-800/90 hover:bg-stone-700/90 text-amber-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 border border-white/10 focus:outline-none cursor-pointer text-center"></select>
       </div>
 
-      <!-- Clear, inviting floating Date of Birth selector for Birthday Mode -->
       <div id="bday-bar" role="button" tabindex="0" aria-label="Select Date of Birth" class="absolute top-0 opacity-0 -translate-y-2 pointer-events-none transition-all duration-500 ease-out inline-flex items-center gap-2.5 rounded-2xl bg-stone-900/90 hover:bg-stone-800/95 backdrop-blur-md border border-rose-400/60 shadow-lg px-3.5 py-1.5 cursor-pointer">
         <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-200 whitespace-nowrap">
           <svg class="w-4 h-4 text-rose-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -96,7 +92,6 @@
     </div>
   </header>
 
-  <!-- Bottom HUD (Calculator Mode — fades smoothly during 3D vertical glide) -->
   <footer id="calc-footer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-10 pointer-events-none px-3 w-full max-w-md flex items-center justify-center gap-2.5 transition-all duration-500 ease-out opacity-100 translate-y-0">
     <button id="copy-btn" type="button" aria-label="Copy result" title="Copy result" class="pointer-events-auto flex items-center gap-2 rounded-2xl bg-stone-900/80 hover:bg-stone-800/90 active:scale-95 backdrop-blur-md border border-white/10 shadow-lg px-3.5 py-2 text-xs font-medium text-stone-100 transition-all">
       <svg class="w-3.5 h-3.5 text-stone-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

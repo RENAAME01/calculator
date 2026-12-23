@@ -1,4 +1,4 @@
-// 7 side-by-side creative 3D calculator worlds (X-axis) + Currency Mint Vault (-Z) & Birthday Celebration Lounge (+Z) on the vertical Y-axis.
+// Station layout: 7 calculator worlds on X, currency on -Z, birthday on +Z.
 const STATION_SPACING = 24;
 const CURRENCY_Z_OFFSET = -22;
 const BIRTHDAY_Z_OFFSET = 22;
@@ -181,7 +181,6 @@ const THEMES = [
   }
 ];
 
-// Dedicated Currency Converter world sitting on the vertical Y-axis (world -Z).
 const CURRENCY_THEME = {
   id: 'currency_vault',
   name: 'Global Mint Vault',
@@ -208,7 +207,6 @@ const CURRENCY_THEME = {
   }
 };
 
-// Dedicated Birthday & Age Calculator world sitting on the lower vertical Y-axis (world +Z).
 const BIRTHDAY_THEME = {
   id: 'birthday_lounge',
   name: 'Starlight Birthday Lounge',
@@ -342,7 +340,7 @@ function rectKeyLabelTex(text, bgInt, fg, aspect) {
   return tex;
 }
 
-// --- Creative 3D Miniature Prop Builders ---
+// Desk prop builders
 
 function makeBook(w, h, d, color) {
   const g = new THREE.Group();
@@ -566,7 +564,7 @@ function makePaperPlane(color = 0xffffff) {
   return mesh;
 }
 
-// --- Lunar, Koi, Arcade, Bricks, Steampunk, Alpine Props ---
+// Theme prop builders
 function makeLunarLander() {
   const g = new THREE.Group();
   const gold = stdMat(0xd4a024, 0.32, 0.78);
@@ -1136,7 +1134,7 @@ function makeMiniCabin() {
   return g;
 }
 
-// --- Dedicated Global Mint Vault (Currency Mode) Props ---
+// Currency station props
 function makeGoldBar() {
   const g = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.24, 4), stdMat(0xf5b700, 0.22, 0.86));
   g.rotation.y = Math.PI / 4;
@@ -1212,7 +1210,7 @@ function makeVaultDoor() {
   return { root: g, wheel };
 }
 
-// --- Dedicated Birthday Celebration Lounge Props ---
+// Birthday station props
 function makeBirthdayCake() {
   const g = new THREE.Group();
   const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.70, 0.06, 20), stdMat(0xfef3c7, 0.25, 0.4));
@@ -1283,7 +1281,6 @@ function makePartyHat(baseColor = 0xec4899, pomColor = 0xfacc15) {
   return g;
 }
 
-// Initializes all 7 Calculator stations (X-axis) + the dedicated Currency Vault station (Y-axis / -Z).
 function createSceneContext(stageEl) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(THEMES[0].groundColor);
@@ -1344,7 +1341,7 @@ function createSceneContext(stageEl) {
   const circleFaceGeo = new THREE.CircleGeometry(KEY_SIZE * 0.39, 20);
   const deskMatGeo = new THREE.ShapeGeometry(roundedRect(BODY_W + 1.2, BODY_H + 1.1, 0.45));
 
-  // Single continuous seamless floor plane so horizontal & vertical camera glides have zero seam/cut.
+  // One shared floor plane avoids seams between stations during camera glides.
   const sharedGroundMat = stdMat(THEMES[0].groundColor, 0.94, 0.02);
   const sharedGround = new THREE.Mesh(new THREE.PlaneGeometry(460, 280), sharedGroundMat);
   sharedGround.rotation.x = -Math.PI / 2;
@@ -1355,7 +1352,6 @@ function createSceneContext(stageEl) {
   const stations = [];
   const allActors = [];
 
-  // Dedicated 3D Currency Converter Terminal (distinct layout: dual-card Forex LCD, preset bar, clean converter keypad).
   function buildCurrencyTerminal(theme, stationRoot, stationKey) {
     const calcRoot = new THREE.Group();
     stationRoot.add(calcRoot);
@@ -1498,7 +1494,6 @@ function createSceneContext(stageEl) {
     return { calcRoot, keyGroups, lcdCanvas, lcdCtx, lcdTex };
   }
 
-  // Dedicated 3D Birthday & Age Calculator Terminal (custom multi-panel DOB LCD, DAY/MONTH/YEAR bar, +1/-1 date keypad).
   function buildBirthdayTerminal(theme, stationRoot, stationKey) {
     const calcRoot = new THREE.Group();
     stationRoot.add(calcRoot);
@@ -1539,7 +1534,6 @@ function createSceneContext(stageEl) {
       calcFlat.add(gem);
     });
 
-    // Full-Size 3D Birthday Display (large, ultra-legible dashboard filling the console)
     const bdayDispH = 5.42;
     const dispY = bdayH / 2 - 0.36 - bdayDispH / 2;
     const bdayBezelGeo = new THREE.ExtrudeGeometry(roundedRect(bdayGridW + 0.16, bdayDispH + 0.14, 0.20), {
@@ -1561,7 +1555,6 @@ function createSceneContext(stageEl) {
     lcd.position.set(0, dispY, 0.128);
     calcFlat.add(lcd);
 
-    // Single Wide 3D COPY Button at the bottom of the console
     const keyGroups = [];
     const copyW = bdayGridW;
     const copyH = 0.88;
@@ -1658,7 +1651,6 @@ function createSceneContext(stageEl) {
       calcFlat.add(sideGear);
       allActors.push({ stationKey, kind: 'gearZ', m: sideGear, speed: 0.7 });
     } else if (theme.id === 'currency_vault') {
-      // Gold trim rails on the luxury currency banking terminal
       const goldMat = stdMat(0xd4a348, 0.22, 0.84);
       [-1, 1].forEach((dir) => {
         const rail = new THREE.Mesh(new THREE.BoxGeometry(0.09, BODY_H - 0.5, 0.18), goldMat);
@@ -1749,7 +1741,6 @@ function createSceneContext(stageEl) {
     const propsGroup = new THREE.Group();
     stationRoot.add(propsGroup);
 
-    // Per-station floor removed in favor of seamless continuous sharedGround.
 
     const mat = new THREE.Mesh(deskMatGeo, stdMat(theme.matColor, 0.88, 0.04));
     mat.rotation.x = -Math.PI / 2;
@@ -2164,7 +2155,6 @@ function createSceneContext(stageEl) {
       });
 
     } else if (theme.id === 'currency_vault') {
-      // Dedicated Global Mint Vault 4-side 3D props!
       const bar1 = makeGoldBar();
       bar1.position.set(-sideX - 0.35, 0.12, -1.25);
       bar1.rotation.y = 0.45;
@@ -2233,7 +2223,6 @@ function createSceneContext(stageEl) {
         allActors.push({ stationKey, kind: 'spinFloat', m: coin, x: cx, y: cy, phase: ph });
       });
     } else if (theme.id === 'birthday_lounge') {
-      // Dedicated Birthday Celebration Lounge 4-side 3D props!
       const cake = makeBirthdayCake();
       cake.root.scale.setScalar(1.22);
       cake.root.position.set(-sideX - 0.35, 0, -1.15);
@@ -2655,7 +2644,7 @@ function createSceneContext(stageEl) {
     let groundRough = (t0.id === 'koi' ? 0.18 : 0.94) + ((t1.id === 'koi' ? 0.18 : 0.94) - (t0.id === 'koi' ? 0.18 : 0.94)) * fx;
     let groundMetal = (t0.id === 'koi' ? 0.12 : 0.02) + ((t1.id === 'koi' ? 0.12 : 0.02) - (t0.id === 'koi' ? 0.12 : 0.02)) * fx;
 
-    // 2. Vertical mode blend toward Currency Vault (-Z) or Birthday Lounge (+Z) — 100% seamless floor + lighting
+    // Vertical blend toward Currency (-Z) or Birthday (+Z)
     const fzUp = Math.max(0, Math.min(1, z / CURRENCY_Z_OFFSET));
     const fzDn = Math.max(0, Math.min(1, z / BIRTHDAY_Z_OFFSET));
     const vertTarget = fzUp > 0 ? CURRENCY_THEME : (fzDn > 0 ? BIRTHDAY_THEME : null);
