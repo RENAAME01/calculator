@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.1.0] - 2026-12-24
+- feat: add 3D Length & Weight Unit Converter on lower Y-axis (`+44Z`) with Workshop Measure Lab props, 3D `LENGTH`/`WEIGHT` toggle bar, dual-card LCD, and 4x4 keypad
+- docs: add `UPCOMING.md` roadmap checklist with Length & Weight marked shipped
+- chore: rebuild Tailwind CSS and sync Android WebView assets (`versionCode 15`)
+
 ## [3.0.0] - 2026-12-23
 - feat: add 3D Birthday & Age calculator on lower Y-axis (`+Z`) with full-size display, `COPY AGE` button, and DOB picker
 - feat: replace Currency Mode keypad with custom 3D terminal (dual-card LCD, preset bar, 4x4 keypad)

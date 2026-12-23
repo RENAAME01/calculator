@@ -1,7 +1,7 @@
 {
   "name": "god-calculator",
-  "version": "3.0.0",
-  "description": "GOD CALCULATOR — Interactive 7-world 3D calculator with a custom 3D Currency Converter terminal and 3D Birthday & Age Calculator lounge, built with Three.js and Tailwind CSS for Web and Android.",
+  "version": "3.1.0",
+  "description": "GOD CALCULATOR — 3D desk calculator with Currency Converter, Birthday & Age Calculator, and Length/Weight Unit Converter, built with Three.js and Tailwind CSS for Web and Android.",
   "scripts": {
     "dev": "npx serve .",
     "build:css": "tailwindcss -i ./src/styles/input.css -o ./dist/output.css --minify",

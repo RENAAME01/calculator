@@ -8,6 +8,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const modeCalcBtn = document.getElementById('mode-calc-btn');
   const modeFxBtn = document.getElementById('mode-fx-btn');
   const modeBdayBtn = document.getElementById('mode-bday-btn');
+  const modeUnitsBtn = document.getElementById('mode-units-btn');
   const calcFooter = document.getElementById('calc-footer');
   const fxBar = document.getElementById('fx-bar');
   const fxFromEl = document.getElementById('fx-from');
@@ -15,6 +16,10 @@ window.addEventListener('DOMContentLoaded', () => {
   const fxSwapBtn = document.getElementById('fx-swap-btn');
   const bdayBar = document.getElementById('bday-bar');
   const bdayPicker = document.getElementById('bday-picker');
+  const unitBar = document.getElementById('unit-bar');
+  const unitFromEl = document.getElementById('unit-from');
+  const unitToEl = document.getElementById('unit-to');
+  const unitSwapBtn = document.getElementById('unit-swap-btn');
   const toastEl = document.getElementById('toast');
   const downloadApkBtn = document.getElementById('download-apk-btn');
 
@@ -24,11 +29,13 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   const ctx = createSceneContext(stage);
-  const { scene, camera, renderer, stations, currencyStation, birthdayStation, allActors, drawLcd, fitCamera, setCameraPos } = ctx;
+  const { scene, camera, renderer, stations, currencyStation, birthdayStation, unitsStation, allActors, drawLcd, fitCamera, setCameraPos } = ctx;
 
-  let activeMode = 'calc'; // 'calc' | 'currency' | 'birthday'
+  let activeMode = 'calc'; // 'calc' | 'currency' | 'birthday' | 'units'
   let fxAmount = '100';
   let fxSwapTurns = 0;
+  let unitAmount = '1';
+  let unitSwapTurns = 0;
   let activeThemeIdx = 0;
   try {
     const saved = parseInt(localStorage.getItem('desk_calc_theme_idx'), 10);
@@ -52,7 +59,7 @@ window.addEventListener('DOMContentLoaded', () => {
   function updateFxHud() {
     fxFromEl.value = fxState.from;
     fxToEl.value = fxState.to;
-    drawLcd(fxAmount);
+    drawLcd(fxAmount, unitAmount);
   }
 
   function pressFxInput(def) {
@@ -76,7 +83,7 @@ window.addEventListener('DOMContentLoaded', () => {
       if (fxAmount === '0') fxAmount = id;
       else if (fxAmount.length < 12) fxAmount += id;
     }
-    drawLcd(fxAmount);
+    drawLcd(fxAmount, unitAmount);
   }
 
   function updateBdayHud() {
@@ -84,7 +91,74 @@ window.addEventListener('DOMContentLoaded', () => {
       const iso = getBirthdayIso();
       if (iso) bdayPicker.value = iso;
     }
-    drawLcd(fxAmount);
+    drawLcd(fxAmount, unitAmount);
+  }
+
+  function populateUnitSelectors() {
+    if (!unitFromEl || !unitToEl) return;
+    const list = getActiveUnitList();
+    const pair = getActiveUnitPair();
+    unitFromEl.innerHTML = '';
+    unitToEl.innerHTML = '';
+    list.forEach((u) => {
+      const opt1 = document.createElement('option');
+      opt1.value = u.id;
+      opt1.textContent = `${u.symbol} (${u.name})`;
+      unitFromEl.appendChild(opt1);
+
+      const opt2 = document.createElement('option');
+      opt2.value = u.id;
+      opt2.textContent = `${u.symbol} (${u.name})`;
+      unitToEl.appendChild(opt2);
+    });
+    unitFromEl.value = pair.from;
+    unitToEl.value = pair.to;
+  }
+
+  function updateUnitHud() {
+    const pair = getActiveUnitPair();
+    if (unitFromEl) unitFromEl.value = pair.from;
+    if (unitToEl) unitToEl.value = pair.to;
+    drawLcd(fxAmount, unitAmount);
+  }
+
+  function handleUnitSwap() {
+    swapUnits();
+    unitSwapTurns += 1;
+    if (unitSwapBtn) unitSwapBtn.style.transform = `rotate(${unitSwapTurns * 180}deg)`;
+    clickSound('op');
+    updateUnitHud();
+    startBounce();
+  }
+
+  function pressUnitInput(def) {
+    const id = def.id;
+    if (def.category) {
+      if (unitState.category !== def.category) {
+        setUnitCategory(def.category);
+        populateUnitSelectors();
+        startBounce();
+      }
+      updateUnitHud();
+      return;
+    } else if (id === 'SWAP') {
+      handleUnitSwap();
+      return;
+    } else if (id === 'COPY') {
+      copyText(formatUnitDisplay(unitAmount));
+      startBounce();
+      return;
+    } else if (id === 'AC') {
+      unitAmount = '0';
+    } else if (id === 'DEL') {
+      unitAmount = unitAmount.length > 1 ? unitAmount.slice(0, -1) : '0';
+    } else if (id === '.') {
+      if (!unitAmount.includes('.') && unitAmount.length < 11) unitAmount += '.';
+    } else if (/^[0-9]$/.test(id)) {
+      if (unitAmount === '0') unitAmount = id;
+      else if (unitAmount.length < 12) unitAmount += id;
+    }
+    drawLcd(fxAmount, unitAmount);
   }
 
   function pressBdayInput(def) {
@@ -200,9 +274,11 @@ window.addEventListener('DOMContentLoaded', () => {
     const isCalc = mode === 'calc';
     const isFx = mode === 'currency';
     const isBday = mode === 'birthday';
+    const isUnits = mode === 'units';
     modeCalcBtn.setAttribute('aria-selected', String(isCalc));
     modeFxBtn.setAttribute('aria-selected', String(isFx));
     if (modeBdayBtn) modeBdayBtn.setAttribute('aria-selected', String(isBday));
+    if (modeUnitsBtn) modeUnitsBtn.setAttribute('aria-selected', String(isUnits));
 
     const baseTab = 'px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all';
     modeCalcBtn.className = isCalc
@@ -216,9 +292,15 @@ window.addEventListener('DOMContentLoaded', () => {
         ? `${baseTab} bg-rose-400 text-stone-950 shadow-sm flex items-center gap-1`
         : `${baseTab} text-stone-300 hover:text-white flex items-center gap-1`;
     }
+    if (modeUnitsBtn) {
+      modeUnitsBtn.className = isUnits
+        ? `${baseTab} bg-sky-400 text-stone-950 shadow-sm flex items-center gap-1`
+        : `${baseTab} text-stone-300 hover:text-white flex items-center gap-1`;
+    }
 
     setFloatBarVisible(fxBar, isFx);
     setFloatBarVisible(bdayBar, isBday);
+    setFloatBarVisible(unitBar, isUnits);
     if (calcFooter) {
       if (isCalc) {
         calcFooter.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
@@ -243,6 +325,14 @@ window.addEventListener('DOMContentLoaded', () => {
       updateBdayHud();
       birthdayStation.root.position.x = alignX;
       startCameraGlide(alignX, BIRTHDAY_Z_OFFSET, animate);
+    } else if (isUnits) {
+      const calcNum = parseFloat(calc.value);
+      if (Number.isFinite(calcNum) && calcNum > 0) {
+        unitAmount = calc.value;
+      }
+      updateUnitHud();
+      unitsStation.root.position.x = alignX;
+      startCameraGlide(alignX, UNITS_Z_OFFSET, animate);
     } else {
       copyLabelEl.textContent = 'Copy';
       updateThemeHud(activeThemeIdx);
@@ -253,6 +343,7 @@ window.addEventListener('DOMContentLoaded', () => {
   modeCalcBtn.addEventListener('click', () => setMode('calc', true));
   modeFxBtn.addEventListener('click', () => setMode('currency', true));
   if (modeBdayBtn) modeBdayBtn.addEventListener('click', () => setMode('birthday', true));
+  if (modeUnitsBtn) modeUnitsBtn.addEventListener('click', () => setMode('units', true));
   themeBtn.addEventListener('click', () => goToTheme(activeThemeIdx + 1, true));
 
   if (bdayPicker) {
@@ -262,7 +353,7 @@ window.addEventListener('DOMContentLoaded', () => {
     bdayPicker.addEventListener('change', () => {
       if (setBirthdayFromIso(bdayPicker.value)) {
         clickSound('fn');
-        drawLcd(fxAmount);
+        drawLcd(fxAmount, unitAmount);
         startBounce();
       }
     });
@@ -300,14 +391,28 @@ window.addEventListener('DOMContentLoaded', () => {
 
   if (fxSwapBtn) fxSwapBtn.addEventListener('click', handleSwap);
 
+  if (unitFromEl && unitToEl) {
+    unitFromEl.addEventListener('change', () => {
+      setUnitPair(unitFromEl.value, unitToEl.value);
+      updateUnitHud();
+    });
+    unitToEl.addEventListener('change', () => {
+      setUnitPair(unitFromEl.value, unitToEl.value);
+      updateUnitHud();
+    });
+  }
+  if (unitSwapBtn) unitSwapBtn.addEventListener('click', handleUnitSwap);
+
   const keyAnims = new Map();
   const bounce = { on: false, t: 0, dur: 0.72, dir: 1, stationKey: activeThemeIdx };
   let hovered = null;
   let toastTimer = null;
 
+  populateUnitSelectors();
   goToTheme(activeThemeIdx, false);
   updateFxHud();
   updateBdayHud();
+  updateUnitHud();
   refreshLiveRates(true, updateFxHud);
 
   function showToast(msg) {
@@ -321,7 +426,11 @@ window.addEventListener('DOMContentLoaded', () => {
     bounce.on = true;
     bounce.t = 0;
     bounce.dir *= -1;
-    bounce.stationKey = activeMode === 'currency' ? 'currency' : (activeMode === 'birthday' ? 'birthday' : activeThemeIdx);
+    bounce.stationKey =
+      activeMode === 'currency' ? 'currency'
+      : activeMode === 'birthday' ? 'birthday'
+      : activeMode === 'units' ? 'units'
+      : activeThemeIdx;
   }
 
   const ray = new THREE.Raycaster();
@@ -330,6 +439,7 @@ window.addEventListener('DOMContentLoaded', () => {
   function getActiveKeyGroups() {
     if (activeMode === 'currency') return currencyStation.keyGroups;
     if (activeMode === 'birthday') return birthdayStation.keyGroups;
+    if (activeMode === 'units') return unitsStation.keyGroups;
     return stations[activeThemeIdx].keyGroups;
   }
 
@@ -357,9 +467,11 @@ window.addEventListener('DOMContentLoaded', () => {
       pressFxInput(g.userData.def);
     } else if (activeMode === 'birthday') {
       pressBdayInput(g.userData.def);
+    } else if (activeMode === 'units') {
+      pressUnitInput(g.userData.def);
     } else {
       pressInput(g.userData.def.id, startBounce);
-      drawLcd(fxAmount);
+      drawLcd(fxAmount, unitAmount);
     }
   }
 
@@ -427,6 +539,11 @@ window.addEventListener('DOMContentLoaded', () => {
         setMode('calc', true);
         return;
       }
+      if (activeMode === 'units') {
+        e.preventDefault();
+        setMode('birthday', true);
+        return;
+      }
     }
     if (e.key === 'ArrowDown') {
       if (activeMode === 'currency') {
@@ -437,6 +554,11 @@ window.addEventListener('DOMContentLoaded', () => {
       if (activeMode === 'calc') {
         e.preventDefault();
         setMode('birthday', true);
+        return;
+      }
+      if (activeMode === 'birthday') {
+        e.preventDefault();
+        setMode('units', true);
         return;
       }
     }
@@ -469,6 +591,25 @@ window.addEventListener('DOMContentLoaded', () => {
       else if (e.key === '-') bKey = 'STEP_DN';
       if (bKey) {
         const g = getActiveKeyGroups().find((item) => item.userData.def.id === bKey);
+        if (g) {
+          e.preventDefault();
+          hitKey(g);
+        }
+      }
+      return;
+    }
+
+    if (activeMode === 'units') {
+      let uKey = null;
+      if (/^[0-9]$/.test(e.key)) uKey = e.key;
+      else if (e.key === '.') uKey = '.';
+      else if (e.key === 'Backspace') uKey = 'DEL';
+      else if (e.key === 'Escape' || e.key.toLowerCase() === 'c') uKey = 'AC';
+      else if (e.key === 'Enter') uKey = 'COPY';
+      else if (e.key.toLowerCase() === 'l') uKey = 'CAT_LEN';
+      else if (e.key.toLowerCase() === 'w') uKey = 'CAT_WT';
+      if (uKey) {
+        const g = getActiveKeyGroups().find((item) => item.userData.def.id === uKey);
         if (g) {
           e.preventDefault();
           hitKey(g);
@@ -539,7 +680,7 @@ window.addEventListener('DOMContentLoaded', () => {
       if (p >= 1) bounce.on = false;
     }
 
-    const allStations = [...stations, currencyStation, birthdayStation];
+    const allStations = [...stations, currencyStation, birthdayStation, unitsStation];
     allStations.forEach((st) => {
       if (st.index === bounce.stationKey) {
         st.calcRoot.position.y = posY;
