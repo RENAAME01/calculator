@@ -1,3 +1,5 @@
+const UNIT_MODES = ['length', 'weight', 'temperature', 'area', 'volume'];
+
 const UNIT_CATEGORIES = {
   length: {
     label: 'LENGTH',
@@ -82,7 +84,7 @@ const unitState = {
     if (!saved) return;
     if (UNIT_CATEGORIES[saved.category]) unitState.category = saved.category;
     if (saved.pairs) {
-      Object.keys(UNIT_CATEGORIES).forEach((cat) => {
+      UNIT_MODES.forEach((cat) => {
         const p = saved.pairs[cat];
         const list = UNIT_CATEGORIES[cat].units;
         if (p && list.some((u) => u.code === p.from) && list.some((u) => u.code === p.to)) {
@@ -102,16 +104,16 @@ function saveUnitState() {
   } catch (e) {}
 }
 
-function getActiveUnitList() {
-  return UNIT_CATEGORIES[unitState.category].units;
+function getActiveUnitList(cat = unitState.category) {
+  return (UNIT_CATEGORIES[cat] || UNIT_CATEGORIES.length).units;
 }
 
-function getActiveUnitPair() {
-  return unitState.pairs[unitState.category];
+function getActiveUnitPair(cat = unitState.category) {
+  return unitState.pairs[cat] || unitState.pairs.length;
 }
 
 function getUnitMeta(code, cat = unitState.category) {
-  const list = UNIT_CATEGORIES[cat].units;
+  const list = getActiveUnitList(cat);
   return list.find((u) => u.code === code) || list[0];
 }
 
@@ -121,16 +123,16 @@ function setUnitCategory(cat) {
   saveUnitState();
 }
 
-function setUnitPair(fromCode, toCode) {
-  const list = getActiveUnitList();
-  const pair = getActiveUnitPair();
+function setUnitPair(fromCode, toCode, cat = unitState.category) {
+  const list = getActiveUnitList(cat);
+  const pair = getActiveUnitPair(cat);
   if (list.some((u) => u.code === fromCode)) pair.from = fromCode;
   if (list.some((u) => u.code === toCode)) pair.to = toCode;
   saveUnitState();
 }
 
-function swapUnits() {
-  const pair = getActiveUnitPair();
+function swapUnits(cat = unitState.category) {
+  const pair = getActiveUnitPair(cat);
   const tmp = pair.from;
   pair.from = pair.to;
   pair.to = tmp;
@@ -148,15 +150,21 @@ function convertTemperature(num, fromCode, toCode) {
   return c;
 }
 
-function convertUnitValue(rawValue) {
+function getTempCelsius(rawValue, fromCode) {
+  const num = parseFloat(rawValue);
+  if (!Number.isFinite(num)) return 25;
+  return convertTemperature(num, fromCode, '°C');
+}
+
+function convertUnitValue(rawValue, cat = unitState.category) {
   const num = parseFloat(rawValue);
   if (!Number.isFinite(num)) return 0;
-  const pair = getActiveUnitPair();
-  if (unitState.category === 'temperature') {
+  const pair = getActiveUnitPair(cat);
+  if (cat === 'temperature') {
     return convertTemperature(num, pair.from, pair.to);
   }
-  const fromU = getUnitMeta(pair.from);
-  const toU = getUnitMeta(pair.to);
+  const fromU = getUnitMeta(pair.from, cat);
+  const toU = getUnitMeta(pair.to, cat);
   return (num * fromU.toBase) / toU.toBase;
 }
 
@@ -174,14 +182,14 @@ function formatUnitNumber(num) {
   });
 }
 
-function formatUnitDisplay(rawValue) {
-  const pair = getActiveUnitPair();
-  return `${formatUnitNumber(convertUnitValue(rawValue))} ${pair.to}`;
+function formatUnitDisplay(rawValue, cat = unitState.category) {
+  const pair = getActiveUnitPair(cat);
+  return `${formatUnitNumber(convertUnitValue(rawValue, cat))} ${pair.to}`;
 }
 
-function getUnitRatioText() {
-  const pair = getActiveUnitPair();
-  if (unitState.category === 'temperature') {
+function getUnitRatioText(cat = unitState.category) {
+  const pair = getActiveUnitPair(cat);
+  if (cat === 'temperature') {
     if (pair.from === pair.to) return `1 ${pair.from} = 1 ${pair.to}`;
     const key = `${pair.from}->${pair.to}`;
     const formulas = {
@@ -194,6 +202,6 @@ function getUnitRatioText() {
     };
     return formulas[key] || `0 ${pair.from} = ${formatUnitNumber(convertTemperature(0, pair.from, pair.to))} ${pair.to}`;
   }
-  const ratio = getUnitMeta(pair.from).toBase / getUnitMeta(pair.to).toBase;
+  const ratio = getUnitMeta(pair.from, cat).toBase / getUnitMeta(pair.to, cat).toBase;
   return `1 ${pair.from} = ${formatUnitNumber(ratio)} ${pair.to}`;
 }

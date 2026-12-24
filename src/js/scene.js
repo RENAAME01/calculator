@@ -1,8 +1,19 @@
-// Station layout: 7 calculator worlds on X, currency on -Z, birthday on +22, units on +44.
+// Station layout: 7 calculator worlds on X; vertical Y-axis worlds on Z.
 const STATION_SPACING = 24;
 const CURRENCY_Z_OFFSET = -22;
 const BIRTHDAY_Z_OFFSET = 22;
-const UNITS_Z_OFFSET = 44;
+const LENGTH_Z_OFFSET = 44;
+const WEIGHT_Z_OFFSET = 66;
+const TEMP_Z_OFFSET = 88;
+const AREA_Z_OFFSET = 110;
+const VOLUME_Z_OFFSET = 132;
+const UNIT_Z_OFFSETS = {
+  length: LENGTH_Z_OFFSET,
+  weight: WEIGHT_Z_OFFSET,
+  temperature: TEMP_Z_OFFSET,
+  area: AREA_Z_OFFSET,
+  volume: VOLUME_Z_OFFSET
+};
 
 const THEMES = [
   {
@@ -234,29 +245,136 @@ const BIRTHDAY_THEME = {
   }
 };
 
-const UNITS_THEME = {
-  id: 'units_lab',
-  name: 'Workshop Measure Lab',
-  keyShape: 'square',
-  bgCss: 'radial-gradient(circle at 30% 20%, #1e3a5f, #0c1929)',
-  groundColor: 0x16293d,
-  matColor: 0x0f1d2c,
-  ambientColor: 0xe0f2fe,
-  ambientInt: 0.52,
-  sunColor: 0xfff7ed,
-  sunInt: 0.98,
-  fillColor: 0x38bdf8,
-  fillInt: 0.34,
-  chassis: { color: 0x1e344d, rough: 0.42, metal: 0.34 },
-  bezel: { color: 0x38bdf8, rough: 0.28, metal: 0.54 },
-  solar: { bg: 0x0f1d2c, bar: 0xf97316 },
-  lcd: { bg: '#091524', border: '#38bdf8', sheen: 'rgba(56,189,248,0.10)', expr: '#7dd3fc', val: '#fdba74' },
-  keys: {
-    num: { bg: 0x26415e, fg: '#f0f9ff', rough: 0.42, metal: 0.18 },
-    op:  { bg: 0x0369a1, fg: '#e0f2fe', rough: 0.36, metal: 0.28 },
-    fn:  { bg: 0x1e40af, fg: '#dbeafe', rough: 0.38, metal: 0.24 },
-    clr: { bg: 0x991b1b, fg: '#fee2e2', rough: 0.42, metal: 0.18 },
-    eq:  { bg: 0xf97316, fg: '#1c0f04', rough: 0.28, metal: 0.52 }
+const UNIT_THEMES = {
+  length: {
+    id: 'length_lab',
+    name: 'Drafting Studio',
+    keyShape: 'square',
+    bgCss: 'radial-gradient(circle at 30% 20%, #1e3a5f, #0c1929)',
+    groundColor: 0x16293d,
+    matColor: 0x0f1d2c,
+    ambientColor: 0xe0f2fe,
+    ambientInt: 0.52,
+    sunColor: 0xfff7ed,
+    sunInt: 0.98,
+    fillColor: 0x38bdf8,
+    fillInt: 0.34,
+    rails: [0x38bdf8, 0x38bdf8],
+    topBarColor: 0xf97316,
+    chassis: { color: 0x1e344d, rough: 0.42, metal: 0.34 },
+    bezel: { color: 0x38bdf8, rough: 0.28, metal: 0.54 },
+    lcd: { bg: '#091524', border: '#38bdf8', sheen: 'rgba(56,189,248,0.10)', label: '#7dd3fc', accent: '#fb923c', stripBg: 'rgba(56,189,248,0.18)', stripFg: '#bae6fd', toBg: 'rgba(249,115,22,0.14)', toLabel: '#fdba74', val: '#fdba74' },
+    keys: {
+      num: { bg: 0x26415e, fg: '#f0f9ff', rough: 0.42, metal: 0.18 },
+      op:  { bg: 0x0369a1, fg: '#e0f2fe', rough: 0.36, metal: 0.28 },
+      fn:  { bg: 0x1e40af, fg: '#dbeafe', rough: 0.38, metal: 0.24 },
+      clr: { bg: 0x991b1b, fg: '#fee2e2', rough: 0.42, metal: 0.18 },
+      eq:  { bg: 0xf97316, fg: '#1c0f04', rough: 0.28, metal: 0.52 }
+    }
+  },
+  weight: {
+    id: 'weight_lab',
+    name: 'Brass Scale Lab',
+    keyShape: 'square',
+    bgCss: 'radial-gradient(circle at 30% 20%, #2d3124, #141711)',
+    groundColor: 0x1f241c,
+    matColor: 0x141812,
+    ambientColor: 0xfef3c7,
+    ambientInt: 0.52,
+    sunColor: 0xfffbeb,
+    sunInt: 0.98,
+    fillColor: 0xd4a348,
+    fillInt: 0.32,
+    rails: [0xd4a348, 0xd4a348],
+    topBarColor: 0xf59e0b,
+    chassis: { color: 0x2a2f26, rough: 0.46, metal: 0.36 },
+    bezel: { color: 0xd4a348, rough: 0.26, metal: 0.68 },
+    lcd: { bg: '#11160f', border: '#d4a348', sheen: 'rgba(212,163,72,0.10)', label: '#fde68a', accent: '#f59e0b', stripBg: 'rgba(212,163,72,0.18)', stripFg: '#fef3c7', toBg: 'rgba(245,158,11,0.14)', toLabel: '#fcd34d', val: '#fde047' },
+    keys: {
+      num: { bg: 0x394034, fg: '#fafaf9', rough: 0.44, metal: 0.18 },
+      op:  { bg: 0x6b5b2a, fg: '#fef3c7', rough: 0.34, metal: 0.36 },
+      fn:  { bg: 0x4d5742, fg: '#ecfccb', rough: 0.40, metal: 0.22 },
+      clr: { bg: 0x991b1b, fg: '#fee2e2', rough: 0.42, metal: 0.18 },
+      eq:  { bg: 0xd97706, fg: '#1c1003', rough: 0.28, metal: 0.55 }
+    }
+  },
+  temperature: {
+    id: 'temp_lab',
+    name: 'Thermal Climate Lab',
+    keyShape: 'square',
+    bgCss: 'radial-gradient(circle at 30% 20%, #2c1c3b, #111122)',
+    groundColor: 0x1b172c,
+    matColor: 0x120f1e,
+    ambientColor: 0xf5d0fe,
+    ambientInt: 0.50,
+    sunColor: 0xffedd5,
+    sunInt: 0.96,
+    fillColor: 0xf43f5e,
+    fillInt: 0.32,
+    rails: [0x38bdf8, 0xf43f5e],
+    topBarColor: 0xf97316,
+    chassis: { color: 0x261f3b, rough: 0.40, metal: 0.32 },
+    bezel: { color: 0xf97316, rough: 0.26, metal: 0.52 },
+    lcd: { bg: '#0f0c1d', border: '#f97316', sheen: 'rgba(244,63,94,0.10)', label: '#7dd3fc', accent: '#fb7185', stripBg: 'rgba(249,115,22,0.18)', stripFg: '#fed7aa', toBg: 'rgba(244,63,94,0.15)', toLabel: '#fda4af', val: '#fb923c' },
+    keys: {
+      num: { bg: 0x332b4f, fg: '#f8fafc', rough: 0.42, metal: 0.16 },
+      op:  { bg: 0x0284c7, fg: '#e0f2fe', rough: 0.34, metal: 0.26 },
+      fn:  { bg: 0x4f46e5, fg: '#e0e7ff', rough: 0.36, metal: 0.24 },
+      clr: { bg: 0xbe123c, fg: '#ffe4e6', rough: 0.40, metal: 0.18 },
+      eq:  { bg: 0xf97316, fg: '#1c0f04', rough: 0.28, metal: 0.50 }
+    }
+  },
+  area: {
+    id: 'area_lab',
+    name: 'Land Survey Desk',
+    keyShape: 'square',
+    bgCss: 'radial-gradient(circle at 30% 20%, #143a2e, #091d17)',
+    groundColor: 0x132b23,
+    matColor: 0x0b1c17,
+    ambientColor: 0xd1fae5,
+    ambientInt: 0.52,
+    sunColor: 0xfefce8,
+    sunInt: 0.98,
+    fillColor: 0x34d399,
+    fillInt: 0.32,
+    rails: [0x34d399, 0x34d399],
+    topBarColor: 0xfbbf24,
+    chassis: { color: 0x1b3b30, rough: 0.44, metal: 0.28 },
+    bezel: { color: 0x34d399, rough: 0.28, metal: 0.48 },
+    lcd: { bg: '#081813', border: '#34d399', sheen: 'rgba(52,211,153,0.10)', label: '#6ee7b7', accent: '#fbbf24', stripBg: 'rgba(52,211,153,0.18)', stripFg: '#a7f3d0', toBg: 'rgba(251,191,36,0.14)', toLabel: '#fde68a', val: '#fde047' },
+    keys: {
+      num: { bg: 0x244d3f, fg: '#ecfdf5', rough: 0.42, metal: 0.16 },
+      op:  { bg: 0x047857, fg: '#d1fae5', rough: 0.36, metal: 0.26 },
+      fn:  { bg: 0x0f766e, fg: '#ccfbf1', rough: 0.38, metal: 0.24 },
+      clr: { bg: 0x991b1b, fg: '#fee2e2', rough: 0.42, metal: 0.18 },
+      eq:  { bg: 0xf59e0b, fg: '#1c1003', rough: 0.28, metal: 0.50 }
+    }
+  },
+  volume: {
+    id: 'volume_lab',
+    name: 'Liquid Chemistry Lab',
+    keyShape: 'square',
+    bgCss: 'radial-gradient(circle at 30% 20%, #103247, #081826)',
+    groundColor: 0x0e2536,
+    matColor: 0x081824,
+    ambientColor: 0xccfbf1,
+    ambientInt: 0.52,
+    sunColor: 0xf0fdfa,
+    sunInt: 0.96,
+    fillColor: 0x2dd4bf,
+    fillInt: 0.36,
+    rails: [0x2dd4bf, 0xa78bfa],
+    topBarColor: 0x2dd4bf,
+    chassis: { color: 0x15354a, rough: 0.38, metal: 0.32 },
+    bezel: { color: 0x2dd4bf, rough: 0.24, metal: 0.54 },
+    lcd: { bg: '#07141f', border: '#2dd4bf', sheen: 'rgba(45,212,191,0.10)', label: '#5eead4', accent: '#c4b5fd', stripBg: 'rgba(45,212,191,0.18)', stripFg: '#99f6e4', toBg: 'rgba(167,139,250,0.15)', toLabel: '#ddd6fe', val: '#5eead4' },
+    keys: {
+      num: { bg: 0x1d4660, fg: '#f0fdfa', rough: 0.40, metal: 0.18 },
+      op:  { bg: 0x0d9488, fg: '#ccfbf1', rough: 0.34, metal: 0.28 },
+      fn:  { bg: 0x6d28d9, fg: '#ede9fe', rough: 0.36, metal: 0.26 },
+      clr: { bg: 0xbe123c, fg: '#ffe4e6', rough: 0.42, metal: 0.18 },
+      eq:  { bg: 0x2dd4bf, fg: '#042f2e', rough: 0.26, metal: 0.48 }
+    }
   }
 };
 
@@ -1373,6 +1491,79 @@ function makeTapeMeasure() {
   return g;
 }
 
+function makeThermometer() {
+  const g = new THREE.Group();
+  const glass = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.13, 0.13, 1.35, 14),
+    new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.42, roughness: 0.12, metalness: 0.1 })
+  );
+  glass.position.y = 0.88;
+  glass.castShadow = true;
+  g.add(glass);
+  const bulb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.24, 14, 12),
+    new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xf43f5e, emissiveIntensity: 0.35, roughness: 0.22, metalness: 0.2 })
+  );
+  bulb.position.y = 0.24;
+  bulb.castShadow = true;
+  g.add(bulb);
+  const mercury = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.06, 0.06, 0.92, 10),
+    new THREE.MeshBasicMaterial({ color: 0xf43f5e })
+  );
+  mercury.position.y = 0.72;
+  g.add(mercury);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.12, 12), stdMat(0x94a3b8, 0.28, 0.75));
+  cap.position.y = 1.56;
+  g.add(cap);
+  return g;
+}
+
+function makePlotGrid() {
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.10, 1.18), stdMat(0x1e563f, 0.75, 0.05));
+  base.position.y = 0.05;
+  base.castShadow = true;
+  g.add(base);
+  const lineMat = stdMat(0xfbbf24, 0.4, 0.2);
+  [-0.36, 0, 0.36].forEach((offset) => {
+    const hBar = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.02, 0.03), lineMat);
+    hBar.position.set(0, 0.11, offset);
+    const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.02, 1.12), lineMat);
+    vBar.position.set(offset, 0.11, 0);
+    g.add(hBar, vBar);
+  });
+  [[-0.54, -0.54], [0.54, -0.54], [-0.54, 0.54], [0.54, 0.54]].forEach(([px, pz]) => {
+    const stake = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.32, 8), stdMat(0xf97316, 0.4, 0.15));
+    stake.position.set(px, 0.22, pz);
+    g.add(stake);
+  });
+  return g;
+}
+
+function makeBeaker(liquidColor = 0x2dd4bf, fillRatio = 0.62) {
+  const g = new THREE.Group();
+  const glass = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.36, 0.34, 0.96, 16),
+    new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.32, roughness: 0.1, metalness: 0.1 })
+  );
+  glass.position.y = 0.48;
+  glass.castShadow = true;
+  g.add(glass);
+  const liqH = 0.84 * fillRatio;
+  const liquid = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.31, 0.30, liqH, 16),
+    new THREE.MeshStandardMaterial({ color: liquidColor, emissive: liquidColor, emissiveIntensity: 0.28, roughness: 0.22, metalness: 0.1 })
+  );
+  liquid.position.y = 0.06 + liqH / 2;
+  g.add(liquid);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.025, 8, 20), stdMat(0xbae6fd, 0.2, 0.4));
+  rim.rotation.x = Math.PI / 2;
+  rim.position.y = 0.96;
+  g.add(rim);
+  return g;
+}
+
 function createSceneContext(stageEl) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(THEMES[0].groundColor);
@@ -1435,9 +1626,9 @@ function createSceneContext(stageEl) {
 
   // One shared floor plane avoids seams between stations during camera glides.
   const sharedGroundMat = stdMat(THEMES[0].groundColor, 0.94, 0.02);
-  const sharedGround = new THREE.Mesh(new THREE.PlaneGeometry(460, 280), sharedGroundMat);
+  const sharedGround = new THREE.Mesh(new THREE.PlaneGeometry(460, 460), sharedGroundMat);
   sharedGround.rotation.x = -Math.PI / 2;
-  sharedGround.position.set((THEMES.length - 1) * STATION_SPACING * 0.5, 0, 0);
+  sharedGround.position.set((THEMES.length - 1) * STATION_SPACING * 0.5, 0, 50);
   sharedGround.receiveShadow = true;
   scene.add(sharedGround);
 
@@ -1691,7 +1882,7 @@ function createSceneContext(stageEl) {
     return { calcRoot, keyGroups, lcdCanvas, lcdCtx, lcdTex };
   }
 
-  function buildUnitsTerminal(theme, stationRoot, stationKey) {
+  function buildUnitConsole(theme, stationRoot, stationKey, options = {}) {
     const calcRoot = new THREE.Group();
     stationRoot.add(calcRoot);
 
@@ -1713,19 +1904,18 @@ function createSceneContext(stageEl) {
     chassis.receiveShadow = true;
     calcFlat.add(chassis);
 
-    const cyanMat = stdMat(0x38bdf8, 0.25, 0.72);
-    const orangeMat = stdMat(0xf97316, 0.28, 0.45);
-    [-1, 1].forEach((dir) => {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.09, uH - 0.60, 0.18), cyanMat);
+    const railColors = theme.rails || [0x38bdf8, 0x38bdf8];
+    [-1, 1].forEach((dir, i) => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.09, uH - 0.60, 0.18), stdMat(railColors[i], 0.25, 0.68));
       rail.position.set(dir * (uW / 2 + 0.05), 0, -0.07);
       rail.castShadow = true;
       calcFlat.add(rail);
     });
-    const topBar = new THREE.Mesh(new THREE.BoxGeometry(uGridW * 0.56, 0.07, 0.06), orangeMat);
+    const topBar = new THREE.Mesh(new THREE.BoxGeometry(uGridW * 0.56, 0.07, 0.06), stdMat(theme.topBarColor || 0xf97316, 0.28, 0.48));
     topBar.position.set(0, uH / 2 - 0.20, 0.06);
     calcFlat.add(topBar);
 
-    const uDispH = 2.18;
+    const uDispH = 2.68;
     const dispY = uH / 2 - 0.36 - uDispH / 2;
     const uBezelGeo = new THREE.ExtrudeGeometry(roundedRect(uGridW + 0.16, uDispH + 0.14, 0.15), {
       depth: 0.07, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 2
@@ -1736,7 +1926,7 @@ function createSceneContext(stageEl) {
 
     const lcdCanvas = document.createElement('canvas');
     lcdCanvas.width = 768;
-    lcdCanvas.height = 420;
+    lcdCanvas.height = 500;
     const lcdCtx = lcdCanvas.getContext('2d');
     const lcdTex = new THREE.CanvasTexture(lcdCanvas);
     lcdTex.encoding = THREE.sRGBEncoding;
@@ -1753,9 +1943,8 @@ function createSceneContext(stageEl) {
       const g = new THREE.Group();
       g.position.set(x, y, 0.06);
       const pal = theme.keys[palKey];
-      const depth = keyDepth * (h < 0.6 ? 0.72 : 1);
-      const geo = new THREE.ExtrudeGeometry(roundedRect(w - 0.04, h - 0.04, Math.min(0.13, h * 0.26)), {
-        depth,
+      const geo = new THREE.ExtrudeGeometry(roundedRect(w - 0.04, h - 0.04, 0.14), {
+        depth: keyDepth,
         bevelEnabled: true,
         bevelThickness: 0.04,
         bevelSize: 0.035,
@@ -1777,7 +1966,7 @@ function createSceneContext(stageEl) {
           polygonOffsetUnits: -1
         })
       );
-      face.position.z = depth + 0.046;
+      face.position.z = keyDepth + 0.046;
       g.add(face);
 
       g.userData = { def, baseZ: 0.06 };
@@ -1787,28 +1976,24 @@ function createSceneContext(stageEl) {
       keyGroups.push(g);
     }
 
-    // Row 0: 3D Category Toggle Bar (LEN | WT | TEMP | AREA | VOL)
-    const catH = 0.48;
-    const catGap = 0.10;
-    const catY = dispY - uDispH / 2 - 0.25 - catH / 2;
-    const catW = (uGridW - 4 * catGap) / 5;
-    [
-      { id: 'CAT_LEN',  label: 'LEN',  kind: 'fn', category: 'length' },
-      { id: 'CAT_WT',   label: 'WT',   kind: 'fn', category: 'weight' },
-      { id: 'CAT_TEMP', label: 'TEMP', kind: 'fn', category: 'temperature' },
-      { id: 'CAT_AREA', label: 'AREA', kind: 'fn', category: 'area' },
-      { id: 'CAT_VOL',  label: 'VOL',  kind: 'fn', category: 'volume' }
-    ].forEach((def, idx) => {
-      const cx = -uGridW / 2 + idx * (catW + catGap) + catW / 2;
-      addUnitKey(def, cx, catY, catW, catH, 'fn');
-    });
-
-    // Rows 1..4: 4x4 Unit Converter Keypad
     const colW = (uGridW - 3 * gap) / 4;
     const colX = (c, span = 1) => -uGridW / 2 + c * (colW + gap) + (span * colW + (span - 1) * gap) / 2;
-    const rowH = 0.78;
-    const gridTopY = catY - catH / 2 - 0.22;
+    const rowH = 0.82;
+    const gridTopY = dispY - uDispH / 2 - 0.30;
     const rowY = (r) => gridTopY - rowH / 2 - r * (rowH + gap);
+
+    const bottomRow = options.hasSign
+      ? [
+          { id: 'SIGN', label: '±', kind: 'fn', r: 3, c: 0, span: 1, pal: 'fn' },
+          { id: '0', label: '0', kind: 'num', r: 3, c: 1, span: 1, pal: 'num' },
+          { id: '.', label: '.', kind: 'num', r: 3, c: 2, span: 1, pal: 'num' },
+          { id: 'COPY', label: 'COPY', kind: 'eq', r: 3, c: 3, span: 1, pal: 'eq' }
+        ]
+      : [
+          { id: '0', label: '0', kind: 'num', r: 3, c: 0, span: 2, pal: 'num' },
+          { id: '.', label: '.', kind: 'num', r: 3, c: 2, span: 1, pal: 'num' },
+          { id: 'COPY', label: 'COPY', kind: 'eq', r: 3, c: 3, span: 1, pal: 'eq' }
+        ];
 
     const uKeys = [
       { id: '7', label: '7', kind: 'num', r: 0, c: 0, span: 1, pal: 'num' },
@@ -1826,10 +2011,7 @@ function createSceneContext(stageEl) {
       { id: '3', label: '3', kind: 'num', r: 2, c: 2, span: 1, pal: 'num' },
       { id: 'AC', label: 'C', kind: 'clr', r: 2, c: 3, span: 1, pal: 'clr' },
 
-      { id: 'SIGN', label: '±', kind: 'fn', r: 3, c: 0, span: 1, pal: 'fn' },
-      { id: '0', label: '0', kind: 'num', r: 3, c: 1, span: 1, pal: 'num' },
-      { id: '.', label: '.', kind: 'num', r: 3, c: 2, span: 1, pal: 'num' },
-      { id: 'COPY', label: 'COPY', kind: 'eq', r: 3, c: 3, span: 1, pal: 'eq' }
+      ...bottomRow
     ];
 
     uKeys.forEach((k) => {
@@ -2541,59 +2723,169 @@ function createSceneContext(stageEl) {
         propsGroup.add(star);
         allActors.push({ stationKey, kind: 'spinFloat', m: star, x: sx, y: sy, phase: ph });
       });
-    } else if (theme.id === 'units_lab') {
-      const scale = makeBalanceScale();
-      scale.root.scale.setScalar(1.22);
-      scale.root.position.set(-sideX - 0.35, 0, -1.20);
-      scale.root.rotation.y = 0.25;
-      propsGroup.add(scale.root);
-      allActors.push({ stationKey, kind: 'spinZ', m: scale.beam, speed: 0.35 });
+    } else if (theme.id === 'length_lab') {
+      const tape1 = makeTapeMeasure();
+      tape1.scale.setScalar(1.18);
+      tape1.position.set(-sideX - 0.35, 0, -1.15);
+      tape1.rotation.y = 0.35;
+      propsGroup.add(tape1);
 
-      const w1 = makeWeightCylinder(1.25, 0xd4a348);
-      w1.position.set(-sideX - 0.35, 0, 1.45);
-      propsGroup.add(w1);
-      const w2 = makeWeightCylinder(0.95, 0x94a3b8);
-      w2.position.set(-sideX + 0.22, 0, 1.85);
-      propsGroup.add(w2);
-
-      const tape = makeTapeMeasure();
-      tape.scale.setScalar(1.12);
-      tape.position.set(sideX + 0.30, 0, -1.25);
-      tape.rotation.y = -0.35;
-      propsGroup.add(tape);
-
-      const w3 = makeWeightCylinder(1.15, 0xf97316);
-      w3.position.set(sideX + 0.35, 0, 1.50);
-      propsGroup.add(w3);
+      const tape2 = makeTapeMeasure();
+      tape2.scale.setScalar(1.10);
+      tape2.position.set(sideX + 0.30, 0, 1.40);
+      tape2.rotation.y = -2.4;
+      propsGroup.add(tape2);
 
       const topRuler = makeRuler();
-      topRuler.scale.setScalar(1.25);
-      topRuler.position.set(-0.20, 0, topZ - 0.15);
-      topRuler.rotation.y = 0.08;
+      topRuler.scale.setScalar(1.38);
+      topRuler.position.set(0, 0, topZ - 0.15);
+      topRuler.rotation.y = 0.05;
       propsGroup.add(topRuler);
 
-      const topWt = makeWeightCylinder(0.9, 0x38bdf8);
-      topWt.position.set(1.65, 0, topZ - 0.15);
-      propsGroup.add(topWt);
+      const botRuler = makeRuler();
+      botRuler.scale.setScalar(1.15);
+      botRuler.position.set(-0.35, 0, botZ + 0.20);
+      botRuler.rotation.y = -0.10;
+      propsGroup.add(botRuler);
 
-      const botTape = makeTapeMeasure();
-      botTape.scale.setScalar(0.92);
-      botTape.position.set(-1.45, 0, botZ + 0.22);
-      botTape.rotation.y = 0.28;
-      propsGroup.add(botTape);
-
-      const botWt = makeWeightCylinder(1.05, 0xd4a348);
-      botWt.position.set(1.55, 0, botZ + 0.20);
-      propsGroup.add(botWt);
-
-      [[-sideX - 0.45, 1.05, 0.25, 0x38bdf8, 0.4], [sideX + 0.45, 1.02, 0.20, 0xf97316, 1.7]].forEach(([cx, cy, cz, col, ph]) => {
+      [[-sideX - 0.40, 1.02, 1.35, 0x38bdf8, 0.4], [sideX + 0.40, 1.00, -1.25, 0xf97316, 1.7]].forEach(([cx, cy, cz, col, ph]) => {
         const cube = new THREE.Mesh(
-          new THREE.BoxGeometry(0.28, 0.28, 0.28),
+          new THREE.BoxGeometry(0.30, 0.30, 0.30),
           new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.3, roughness: 0.25, metalness: 0.5 })
         );
         cube.position.set(cx, cy, cz);
         propsGroup.add(cube);
         allActors.push({ stationKey, kind: 'spinFloat', m: cube, x: cx, y: cy, phase: ph });
+      });
+    } else if (theme.id === 'weight_lab') {
+      const scale = makeBalanceScale();
+      scale.root.scale.setScalar(1.28);
+      scale.root.position.set(-sideX - 0.35, 0, -1.20);
+      scale.root.rotation.y = 0.25;
+      propsGroup.add(scale.root);
+      allActors.push({ stationKey, kind: 'spinZ', m: scale.beam, speed: 0.35 });
+
+      const w1 = makeWeightCylinder(1.30, 0xd4a348);
+      w1.position.set(-sideX - 0.35, 0, 1.45);
+      propsGroup.add(w1);
+      const w2 = makeWeightCylinder(0.95, 0x94a3b8);
+      w2.position.set(-sideX + 0.25, 0, 1.85);
+      propsGroup.add(w2);
+
+      const w3 = makeWeightCylinder(1.25, 0xd4a348);
+      w3.position.set(sideX + 0.35, 0, -1.25);
+      propsGroup.add(w3);
+      const w4 = makeWeightCylinder(1.10, 0xb45309);
+      w4.position.set(sideX + 0.35, 0, 1.50);
+      propsGroup.add(w4);
+
+      const topWt = makeWeightCylinder(1.05, 0xd4a348);
+      topWt.position.set(-1.35, 0, topZ - 0.15);
+      propsGroup.add(topWt);
+      const topWt2 = makeWeightCylinder(0.85, 0x94a3b8);
+      topWt2.position.set(1.45, 0, topZ - 0.15);
+      propsGroup.add(topWt2);
+
+      const botWt = makeWeightCylinder(1.15, 0xf59e0b);
+      botWt.position.set(0, 0, botZ + 0.22);
+      propsGroup.add(botWt);
+    } else if (theme.id === 'temp_lab') {
+      const therm1 = makeThermometer();
+      therm1.scale.setScalar(1.12);
+      therm1.position.set(-sideX - 0.35, 0, -1.10);
+      propsGroup.add(therm1);
+
+      const therm2 = makeThermometer();
+      therm2.scale.setScalar(1.00);
+      therm2.position.set(sideX + 0.35, 0, 1.35);
+      propsGroup.add(therm2);
+
+      const iceMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 0.35, roughness: 0.15, metalness: 0.3 });
+      const sunMat = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xf43f5e, emissiveIntensity: 0.45, roughness: 0.25, metalness: 0.2 });
+      [[-sideX - 0.35, 0.95, 1.45, iceMat, 0.4], [-1.45, 0.90, topZ - 0.15, iceMat, 1.4]].forEach(([x, y, z, mat, ph]) => {
+        const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.34, 0), mat);
+        crystal.position.set(x, y, z);
+        propsGroup.add(crystal);
+        allActors.push({ stationKey, kind: 'spinFloat', m: crystal, x, y, phase: ph });
+      });
+      [[sideX + 0.35, 0.98, -1.25, sunMat, 0.9], [1.45, 0.90, topZ - 0.15, sunMat, 2.2], [0, 0.85, botZ + 0.22, sunMat, 3.0]].forEach(([x, y, z, mat, ph]) => {
+        const orb = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32, 0), mat);
+        orb.position.set(x, y, z);
+        propsGroup.add(orb);
+        allActors.push({ stationKey, kind: 'spinFloat', m: orb, x, y, phase: ph });
+      });
+    } else if (theme.id === 'area_lab') {
+      const plot1 = makePlotGrid();
+      plot1.position.set(-sideX - 0.42, 0, -1.25);
+      plot1.rotation.y = 0.18;
+      propsGroup.add(plot1);
+
+      const plot2 = makePlotGrid();
+      plot2.scale.setScalar(0.92);
+      plot2.position.set(sideX + 0.42, 0, 1.35);
+      plot2.rotation.y = -0.22;
+      propsGroup.add(plot2);
+
+      const cabin = makeMiniCabin();
+      cabin.scale.setScalar(0.88);
+      cabin.position.set(sideX + 0.40, 0, -1.25);
+      cabin.rotation.y = -0.4;
+      propsGroup.add(cabin);
+
+      const topRuler = makeRuler();
+      topRuler.scale.setScalar(1.25);
+      topRuler.position.set(0, 0, topZ - 0.15);
+      propsGroup.add(topRuler);
+
+      const botPlot = makePlotGrid();
+      botPlot.scale.setScalar(0.78);
+      botPlot.position.set(-1.35, 0, botZ + 0.22);
+      propsGroup.add(botPlot);
+
+      const botTape = makeTapeMeasure();
+      botTape.scale.setScalar(0.95);
+      botTape.position.set(1.45, 0, botZ + 0.22);
+      botTape.rotation.y = -0.35;
+      propsGroup.add(botTape);
+    } else if (theme.id === 'volume_lab') {
+      const b1 = makeBeaker(0x2dd4bf, 0.72);
+      b1.scale.setScalar(1.15);
+      b1.position.set(-sideX - 0.35, 0, -1.20);
+      propsGroup.add(b1);
+
+      const b2 = makeBeaker(0xa78bfa, 0.55);
+      b2.scale.setScalar(1.02);
+      b2.position.set(-sideX - 0.30, 0, 1.45);
+      propsGroup.add(b2);
+
+      const b3 = makeBeaker(0x38bdf8, 0.80);
+      b3.scale.setScalar(1.12);
+      b3.position.set(sideX + 0.35, 0, -1.25);
+      propsGroup.add(b3);
+
+      const b4 = makeBeaker(0xfbbf24, 0.48);
+      b4.scale.setScalar(0.95);
+      b4.position.set(sideX + 0.35, 0, 1.50);
+      propsGroup.add(b4);
+
+      const topB = makeBeaker(0x2dd4bf, 0.65);
+      topB.scale.setScalar(0.88);
+      topB.position.set(-1.40, 0, topZ - 0.15);
+      propsGroup.add(topB);
+
+      const botB = makeBeaker(0xa78bfa, 0.60);
+      botB.scale.setScalar(0.88);
+      botB.position.set(1.40, 0, botZ + 0.22);
+      propsGroup.add(botB);
+
+      [[1.45, 0.95, topZ - 0.15, 0x2dd4bf, 0.5], [-1.45, 0.92, botZ + 0.22, 0xa78bfa, 1.9]].forEach(([dx, dy, dz, col, ph]) => {
+        const drop = new THREE.Mesh(
+          new THREE.SphereGeometry(0.24, 14, 12),
+          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.35, roughness: 0.15, metalness: 0.2 })
+        );
+        drop.position.set(dx, dy, dz);
+        propsGroup.add(drop);
+        allActors.push({ stationKey, kind: 'spinFloat', m: drop, x: dx, y: dy, phase: ph });
       });
     }
   }
@@ -2638,18 +2930,23 @@ function createSceneContext(stageEl) {
     ...bdayParts
   };
 
-  const unitsRoot = new THREE.Group();
-  unitsRoot.position.set(0, 0, UNITS_Z_OFFSET);
-  scene.add(unitsRoot);
-  const unitsParts = buildUnitsTerminal(UNITS_THEME, unitsRoot, 'units');
-  buildStationEnvironment(UNITS_THEME, unitsRoot, 'units');
-  const unitsStation = {
-    index: 'units',
-    z: UNITS_Z_OFFSET,
-    theme: UNITS_THEME,
-    root: unitsRoot,
-    ...unitsParts
-  };
+  const unitStations = {};
+  UNIT_MODES.forEach((cat) => {
+    const theme = UNIT_THEMES[cat];
+    const z = UNIT_Z_OFFSETS[cat];
+    const uRoot = new THREE.Group();
+    uRoot.position.set(0, 0, z);
+    scene.add(uRoot);
+    const uParts = buildUnitConsole(theme, uRoot, cat, { hasSign: cat === 'temperature' });
+    buildStationEnvironment(theme, uRoot, cat);
+    unitStations[cat] = {
+      index: cat,
+      z,
+      theme,
+      root: uRoot,
+      ...uParts
+    };
+  });
 
   function drawSingleLcd(st, topLine, mainLine) {
     const { lcdCanvas, lcdCtx, lcdTex, theme } = st;
@@ -2903,8 +3200,8 @@ function createSceneContext(stageEl) {
     lcdTex.needsUpdate = true;
   }
 
-  function drawUnitsLcd(rawAmount) {
-    const { lcdCanvas, lcdCtx, lcdTex, theme } = unitsStation;
+  function drawUnitLcd(st, cat, rawAmount) {
+    const { lcdCanvas, lcdCtx, lcdTex, theme } = st;
     const w = lcdCanvas.width;
     const h = lcdCanvas.height;
     const c = theme.lcd;
@@ -2922,10 +3219,10 @@ function createSceneContext(stageEl) {
     lcdCtx.fillStyle = sheen;
     lcdCtx.fillRect(0, 0, w, h);
 
-    const pair = getActiveUnitPair();
-    const fromMeta = getUnitMeta(pair.from);
-    const toMeta = getUnitMeta(pair.to);
-    const catLabel = UNIT_CATEGORIES[unitState.category].label;
+    const pair = getActiveUnitPair(cat);
+    const fromMeta = getUnitMeta(pair.from, cat);
+    const toMeta = getUnitMeta(pair.to, cat);
+    const catLabel = UNIT_CATEGORIES[cat].label;
     const amountStr = rawAmount && rawAmount.length ? rawAmount : '0';
     const isNeg = amountStr.startsWith('-');
     const unsignedStr = isNeg ? amountStr.slice(1) : amountStr;
@@ -2933,53 +3230,77 @@ function createSceneContext(stageEl) {
     const numInt = Number(intPart || '0');
     const grouped = (isNeg ? '-' : '') + (Number.isFinite(numInt) ? numInt.toLocaleString('en-US') : intPart);
     const fromText = `${decPart !== undefined ? `${grouped}.${decPart}` : grouped} ${fromMeta.code}`;
-    const toText = formatUnitDisplay(amountStr);
+    const toText = formatUnitDisplay(amountStr, cat);
 
+    // FROM card
     lcdCtx.fillStyle = 'rgba(255,255,255,0.06)';
-    lcdCtx.fillRect(22, 22, w - 44, 152);
-    lcdCtx.fillStyle = '#7dd3fc';
+    lcdCtx.fillRect(24, 24, w - 48, 178);
+    lcdCtx.fillStyle = c.label;
     lcdCtx.textAlign = 'left';
-    lcdCtx.font = '700 23px Inter, system-ui, sans-serif';
-    lcdCtx.fillText(`FROM • ${fromMeta.name.toUpperCase()}`, 40, 58);
+    lcdCtx.font = '700 24px Inter, system-ui, sans-serif';
+    lcdCtx.fillText(`FROM • ${fromMeta.name.toUpperCase()}`, 44, 64);
 
-    lcdCtx.fillStyle = '#fb923c';
+    lcdCtx.fillStyle = c.accent;
     lcdCtx.textAlign = 'right';
-    lcdCtx.font = '700 20px Inter, system-ui, sans-serif';
-    lcdCtx.fillText(catLabel, w - 40, 56);
+    lcdCtx.font = '700 22px Inter, system-ui, sans-serif';
+    lcdCtx.fillText(catLabel, w - 44, 62);
 
     lcdCtx.fillStyle = '#ffffff';
-    const fromSize = fromText.length > 13 ? 48 : (fromText.length > 10 ? 60 : 72);
+    const fromSize = fromText.length > 13 ? 52 : (fromText.length > 10 ? 64 : 78);
     lcdCtx.font = `700 ${fromSize}px "JetBrains Mono", monospace`;
-    lcdCtx.fillText(fromText, w - 40, 142);
+    lcdCtx.fillText(fromText, w - 44, 162);
 
-    lcdCtx.fillStyle = 'rgba(56,189,248,0.18)';
-    lcdCtx.fillRect(22, 186, w - 44, 44);
-    lcdCtx.fillStyle = '#bae6fd';
+    // Middle ratio / formula strip
+    lcdCtx.fillStyle = c.stripBg;
+    lcdCtx.fillRect(24, 216, w - 48, 52);
+    lcdCtx.fillStyle = c.stripFg;
     lcdCtx.textAlign = 'center';
-    lcdCtx.font = '600 22px "JetBrains Mono", monospace';
-    lcdCtx.fillText(getUnitRatioText(), w / 2, 216);
+    lcdCtx.font = '600 24px "JetBrains Mono", monospace';
+    lcdCtx.fillText(getUnitRatioText(cat), w / 2, 250);
 
-    lcdCtx.fillStyle = 'rgba(249,115,22,0.14)';
-    lcdCtx.fillRect(22, 242, w - 44, 156);
-    lcdCtx.fillStyle = '#fdba74';
+    // TO card
+    lcdCtx.fillStyle = c.toBg;
+    lcdCtx.fillRect(24, 282, w - 48, 194);
+    lcdCtx.fillStyle = c.toLabel;
     lcdCtx.textAlign = 'left';
-    lcdCtx.font = '700 23px Inter, system-ui, sans-serif';
-    lcdCtx.fillText(`TO • ${toMeta.name.toUpperCase()}`, 40, 278);
+    lcdCtx.font = '700 24px Inter, system-ui, sans-serif';
+    lcdCtx.fillText(`TO • ${toMeta.name.toUpperCase()}`, 44, 322);
 
     lcdCtx.fillStyle = c.val;
     lcdCtx.textAlign = 'right';
-    const toSize = toText.length > 14 ? 46 : (toText.length > 10 ? 58 : 74);
+    const toSize = toText.length > 14 ? 50 : (toText.length > 10 ? 64 : 80);
     lcdCtx.font = `700 ${toSize}px "JetBrains Mono", monospace`;
-    lcdCtx.fillText(toText, w - 40, 364);
+    lcdCtx.fillText(toText, w - 44, 418);
+
+    // Live thermal bar for Temperature console
+    if (cat === 'temperature') {
+      const cVal = getTempCelsius(amountStr, pair.from);
+      const norm = Math.max(0, Math.min(1, (cVal + 40) / 140));
+      const barX = 44;
+      const barY = 448;
+      const barW = w - 88;
+      const grad = lcdCtx.createLinearGradient(barX, 0, barX + barW, 0);
+      grad.addColorStop(0, '#38bdf8');
+      grad.addColorStop(0.45, '#34d399');
+      grad.addColorStop(0.75, '#f59e0b');
+      grad.addColorStop(1, '#f43f5e');
+      lcdCtx.fillStyle = 'rgba(255,255,255,0.12)';
+      lcdCtx.fillRect(barX, barY, barW, 12);
+      lcdCtx.fillStyle = grad;
+      lcdCtx.fillRect(barX, barY, Math.max(12, barW * norm), 12);
+    }
 
     lcdTex.needsUpdate = true;
   }
 
-  function drawLcd(fxAmountOverride, unitAmountOverride) {
+  function drawLcd(fxAmountOverride, unitAmountsOverride) {
     stations.forEach((st) => drawSingleLcd(st, calc.expr, calc.value));
     drawCurrencyLcd(typeof fxAmountOverride === 'string' ? fxAmountOverride : calc.value);
     drawBirthdayLcd();
-    drawUnitsLcd(typeof unitAmountOverride === 'string' ? unitAmountOverride : '1');
+    UNIT_MODES.forEach((cat) => {
+      const raw = unitAmountsOverride && typeof unitAmountsOverride[cat] === 'string' ? unitAmountsOverride[cat] : '1';
+      drawUnitLcd(unitStations[cat], cat, raw);
+    });
   }
 
   let camDist = 11.8;
@@ -3044,11 +3365,26 @@ function createSceneContext(stageEl) {
 
     if (z < 0) {
       blendIntoTheme(CURRENCY_THEME, Math.min(1, z / CURRENCY_Z_OFFSET));
-    } else if (z <= BIRTHDAY_Z_OFFSET && z > 0) {
-      blendIntoTheme(BIRTHDAY_THEME, Math.min(1, z / BIRTHDAY_Z_OFFSET));
-    } else if (z > BIRTHDAY_Z_OFFSET) {
-      blendIntoTheme(BIRTHDAY_THEME, 1);
-      blendIntoTheme(UNITS_THEME, Math.min(1, (z - BIRTHDAY_Z_OFFSET) / (UNITS_Z_OFFSET - BIRTHDAY_Z_OFFSET)));
+    } else if (z > 0) {
+      const zStops = [
+        { z: BIRTHDAY_Z_OFFSET, theme: BIRTHDAY_THEME },
+        { z: LENGTH_Z_OFFSET, theme: UNIT_THEMES.length },
+        { z: WEIGHT_Z_OFFSET, theme: UNIT_THEMES.weight },
+        { z: TEMP_Z_OFFSET, theme: UNIT_THEMES.temperature },
+        { z: AREA_Z_OFFSET, theme: UNIT_THEMES.area },
+        { z: VOLUME_Z_OFFSET, theme: UNIT_THEMES.volume }
+      ];
+      let prevZ = 0;
+      for (let i = 0; i < zStops.length; i++) {
+        const stop = zStops[i];
+        if (z <= stop.z || i === zStops.length - 1) {
+          const alpha = Math.max(0, Math.min(1, (z - prevZ) / (stop.z - prevZ)));
+          blendIntoTheme(stop.theme, alpha);
+          break;
+        }
+        blendIntoTheme(stop.theme, 1);
+        prevZ = stop.z;
+      }
     }
 
     ambient.color.copy(tmpAmb);
@@ -3081,5 +3417,5 @@ function createSceneContext(stageEl) {
   drawLcd();
   fitCamera();
 
-  return { scene, camera, renderer, stations, currencyStation, birthdayStation, unitsStation, allActors, drawLcd, fitCamera, setCameraPos };
+  return { scene, camera, renderer, stations, currencyStation, birthdayStation, unitStations, allActors, drawLcd, fitCamera, setCameraPos };
 }

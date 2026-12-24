@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.4.0] - 2026-12-24
+- feat: split Length, Weight, Temperature, Area, and Volume into 5 separate 3D worlds (`+44Z` to `+132Z`), each with its own custom console theme, taller dual-card LCD, and 3D props (tapes/rulers, brass balance scale, thermometer/ice/sun + live thermal bar, survey plot grid, glass beakers)
+- feat: remove cramped category buttons from the 3D console body and list each converter as its own tool inside the `Tools` switcher drawer (8-tile grid)
+- chore: expand `sharedGround` for extended Z-axis worlds, bump `?v=3.4.0` cache-busting links, and sync Android WebView assets (`versionCode 19`)
+
 ## [3.3.0] - 2026-12-24
 - feat: expand 3D Unit Converter with Temperature (`°C`, `°F`, `K`), Area (including Indian `gaj` & `bigha`), and Volume (`ml` to `gal`)
 - feat: upgrade 3D Workshop console with 5-key category bar (`LEN | WT | TEMP | AREA | VOL`), `±` sign toggle key, and temperature formula strip
