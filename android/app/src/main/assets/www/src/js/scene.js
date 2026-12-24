@@ -7,12 +7,18 @@ const WEIGHT_Z_OFFSET = 66;
 const TEMP_Z_OFFSET = 88;
 const AREA_Z_OFFSET = 110;
 const VOLUME_Z_OFFSET = 132;
+const TIME_Z_OFFSET = 154;
+const SPEED_Z_OFFSET = 176;
+const DATA_Z_OFFSET = 198;
 const UNIT_Z_OFFSETS = {
   length: LENGTH_Z_OFFSET,
   weight: WEIGHT_Z_OFFSET,
   temperature: TEMP_Z_OFFSET,
   area: AREA_Z_OFFSET,
-  volume: VOLUME_Z_OFFSET
+  volume: VOLUME_Z_OFFSET,
+  time: TIME_Z_OFFSET,
+  speed: SPEED_Z_OFFSET,
+  data: DATA_Z_OFFSET
 };
 
 const THEMES = [
@@ -374,6 +380,84 @@ const UNIT_THEMES = {
       fn:  { bg: 0x6d28d9, fg: '#ede9fe', rough: 0.36, metal: 0.26 },
       clr: { bg: 0xbe123c, fg: '#ffe4e6', rough: 0.42, metal: 0.18 },
       eq:  { bg: 0x2dd4bf, fg: '#042f2e', rough: 0.26, metal: 0.48 }
+    }
+  },
+  time: {
+    id: 'time_lab',
+    name: 'Chronometer Studio',
+    keyShape: 'square',
+    bgCss: 'radial-gradient(circle at 30% 20%, #1d1e3d, #0c0d1f)',
+    groundColor: 0x171832,
+    matColor: 0x0d0e22,
+    ambientColor: 0xe0e7ff,
+    ambientInt: 0.52,
+    sunColor: 0xfef3c7,
+    sunInt: 0.96,
+    fillColor: 0x818cf8,
+    fillInt: 0.36,
+    rails: [0xfbbf24, 0x818cf8],
+    topBarColor: 0xfbbf24,
+    chassis: { color: 0x21234a, rough: 0.40, metal: 0.30 },
+    bezel: { color: 0xfbbf24, rough: 0.26, metal: 0.56 },
+    lcd: { bg: '#090a19', border: '#fbbf24', sheen: 'rgba(251,191,36,0.10)', label: '#a5b4fc', accent: '#fde68a', stripBg: 'rgba(129,140,248,0.18)', stripFg: '#c7d2fe', toBg: 'rgba(251,191,36,0.14)', toLabel: '#fef08a', val: '#fde047' },
+    keys: {
+      num: { bg: 0x2c2f5e, fg: '#eef2ff', rough: 0.40, metal: 0.18 },
+      op:  { bg: 0x4f46e5, fg: '#e0e7ff', rough: 0.34, metal: 0.28 },
+      fn:  { bg: 0x6366f1, fg: '#eef2ff', rough: 0.36, metal: 0.24 },
+      clr: { bg: 0xbe123c, fg: '#ffe4e6', rough: 0.42, metal: 0.18 },
+      eq:  { bg: 0xf59e0b, fg: '#1c1003', rough: 0.26, metal: 0.54 }
+    }
+  },
+  speed: {
+    id: 'speed_lab',
+    name: 'Aero Velocity Lab',
+    keyShape: 'square',
+    bgCss: 'radial-gradient(circle at 30% 20%, #2a141c, #11090e)',
+    groundColor: 0x1f1116,
+    matColor: 0x12090d,
+    ambientColor: 0xffe4e6,
+    ambientInt: 0.50,
+    sunColor: 0xfff1f2,
+    sunInt: 0.98,
+    fillColor: 0xef4444,
+    fillInt: 0.34,
+    rails: [0xef4444, 0x38bdf8],
+    topBarColor: 0xef4444,
+    chassis: { color: 0x261a20, rough: 0.36, metal: 0.38 },
+    bezel: { color: 0xef4444, rough: 0.24, metal: 0.54 },
+    lcd: { bg: '#11080c', border: '#ef4444', sheen: 'rgba(239,68,68,0.11)', label: '#fca5a5', accent: '#38bdf8', stripBg: 'rgba(239,68,68,0.18)', stripFg: '#fecaca', toBg: 'rgba(56,189,248,0.14)', toLabel: '#bae6fd', val: '#fb923c' },
+    keys: {
+      num: { bg: 0x36242c, fg: '#fff1f2', rough: 0.38, metal: 0.22 },
+      op:  { bg: 0xdc2626, fg: '#fee2e2', rough: 0.32, metal: 0.30 },
+      fn:  { bg: 0x0284c7, fg: '#e0f2fe', rough: 0.34, metal: 0.28 },
+      clr: { bg: 0x7f1d1d, fg: '#fecaca', rough: 0.40, metal: 0.20 },
+      eq:  { bg: 0xf97316, fg: '#1c0f04', rough: 0.26, metal: 0.50 }
+    }
+  },
+  data: {
+    id: 'data_lab',
+    name: 'Cyber Server Vault',
+    keyShape: 'square',
+    bgCss: 'radial-gradient(circle at 30% 20%, #0d261e, #05120d)',
+    groundColor: 0x0b1f18,
+    matColor: 0x06120e,
+    ambientColor: 0xd9f99d,
+    ambientInt: 0.50,
+    sunColor: 0xecfccb,
+    sunInt: 0.94,
+    fillColor: 0x84cc16,
+    fillInt: 0.36,
+    rails: [0x84cc16, 0x22d3ee],
+    topBarColor: 0x84cc16,
+    chassis: { color: 0x112b22, rough: 0.38, metal: 0.34 },
+    bezel: { color: 0x84cc16, rough: 0.24, metal: 0.52 },
+    lcd: { bg: '#04100b', border: '#84cc16', sheen: 'rgba(132,204,22,0.10)', label: '#bef264', accent: '#22d3ee', stripBg: 'rgba(132,204,22,0.18)', stripFg: '#d9f99d', toBg: 'rgba(34,211,238,0.14)', toLabel: '#a5f3fc', val: '#a3e635' },
+    keys: {
+      num: { bg: 0x183a2e, fg: '#ecfccb', rough: 0.40, metal: 0.20 },
+      op:  { bg: 0x4d7c0f, fg: '#ecfccb', rough: 0.34, metal: 0.28 },
+      fn:  { bg: 0x0891b2, fg: '#cffafe', rough: 0.34, metal: 0.28 },
+      clr: { bg: 0xbe123c, fg: '#ffe4e6', rough: 0.42, metal: 0.18 },
+      eq:  { bg: 0x84cc16, fg: '#0c1c03', rough: 0.26, metal: 0.48 }
     }
   }
 };
@@ -1564,6 +1648,89 @@ function makeBeaker(liquidColor = 0x2dd4bf, fillRatio = 0.62) {
   return g;
 }
 
+function makeHourglass(sandColor = 0xfbbf24) {
+  const g = new THREE.Group();
+  const capMat = stdMat(0xd97706, 0.28, 0.72);
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0xe0e7ff, transparent: true, opacity: 0.34, roughness: 0.12, metalness: 0.12 });
+  const sandMat = new THREE.MeshStandardMaterial({ color: sandColor, emissive: sandColor, emissiveIntensity: 0.28, roughness: 0.5 });
+  const botCap = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.38, 0.10, 16), capMat);
+  botCap.position.y = 0.05;
+  botCap.castShadow = true;
+  g.add(botCap);
+  const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.36, 0.10, 16), capMat);
+  topCap.position.y = 1.15;
+  topCap.castShadow = true;
+  g.add(topCap);
+  const lowerGlass = new THREE.Mesh(new THREE.ConeGeometry(0.30, 0.52, 16), glassMat);
+  lowerGlass.position.y = 0.36;
+  g.add(lowerGlass);
+  const upperGlass = new THREE.Mesh(new THREE.ConeGeometry(0.30, 0.52, 16), glassMat);
+  upperGlass.rotation.z = Math.PI;
+  upperGlass.position.y = 0.84;
+  g.add(upperGlass);
+  const lowerSand = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.28, 14), sandMat);
+  lowerSand.position.y = 0.24;
+  g.add(lowerSand);
+  const upperSand = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.20, 14), sandMat);
+  upperSand.rotation.z = Math.PI;
+  upperSand.position.y = 0.72;
+  g.add(upperSand);
+  [-0.28, 0.28].forEach((px) => {
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.06, 8), capMat);
+    rod.position.set(px, 0.60, 0);
+    g.add(rod);
+  });
+  return g;
+}
+
+function makeSpeedDial(accent = 0xef4444) {
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.50, 0.14, 20), stdMat(0x1e1b22, 0.38, 0.45));
+  base.position.y = 0.07;
+  base.castShadow = true;
+  g.add(base);
+  const face = new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.40, 0.04, 20), stdMat(0x0b0a0e, 0.5, 0.1));
+  face.position.y = 0.15;
+  g.add(face);
+  const arc = new THREE.Mesh(
+    new THREE.TorusGeometry(0.32, 0.032, 8, 20, Math.PI * 1.35),
+    new THREE.MeshStandardMaterial({ color: accent, emissive: accent, emissiveIntensity: 0.45, roughness: 0.25 })
+  );
+  arc.rotation.x = Math.PI / 2;
+  arc.rotation.z = 0.85;
+  arc.position.y = 0.18;
+  g.add(arc);
+  const needle = new THREE.Mesh(
+    new THREE.BoxGeometry(0.30, 0.025, 0.045),
+    new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xf97316, emissiveIntensity: 0.5 })
+  );
+  needle.position.set(0.08, 0.20, -0.04);
+  needle.rotation.y = 0.45;
+  g.add(needle);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.06, 12), stdMat(0xe2e8f0, 0.25, 0.7));
+  hub.position.y = 0.19;
+  g.add(hub);
+  return g;
+}
+
+function makeServerTower(ledColor = 0x84cc16) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.12, 0.58), stdMat(0x11221b, 0.36, 0.48));
+  body.position.y = 0.56;
+  body.castShadow = true;
+  g.add(body);
+  const ledMat = new THREE.MeshStandardMaterial({ color: ledColor, emissive: ledColor, emissiveIntensity: 0.65, roughness: 0.2 });
+  [0.24, 0.46, 0.68, 0.90].forEach((ly) => {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.045, 0.03), ledMat);
+    bar.position.set(0, ly, 0.295);
+    g.add(bar);
+  });
+  const topCap = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.05, 0.62), stdMat(0x1f3a30, 0.3, 0.55));
+  topCap.position.y = 1.14;
+  g.add(topCap);
+  return g;
+}
+
 function createSceneContext(stageEl) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(THEMES[0].groundColor);
@@ -1626,9 +1793,9 @@ function createSceneContext(stageEl) {
 
   // One shared floor plane avoids seams between stations during camera glides.
   const sharedGroundMat = stdMat(THEMES[0].groundColor, 0.94, 0.02);
-  const sharedGround = new THREE.Mesh(new THREE.PlaneGeometry(460, 460), sharedGroundMat);
+  const sharedGround = new THREE.Mesh(new THREE.PlaneGeometry(560, 560), sharedGroundMat);
   sharedGround.rotation.x = -Math.PI / 2;
-  sharedGround.position.set((THEMES.length - 1) * STATION_SPACING * 0.5, 0, 50);
+  sharedGround.position.set((THEMES.length - 1) * STATION_SPACING * 0.5, 0, 90);
   sharedGround.receiveShadow = true;
   scene.add(sharedGround);
 
@@ -2887,6 +3054,97 @@ function createSceneContext(stageEl) {
         propsGroup.add(drop);
         allActors.push({ stationKey, kind: 'spinFloat', m: drop, x: dx, y: dy, phase: ph });
       });
+    } else if (theme.id === 'time_lab') {
+      const hg1 = makeHourglass(0xfbbf24);
+      hg1.position.set(-sideX - 0.35, 0, -1.35);
+      propsGroup.add(hg1);
+
+      const hg2 = makeHourglass(0x818cf8);
+      hg2.scale.setScalar(0.90);
+      hg2.position.set(sideX + 0.35, 0, 1.45);
+      propsGroup.add(hg2);
+
+      const sw1 = makeSpeedDial(0xfbbf24);
+      sw1.position.set(sideX + 0.35, 0, -1.35);
+      propsGroup.add(sw1);
+
+      const sw2 = makeSpeedDial(0x818cf8);
+      sw2.scale.setScalar(0.92);
+      sw2.position.set(-sideX - 0.35, 0, 1.50);
+      propsGroup.add(sw2);
+
+      [[-1.40, 0.85, topZ - 0.15, 0xfbbf24, 0.4], [1.45, 0.90, botZ + 0.20, 0x818cf8, 2.0]].forEach(([rx, ry, rz, col, ph]) => {
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(0.32, 0.06, 10, 24),
+          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.42, roughness: 0.2, metalness: 0.6 })
+        );
+        ring.position.set(rx, ry, rz);
+        propsGroup.add(ring);
+        allActors.push({ stationKey, kind: 'spinFloat', m: ring, x: rx, y: ry, phase: ph });
+      });
+    } else if (theme.id === 'speed_lab') {
+      const d1 = makeSpeedDial(0xef4444);
+      d1.scale.setScalar(1.12);
+      d1.position.set(-sideX - 0.35, 0, -1.30);
+      propsGroup.add(d1);
+
+      const d2 = makeSpeedDial(0x38bdf8);
+      d2.scale.setScalar(1.05);
+      d2.position.set(sideX + 0.35, 0, 1.45);
+      propsGroup.add(d2);
+
+      [[sideX + 0.35, 0.45, -1.35, 0xef4444], [-sideX - 0.35, 0.45, 1.50, 0x38bdf8]].forEach(([cx, cy, cz, col]) => {
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(0.34, 0.92, 6),
+          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.25, roughness: 0.25, metalness: 0.5 })
+        );
+        cone.rotation.z = -Math.PI / 2;
+        cone.position.set(cx, cy, cz);
+        cone.castShadow = true;
+        propsGroup.add(cone);
+      });
+
+      [[-1.35, 0.88, topZ - 0.15, 0xef4444, 0.7], [1.40, 0.88, botZ + 0.22, 0x38bdf8, 2.3]].forEach(([bx, by, bz, col, ph]) => {
+        const bolt = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.28, 0),
+          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.48, roughness: 0.2, metalness: 0.4 })
+        );
+        bolt.position.set(bx, by, bz);
+        propsGroup.add(bolt);
+        allActors.push({ stationKey, kind: 'spinFloat', m: bolt, x: bx, y: by, phase: ph });
+      });
+    } else if (theme.id === 'data_lab') {
+      const s1 = makeServerTower(0x84cc16);
+      s1.position.set(-sideX - 0.38, 0, -1.35);
+      propsGroup.add(s1);
+
+      const s2 = makeServerTower(0x22d3ee);
+      s2.scale.setScalar(0.92);
+      s2.position.set(sideX + 0.38, 0, 1.45);
+      propsGroup.add(s2);
+
+      [[sideX + 0.35, 0.14, -1.35, 0x84cc16], [-sideX - 0.35, 0.14, 1.45, 0x22d3ee]].forEach(([cx, cy, cz, col]) => {
+        const chip = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.14, 0.68), stdMat(0x0f1f18, 0.35, 0.55));
+        chip.position.set(cx, cy, cz);
+        chip.castShadow = true;
+        propsGroup.add(chip);
+        const core = new THREE.Mesh(
+          new THREE.BoxGeometry(0.32, 0.04, 0.32),
+          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.55, roughness: 0.2 })
+        );
+        core.position.set(cx, cy + 0.08, cz);
+        propsGroup.add(core);
+      });
+
+      [[-1.40, 0.88, topZ - 0.15, 0x84cc16, 0.3], [1.40, 0.88, botZ + 0.22, 0x22d3ee, 1.8]].forEach(([dx, dy, dz, col, ph]) => {
+        const cube = new THREE.Mesh(
+          new THREE.BoxGeometry(0.34, 0.34, 0.34),
+          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.42, roughness: 0.22, metalness: 0.35 })
+        );
+        cube.position.set(dx, dy, dz);
+        propsGroup.add(cube);
+        allActors.push({ stationKey, kind: 'spinFloat', m: cube, x: dx, y: dy, phase: ph });
+      });
     }
   }
 
@@ -3372,7 +3630,10 @@ function createSceneContext(stageEl) {
         { z: WEIGHT_Z_OFFSET, theme: UNIT_THEMES.weight },
         { z: TEMP_Z_OFFSET, theme: UNIT_THEMES.temperature },
         { z: AREA_Z_OFFSET, theme: UNIT_THEMES.area },
-        { z: VOLUME_Z_OFFSET, theme: UNIT_THEMES.volume }
+        { z: VOLUME_Z_OFFSET, theme: UNIT_THEMES.volume },
+        { z: TIME_Z_OFFSET, theme: UNIT_THEMES.time },
+        { z: SPEED_Z_OFFSET, theme: UNIT_THEMES.speed },
+        { z: DATA_Z_OFFSET, theme: UNIT_THEMES.data }
       ];
       let prevZ = 0;
       for (let i = 0; i < zStops.length; i++) {
