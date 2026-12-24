@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.3.0] - 2026-12-24
+- feat: expand 3D Unit Converter with Temperature (`°C`, `°F`, `K`), Area (including Indian `gaj` & `bigha`), and Volume (`ml` to `gal`)
+- feat: upgrade 3D Workshop console with 5-key category bar (`LEN | WT | TEMP | AREA | VOL`), `±` sign toggle key, and temperature formula strip
+- chore: bump versioned asset query strings (`?v=3.3.0`), mark Temperature/Area/Volume shipped in `UPCOMING.md`, and sync Android WebView assets (`versionCode 18`)
+
 ## [3.2.1] - 2026-12-24
 - fix: add version query strings (`?v=3.2.1`) to CSS and JS script tags in `index.html` so mobile/in-app browsers do not load stale cached `main.js` against updated HTML (`versionCode 17`)
 

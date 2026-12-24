@@ -5,9 +5,9 @@ Master checklist of planned features and 3D worlds. Items get checked off (`[x]`
 ## 1. Universal Unit Converter (3D Workshop World)
 - [x] Length / Distance (`mm`, `cm`, `m`, `km`, `in`, `ft`, `yd`, `mi`, `nmi`) — shipped in `v3.1.0`
 - [x] Weight / Mass (`mg`, `g`, `kg`, `t`, `oz`, `lb`, `st`) — shipped in `v3.1.0`
-- [ ] Temperature (`°C`, `°F`, `K`)
-- [ ] Area (`sq mm`, `sq cm`, `sq m`, `sq km`, `sq ft`, `sq yd`, `acre`, `hectare`, `gaj`, `bigha`)
-- [ ] Volume (`ml`, `L`, `m³`, `tsp`, `tbsp`, `cup`, `fl oz`, `gallon`)
+- [x] Temperature (`°C`, `°F`, `K`) — shipped in `v3.3.0`
+- [x] Area (`sq mm`, `sq cm`, `sq m`, `sq km`, `sq ft`, `sq yd`, `acre`, `hectare`, `gaj`, `bigha`) — shipped in `v3.3.0`
+- [x] Volume (`ml`, `L`, `m³`, `tsp`, `tbsp`, `cup`, `fl oz`, `gallon`) — shipped in `v3.3.0`
 - [ ] Time (`ms`, `sec`, `min`, `hr`, `day`, `week`, `month`, `year`)
 - [ ] Speed (`m/s`, `km/h`, `mph`, `knot`, `mach`)
 - [ ] Data / Storage (`Bit`, `Byte`, `KB`, `MB`, `GB`, `TB`, `PB`)

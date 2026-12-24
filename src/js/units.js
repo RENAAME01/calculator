@@ -24,16 +24,55 @@ const UNIT_CATEGORIES = {
       { code: 'lb', name: 'Pound',        toBase: 0.45359237 },
       { code: 'st', name: 'Stone',        toBase: 6.35029318 }
     ]
+  },
+  temperature: {
+    label: 'TEMPERATURE',
+    units: [
+      { code: '°C', name: 'Celsius' },
+      { code: '°F', name: 'Fahrenheit' },
+      { code: 'K',  name: 'Kelvin' }
+    ]
+  },
+  area: {
+    label: 'AREA',
+    units: [
+      { code: 'mm²',   name: 'Sq Millimeter', toBase: 0.000001 },
+      { code: 'cm²',   name: 'Sq Centimeter', toBase: 0.0001 },
+      { code: 'm²',    name: 'Sq Meter',      toBase: 1 },
+      { code: 'km²',   name: 'Sq Kilometer',  toBase: 1000000 },
+      { code: 'ft²',   name: 'Sq Foot',       toBase: 0.09290304 },
+      { code: 'yd²',   name: 'Sq Yard',       toBase: 0.83612736 },
+      { code: 'gaj',   name: 'Gaj (Sq Yd)',   toBase: 0.83612736 },
+      { code: 'bigha', name: 'Bigha (Pucca)', toBase: 2508.38208 },
+      { code: 'acre',  name: 'Acre',          toBase: 4046.8564224 },
+      { code: 'ha',    name: 'Hectare',       toBase: 10000 }
+    ]
+  },
+  volume: {
+    label: 'VOLUME',
+    units: [
+      { code: 'ml',    name: 'Milliliter',  toBase: 0.001 },
+      { code: 'L',     name: 'Liter',       toBase: 1 },
+      { code: 'm³',    name: 'Cubic Meter', toBase: 1000 },
+      { code: 'tsp',   name: 'Teaspoon',    toBase: 0.00492892159375 },
+      { code: 'tbsp',  name: 'Tablespoon',  toBase: 0.01478676478125 },
+      { code: 'cup',   name: 'US Cup',      toBase: 0.2365882365 },
+      { code: 'fl oz', name: 'Fluid Ounce', toBase: 0.0295735295625 },
+      { code: 'gal',   name: 'US Gallon',   toBase: 3.785411784 }
+    ]
   }
 };
 
-const UNIT_STORAGE_KEY = 'god_calc_units_v1';
+const UNIT_STORAGE_KEY = 'god_calc_units_v2';
 
 const unitState = {
   category: 'length',
   pairs: {
-    length: { from: 'km', to: 'mi' },
-    weight: { from: 'kg', to: 'lb' }
+    length:      { from: 'km',  to: 'mi' },
+    weight:      { from: 'kg',  to: 'lb' },
+    temperature: { from: '°C',  to: '°F' },
+    area:        { from: 'ft²', to: 'gaj' },
+    volume:      { from: 'L',   to: 'ml' }
   }
 };
 
@@ -43,7 +82,7 @@ const unitState = {
     if (!saved) return;
     if (UNIT_CATEGORIES[saved.category]) unitState.category = saved.category;
     if (saved.pairs) {
-      ['length', 'weight'].forEach((cat) => {
+      Object.keys(UNIT_CATEGORIES).forEach((cat) => {
         const p = saved.pairs[cat];
         const list = UNIT_CATEGORIES[cat].units;
         if (p && list.some((u) => u.code === p.from) && list.some((u) => u.code === p.to)) {
@@ -98,10 +137,24 @@ function swapUnits() {
   saveUnitState();
 }
 
+function convertTemperature(num, fromCode, toCode) {
+  if (fromCode === toCode) return num;
+  let c = num;
+  if (fromCode === '°F') c = (num - 32) * (5 / 9);
+  else if (fromCode === 'K') c = num - 273.15;
+
+  if (toCode === '°F') return c * (9 / 5) + 32;
+  if (toCode === 'K') return c + 273.15;
+  return c;
+}
+
 function convertUnitValue(rawValue) {
   const num = parseFloat(rawValue);
   if (!Number.isFinite(num)) return 0;
   const pair = getActiveUnitPair();
+  if (unitState.category === 'temperature') {
+    return convertTemperature(num, pair.from, pair.to);
+  }
   const fromU = getUnitMeta(pair.from);
   const toU = getUnitMeta(pair.to);
   return (num * fromU.toBase) / toU.toBase;
@@ -128,6 +181,19 @@ function formatUnitDisplay(rawValue) {
 
 function getUnitRatioText() {
   const pair = getActiveUnitPair();
+  if (unitState.category === 'temperature') {
+    if (pair.from === pair.to) return `1 ${pair.from} = 1 ${pair.to}`;
+    const key = `${pair.from}->${pair.to}`;
+    const formulas = {
+      '°C->°F': '°F = (°C × 9/5) + 32',
+      '°F->°C': '°C = (°F − 32) × 5/9',
+      '°C->K':  'K = °C + 273.15',
+      'K->°C':  '°C = K − 273.15',
+      '°F->K':  'K = (°F − 32) × 5/9 + 273.15',
+      'K->°F':  '°F = (K − 273.15) × 9/5 + 32'
+    };
+    return formulas[key] || `0 ${pair.from} = ${formatUnitNumber(convertTemperature(0, pair.from, pair.to))} ${pair.to}`;
+  }
   const ratio = getUnitMeta(pair.from).toBase / getUnitMeta(pair.to).toBase;
   return `1 ${pair.from} = ${formatUnitNumber(ratio)} ${pair.to}`;
 }

@@ -1787,15 +1787,19 @@ function createSceneContext(stageEl) {
       keyGroups.push(g);
     }
 
-    // Row 0: 3D Category Toggle Bar (LENGTH | WEIGHT)
+    // Row 0: 3D Category Toggle Bar (LEN | WT | TEMP | AREA | VOL)
     const catH = 0.48;
+    const catGap = 0.10;
     const catY = dispY - uDispH / 2 - 0.25 - catH / 2;
-    const catW = (uGridW - gap) / 2;
+    const catW = (uGridW - 4 * catGap) / 5;
     [
-      { id: 'CAT_LEN', label: 'LENGTH', kind: 'fn', category: 'length' },
-      { id: 'CAT_WT',  label: 'WEIGHT', kind: 'fn', category: 'weight' }
+      { id: 'CAT_LEN',  label: 'LEN',  kind: 'fn', category: 'length' },
+      { id: 'CAT_WT',   label: 'WT',   kind: 'fn', category: 'weight' },
+      { id: 'CAT_TEMP', label: 'TEMP', kind: 'fn', category: 'temperature' },
+      { id: 'CAT_AREA', label: 'AREA', kind: 'fn', category: 'area' },
+      { id: 'CAT_VOL',  label: 'VOL',  kind: 'fn', category: 'volume' }
     ].forEach((def, idx) => {
-      const cx = -uGridW / 2 + idx * (catW + gap) + catW / 2;
+      const cx = -uGridW / 2 + idx * (catW + catGap) + catW / 2;
       addUnitKey(def, cx, catY, catW, catH, 'fn');
     });
 
@@ -1822,7 +1826,8 @@ function createSceneContext(stageEl) {
       { id: '3', label: '3', kind: 'num', r: 2, c: 2, span: 1, pal: 'num' },
       { id: 'AC', label: 'C', kind: 'clr', r: 2, c: 3, span: 1, pal: 'clr' },
 
-      { id: '0', label: '0', kind: 'num', r: 3, c: 0, span: 2, pal: 'num' },
+      { id: 'SIGN', label: '±', kind: 'fn', r: 3, c: 0, span: 1, pal: 'fn' },
+      { id: '0', label: '0', kind: 'num', r: 3, c: 1, span: 1, pal: 'num' },
       { id: '.', label: '.', kind: 'num', r: 3, c: 2, span: 1, pal: 'num' },
       { id: 'COPY', label: 'COPY', kind: 'eq', r: 3, c: 3, span: 1, pal: 'eq' }
     ];
@@ -2922,9 +2927,11 @@ function createSceneContext(stageEl) {
     const toMeta = getUnitMeta(pair.to);
     const catLabel = UNIT_CATEGORIES[unitState.category].label;
     const amountStr = rawAmount && rawAmount.length ? rawAmount : '0';
-    const [intPart, decPart] = amountStr.split('.');
+    const isNeg = amountStr.startsWith('-');
+    const unsignedStr = isNeg ? amountStr.slice(1) : amountStr;
+    const [intPart, decPart] = unsignedStr.split('.');
     const numInt = Number(intPart || '0');
-    const grouped = Number.isFinite(numInt) ? numInt.toLocaleString('en-US') : intPart;
+    const grouped = (isNeg ? '-' : '') + (Number.isFinite(numInt) ? numInt.toLocaleString('en-US') : intPart);
     const fromText = `${decPart !== undefined ? `${grouped}.${decPart}` : grouped} ${fromMeta.code}`;
     const toText = formatUnitDisplay(amountStr);
 
