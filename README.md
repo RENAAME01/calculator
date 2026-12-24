@@ -1,9 +1,9 @@
-# GOD CALCULATOR (v3.4.1)
+# GOD CALCULATOR (v3.5.0)
 
-3D desk calculator with dedicated 3D worlds for Currency, Birthday/Age, Length, Weight, Temperature, Area, and Volume, built with Three.js and Tailwind CSS. Runs in the browser and as an Android WebView APK.
+3D desk calculator with dedicated 3D worlds for Currency, Birthday/Age, and 8 unit converters (Length, Weight, Temperature, Area, Volume, Time, Speed, Data), built with Three.js and Tailwind CSS. Runs in the browser and as an Android WebView APK.
 
 - **Live:** [calculator.karannegi.com](https://calculator.karannegi.com/)
-- **Android APK:** Download `GOD-CALCULATOR-v3.4.1.apk` from **Releases** (or via the top-right button on the web page).
+- **Android APK:** Download `GOD-CALCULATOR-v3.5.0.apk` from **Releases** (or via the top-right button on the web page).
 - **Roadmap:** See [`UPCOMING.md`](UPCOMING.md) for planned converter modules.
 
 ## Controls
@@ -17,12 +17,15 @@
 - **Calculator (7 3D scenes along the X-axis):** Classic Studio, Lunar Mission, Zen Koi Pond, Arcade Neon, Toy Brick World, Clockwork Brass, and Alpine Cabin.
 - **Currency Converter (`-22Z`):** Global Mint Vault 3D banking terminal with dual-card LCD, `100 / 500 / 1K / 5K` preset keys, live FX API with 6h cache, and offline fallback for 12 currencies.
 - **Birthday Calculator (`+22Z`):** Starlight Birthday Lounge with full-size 3D display, native DOB picker, and 3D `COPY AGE` button.
-- **5 Dedicated 3D Unit Worlds (`+44Z` to `+132Z`):**
+- **8 Dedicated 3D Unit Worlds (`Tools ▾ → Units`, `+44Z` to `+198Z`):**
   - **Length (`+44Z`, Drafting Studio):** Blueprint console (`mm` to `nmi`), measuring tapes & rulers.
   - **Weight (`+66Z`, Brass Scale Lab):** Brass console (`mg` to `st`), animated balance scale & weights.
   - **Temperature (`+88Z`, Thermal Climate Lab):** Dual-rail ice/heat console (`°C`, `°F`, `K`), live thermal LCD gauge bar, `±` sign key, thermometer/ice/sun props.
   - **Area (`+110Z`, Land Survey Desk):** Emerald console (`mm²` to `ha`, plus Indian `gaj` & `bigha`), survey plot grids.
   - **Volume (`+132Z`, Liquid Chemistry Lab):** Cobalt-teal console (`ml` to `gal`), translucent glass beakers.
+  - **Time (`+154Z`, Chronometer Studio):** Indigo-gold console (`ms` to `yr`), 3D hourglasses, stopwatch dials & floating time rings.
+  - **Speed (`+176Z`, Aero Velocity Lab):** Carbon-crimson console (`m/s`, `km/h`, `mph`, `kn`, `Ma`), 3D speedometers & aero cones.
+  - **Data (`+198Z`, Cyber Server Vault):** Obsidian-lime console (`b`, `B`, `KB` to `PB`), 3D server racks, microchips & glowing data cubes.
 - **Offline-ready:** Bundles Three.js r128 and compiled Tailwind CSS locally.
 
 ## Project Structure

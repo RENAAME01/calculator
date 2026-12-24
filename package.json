@@ -1,6 +1,6 @@
 {
   "name": "god-calculator",
-  "version": "3.4.1",
+  "version": "3.5.0",
   "description": "GOD CALCULATOR — 3D desk calculator with Currency Converter, Birthday & Age Calculator, and 5-category Unit Converter (Length, Weight, Temperature, Area, Volume), built with Three.js and Tailwind CSS for Web and Android.",
   "scripts": {
     "dev": "npx serve .",

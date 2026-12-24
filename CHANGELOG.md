@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.5.0] - 2026-12-25
+- feat: add 3 new dedicated 3D unit worlds under `Tools → Units`: Time (`+154Z`, Chronometer Studio), Speed (`+176Z`, Aero Velocity Lab), and Data (`+198Z`, Cyber Server Vault), each with its own custom console theme and 3D props
+- chore: expand `sharedGround` for extended `+Z` worlds, mark Time/Speed/Data shipped in `UPCOMING.md`, bump `?v=3.5.0` cache-busting links, and sync Android WebView assets (`versionCode 21`)
+
 ## [3.4.1] - 2026-12-24
 - feat: group Length, Weight, Temperature, Area, and Volume under a dedicated `Units` sub-category inside the `Tools` drawer (with `← Tools` back navigation and auto-open into `Units` when a unit world is active)
 - chore: bump `?v=3.4.1` cache-busting query strings and sync Android WebView assets (`versionCode 20`)

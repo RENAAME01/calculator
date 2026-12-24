@@ -1,4 +1,4 @@
-const UNIT_MODES = ['length', 'weight', 'temperature', 'area', 'volume'];
+const UNIT_MODES = ['length', 'weight', 'temperature', 'area', 'volume', 'time', 'speed', 'data'];
 
 const UNIT_CATEGORIES = {
   length: {
@@ -62,19 +62,57 @@ const UNIT_CATEGORIES = {
       { code: 'fl oz', name: 'Fluid Ounce', toBase: 0.0295735295625 },
       { code: 'gal',   name: 'US Gallon',   toBase: 3.785411784 }
     ]
+  },
+  time: {
+    label: 'TIME',
+    units: [
+      { code: 'ms',  name: 'Millisecond', toBase: 0.001 },
+      { code: 's',   name: 'Second',      toBase: 1 },
+      { code: 'min', name: 'Minute',      toBase: 60 },
+      { code: 'hr',  name: 'Hour',        toBase: 3600 },
+      { code: 'day', name: 'Day',         toBase: 86400 },
+      { code: 'wk',  name: 'Week',        toBase: 604800 },
+      { code: 'mo',  name: 'Month (avg)', toBase: 2629746 },
+      { code: 'yr',  name: 'Year (avg)',  toBase: 31556952 }
+    ]
+  },
+  speed: {
+    label: 'SPEED',
+    units: [
+      { code: 'm/s',  name: 'Meter/sec',   toBase: 1 },
+      { code: 'km/h', name: 'Km/hour',     toBase: 1 / 3.6 },
+      { code: 'mph',  name: 'Mile/hour',   toBase: 0.44704 },
+      { code: 'kn',   name: 'Knot',        toBase: 1852 / 3600 },
+      { code: 'Ma',   name: 'Mach (sea)',  toBase: 340.29 }
+    ]
+  },
+  data: {
+    label: 'DATA',
+    units: [
+      { code: 'b',  name: 'Bit',      toBase: 0.125 },
+      { code: 'B',  name: 'Byte',     toBase: 1 },
+      { code: 'KB', name: 'Kilobyte', toBase: 1024 },
+      { code: 'MB', name: 'Megabyte', toBase: 1048576 },
+      { code: 'GB', name: 'Gigabyte', toBase: 1073741824 },
+      { code: 'TB', name: 'Terabyte', toBase: 1099511627776 },
+      { code: 'PB', name: 'Petabyte', toBase: 1125899906842624 }
+    ]
   }
 };
 
-const UNIT_STORAGE_KEY = 'god_calc_units_v2';
+const UNIT_STORAGE_KEY = 'god_calc_units_v3';
 
 const unitState = {
   category: 'length',
   pairs: {
-    length:      { from: 'km',  to: 'mi' },
-    weight:      { from: 'kg',  to: 'lb' },
-    temperature: { from: '°C',  to: '°F' },
-    area:        { from: 'ft²', to: 'gaj' },
-    volume:      { from: 'L',   to: 'ml' }
+    length:      { from: 'km',   to: 'mi' },
+    weight:      { from: 'kg',   to: 'lb' },
+    temperature: { from: '°C',   to: '°F' },
+    area:        { from: 'ft²',  to: 'gaj' },
+    volume:      { from: 'L',    to: 'ml' },
+    time:        { from: 'hr',   to: 'min' },
+    speed:       { from: 'km/h', to: 'mph' },
+    data:        { from: 'GB',   to: 'MB' }
   }
 };
 

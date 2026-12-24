@@ -44,7 +44,7 @@ window.addEventListener('DOMContentLoaded', () => {
   let activeMode = 'calc';
   let fxAmount = '100';
   let fxSwapTurns = 0;
-  const unitAmounts = { length: '1', weight: '1', temperature: '25', area: '900', volume: '1' };
+  const unitAmounts = { length: '1', weight: '1', temperature: '25', area: '900', volume: '1', time: '1', speed: '100', data: '1' };
   let unitSwapTurns = 0;
   let activeThemeIdx = 0;
   try {
@@ -282,7 +282,10 @@ window.addEventListener('DOMContentLoaded', () => {
     weight:      { icon: '⚖',   label: 'Weight',   pill: 'bg-yellow-400 text-stone-950 shadow-sm',  itemActive: 'border-yellow-400/70 bg-yellow-400/15' },
     temperature: { icon: '🌡',  label: 'Temp',     pill: 'bg-orange-400 text-stone-950 shadow-sm',  itemActive: 'border-orange-400/70 bg-orange-400/15' },
     area:        { icon: '▦',   label: 'Area',     pill: 'bg-emerald-400 text-stone-950 shadow-sm', itemActive: 'border-emerald-400/70 bg-emerald-400/15' },
-    volume:      { icon: '🧪',  label: 'Volume',   pill: 'bg-teal-400 text-stone-950 shadow-sm',    itemActive: 'border-teal-400/70 bg-teal-400/15' }
+    volume:      { icon: '🧪',  label: 'Volume',   pill: 'bg-teal-400 text-stone-950 shadow-sm',    itemActive: 'border-teal-400/70 bg-teal-400/15' },
+    time:        { icon: '⏱',   label: 'Time',     pill: 'bg-indigo-400 text-stone-950 shadow-sm',  itemActive: 'border-indigo-400/70 bg-indigo-400/15' },
+    speed:       { icon: '⚡',  label: 'Speed',    pill: 'bg-red-400 text-stone-950 shadow-sm',     itemActive: 'border-red-400/70 bg-red-400/15' },
+    data:        { icon: '💾',  label: 'Data',     pill: 'bg-lime-400 text-stone-950 shadow-sm',    itemActive: 'border-lime-400/70 bg-lime-400/15' }
   };
 
   let toolsMenuOpen = false;
@@ -338,11 +341,10 @@ window.addEventListener('DOMContentLoaded', () => {
     toolItems.forEach((btn) => {
       const m = btn.dataset.mode;
       const active = m === mode;
-      const spanCls = m === 'volume' ? ' col-span-2' : '';
       const stateCls = active
         ? (TOOL_UI[m] ? TOOL_UI[m].itemActive : 'border-white/40 bg-white/15')
         : 'bg-white/5 hover:bg-white/10 border-white/10';
-      btn.className = `tool-item group flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left border transition-all ${stateCls}${spanCls}`;
+      btn.className = `tool-item group flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left border transition-all ${stateCls}`;
     });
     if (toolsOpenUnitsBtn) {
       const unitActiveCls = isUnit
