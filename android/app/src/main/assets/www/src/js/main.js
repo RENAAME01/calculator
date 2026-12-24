@@ -11,6 +11,10 @@ window.addEventListener('DOMContentLoaded', () => {
   const toolsBtnLabel = document.getElementById('tools-btn-label');
   const toolsBtnChevron = document.getElementById('tools-btn-chevron');
   const toolsMenu = document.getElementById('tools-menu');
+  const toolsViewMain = document.getElementById('tools-view-main');
+  const toolsViewUnits = document.getElementById('tools-view-units');
+  const toolsOpenUnitsBtn = document.getElementById('tools-open-units');
+  const toolsBackBtn = document.getElementById('tools-back-btn');
   const toolItems = toolsMenu ? Array.from(toolsMenu.querySelectorAll('.tool-item')) : [];
   const calcFooter = document.getElementById('calc-footer');
   const fxBar = document.getElementById('fx-bar');
@@ -282,9 +286,19 @@ window.addEventListener('DOMContentLoaded', () => {
   };
 
   let toolsMenuOpen = false;
+  function setToolsSubView(view) {
+    if (!toolsViewMain || !toolsViewUnits) return;
+    const showUnits = view === 'units';
+    toolsViewMain.classList.toggle('hidden', showUnits);
+    toolsViewUnits.classList.toggle('hidden', !showUnits);
+  }
+
   function setToolsMenuOpen(open) {
     if (!toolsMenu || !toolsMenuBtn) return;
     toolsMenuOpen = open;
+    if (open) {
+      setToolsSubView(isUnitMode(activeMode) ? 'units' : 'main');
+    }
     toolsMenu.classList.toggle('hidden', !open);
     toolsMenuBtn.setAttribute('aria-expanded', String(open));
     if (toolsBtnChevron) toolsBtnChevron.classList.toggle('rotate-180', open);
@@ -324,11 +338,18 @@ window.addEventListener('DOMContentLoaded', () => {
     toolItems.forEach((btn) => {
       const m = btn.dataset.mode;
       const active = m === mode;
+      const spanCls = m === 'volume' ? ' col-span-2' : '';
       const stateCls = active
         ? (TOOL_UI[m] ? TOOL_UI[m].itemActive : 'border-white/40 bg-white/15')
         : 'bg-white/5 hover:bg-white/10 border-white/10';
-      btn.className = `tool-item group flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left border transition-all ${stateCls}`;
+      btn.className = `tool-item group flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left border transition-all ${stateCls}${spanCls}`;
     });
+    if (toolsOpenUnitsBtn) {
+      const unitActiveCls = isUnit
+        ? 'border-sky-400/70 bg-sky-400/15'
+        : 'bg-white/5 hover:bg-white/10 border-white/10';
+      toolsOpenUnitsBtn.className = `group flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left border transition-all ${unitActiveCls}`;
+    }
 
     setFloatBarVisible(fxBar, isFx);
     setFloatBarVisible(bdayBar, isBday);
@@ -375,6 +396,18 @@ window.addEventListener('DOMContentLoaded', () => {
     toolsMenuBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       setToolsMenuOpen(!toolsMenuOpen);
+    });
+  }
+  if (toolsOpenUnitsBtn) {
+    toolsOpenUnitsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setToolsSubView('units');
+    });
+  }
+  if (toolsBackBtn) {
+    toolsBackBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setToolsSubView('main');
     });
   }
   toolItems.forEach((btn) => {
