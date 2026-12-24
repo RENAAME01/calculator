@@ -139,11 +139,22 @@ window.addEventListener('DOMContentLoaded', () => {
     if (def.category) {
       if (unitState.category !== def.category) {
         setUnitCategory(def.category);
+        if (def.category !== 'temperature' && unitAmount.startsWith('-')) {
+          unitAmount = unitAmount.slice(1) || '0';
+        }
         populateUnitSelectors();
         startBounce();
       }
       updateUnitHud();
       return;
+    } else if (id === 'SIGN') {
+      if (unitState.category !== 'temperature') {
+        showToast('Sign toggle is for Temperature');
+        return;
+      }
+      if (unitAmount !== '0') {
+        unitAmount = unitAmount.startsWith('-') ? unitAmount.slice(1) : `-${unitAmount}`;
+      }
     } else if (id === 'SWAP') {
       handleUnitSwap();
       return;
@@ -154,11 +165,13 @@ window.addEventListener('DOMContentLoaded', () => {
     } else if (id === 'AC') {
       unitAmount = '0';
     } else if (id === 'DEL') {
-      unitAmount = unitAmount.length > 1 ? unitAmount.slice(0, -1) : '0';
+      const sliced = unitAmount.slice(0, -1);
+      unitAmount = (!sliced || sliced === '-') ? '0' : sliced;
     } else if (id === '.') {
       if (!unitAmount.includes('.') && unitAmount.length < 11) unitAmount += '.';
     } else if (/^[0-9]$/.test(id)) {
       if (unitAmount === '0') unitAmount = id;
+      else if (unitAmount === '-0') unitAmount = `-${id}`;
       else if (unitAmount.length < 12) unitAmount += id;
     }
     drawLcd(fxAmount, unitAmount);
@@ -645,11 +658,15 @@ window.addEventListener('DOMContentLoaded', () => {
       let uKey = null;
       if (/^[0-9]$/.test(e.key)) uKey = e.key;
       else if (e.key === '.') uKey = '.';
+      else if (e.key === '-') uKey = 'SIGN';
       else if (e.key === 'Backspace') uKey = 'DEL';
       else if (e.key === 'Escape' || e.key.toLowerCase() === 'c') uKey = 'AC';
       else if (e.key === 'Enter') uKey = 'COPY';
       else if (e.key.toLowerCase() === 'l') uKey = 'CAT_LEN';
       else if (e.key.toLowerCase() === 'w') uKey = 'CAT_WT';
+      else if (e.key.toLowerCase() === 't') uKey = 'CAT_TEMP';
+      else if (e.key.toLowerCase() === 'a') uKey = 'CAT_AREA';
+      else if (e.key.toLowerCase() === 'v') uKey = 'CAT_VOL';
       if (uKey) {
         const g = getActiveKeyGroups().find((item) => item.userData.def.id === uKey);
         if (g) {
