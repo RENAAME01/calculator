@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.4.1] - 2026-12-24
+- feat: group Length, Weight, Temperature, Area, and Volume under a dedicated `Units` sub-category inside the `Tools` drawer (with `← Tools` back navigation and auto-open into `Units` when a unit world is active)
+- chore: bump `?v=3.4.1` cache-busting query strings and sync Android WebView assets (`versionCode 20`)
+
 ## [3.4.0] - 2026-12-24
 - feat: split Length, Weight, Temperature, Area, and Volume into 5 separate 3D worlds (`+44Z` to `+132Z`), each with its own custom console theme, taller dual-card LCD, and 3D props (tapes/rulers, brass balance scale, thermometer/ice/sun + live thermal bar, survey plot grid, glass beakers)
 - feat: remove cramped category buttons from the 3D console body and list each converter as its own tool inside the `Tools` switcher drawer (8-tile grid)

@@ -1,9 +1,9 @@
-# GOD CALCULATOR (v3.4.0)
+# GOD CALCULATOR (v3.4.1)
 
 3D desk calculator with dedicated 3D worlds for Currency, Birthday/Age, Length, Weight, Temperature, Area, and Volume, built with Three.js and Tailwind CSS. Runs in the browser and as an Android WebView APK.
 
 - **Live:** [calculator.karannegi.com](https://calculator.karannegi.com/)
-- **Android APK:** Download `GOD-CALCULATOR-v3.4.0.apk` from **Releases** (or via the top-right button on the web page).
+- **Android APK:** Download `GOD-CALCULATOR-v3.4.1.apk` from **Releases** (or via the top-right button on the web page).
 - **Roadmap:** See [`UPCOMING.md`](UPCOMING.md) for planned converter modules.
 
 ## Controls
