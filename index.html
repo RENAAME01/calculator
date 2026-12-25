@@ -3,20 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1c1917" />
   <title>GOD CALCULATOR</title>
+  <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
-  <link rel="stylesheet" href="dist/output.css?v=3.5.0" />
+  <link rel="stylesheet" href="dist/output.css?v=3.6.0" />
   <script src="src/vendor/three.min.js" defer></script>
-  <script src="src/js/sound.js?v=3.5.0" defer></script>
-  <script src="src/js/calculator.js?v=3.5.0" defer></script>
-  <script src="src/js/currency.js?v=3.5.0" defer></script>
-  <script src="src/js/birthday.js?v=3.5.0" defer></script>
-  <script src="src/js/units.js?v=3.5.0" defer></script>
-  <script src="src/js/scene.js?v=3.5.0" defer></script>
-  <script src="src/js/main.js?v=3.5.0" defer></script>
+  <script src="src/js/sound.js?v=3.6.0" defer></script>
+  <script src="src/js/calculator.js?v=3.6.0" defer></script>
+  <script src="src/js/currency.js?v=3.6.0" defer></script>
+  <script src="src/js/birthday.js?v=3.6.0" defer></script>
+  <script src="src/js/units.js?v=3.6.0" defer></script>
+  <script src="src/js/share-card.js?v=3.6.0" defer></script>
+  <script src="src/js/scene.js?v=3.6.0" defer></script>
+  <script src="src/js/main.js?v=3.6.0" defer></script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
     html, body { background: radial-gradient(circle at 30% 20%, #d8d5ce, #b8b3a8); transition: background 0.75s ease; }
@@ -45,8 +48,8 @@
 
       <a
         id="download-apk-btn"
-        href="GOD-CALCULATOR-v3.5.0.apk"
-        download="GOD-CALCULATOR-v3.5.0.apk"
+        href="GOD-CALCULATOR-v3.6.0.apk"
+        download="GOD-CALCULATOR-v3.6.0.apk"
         aria-label="Download for Android"
         title="Download for Android"
         class="pointer-events-auto ml-2 sm:ml-0 sm:absolute sm:right-0 inline-flex items-center gap-1.5 rounded-2xl bg-stone-900/80 hover:bg-stone-800/90 active:scale-95 backdrop-blur-md border border-white/10 shadow-lg px-2.5 sm:px-3 py-2 text-xs font-medium text-stone-100 transition-all whitespace-nowrap"
@@ -239,8 +242,8 @@
     </div>
   </header>
 
-  <footer id="calc-footer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-10 pointer-events-none px-3 w-full max-w-md flex items-center justify-center gap-2.5 transition-all duration-500 ease-out opacity-100 translate-y-0">
-    <button id="copy-btn" type="button" aria-label="Copy result" title="Copy result" class="pointer-events-auto flex items-center gap-2 rounded-2xl bg-stone-900/80 hover:bg-stone-800/90 active:scale-95 backdrop-blur-md border border-white/10 shadow-lg px-3.5 py-2 text-xs font-medium text-stone-100 transition-all">
+  <footer id="calc-footer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-10 pointer-events-none px-2.5 w-full max-w-xl flex items-center justify-center gap-1.5 sm:gap-2 transition-all duration-500 ease-out opacity-100 translate-y-0 flex-wrap">
+    <button id="copy-btn" type="button" aria-label="Copy result" title="Copy result" class="pointer-events-auto flex items-center gap-1.5 rounded-2xl bg-stone-900/80 hover:bg-stone-800/90 active:scale-95 backdrop-blur-md border border-white/10 shadow-lg px-3 py-2 text-xs font-medium text-stone-100 transition-all">
       <svg class="w-3.5 h-3.5 text-stone-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
         <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
@@ -248,7 +251,29 @@
       <span id="copy-label">Copy</span>
     </button>
 
-    <button id="theme-btn" type="button" aria-label="Switch 3D theme" title="Switch 3D theme" class="pointer-events-auto flex items-center gap-2 rounded-2xl bg-stone-900/80 hover:bg-stone-800/90 active:scale-95 backdrop-blur-md border border-white/10 shadow-lg px-3.5 py-2 text-xs font-medium text-stone-100 transition-all">
+    <button id="share-btn" type="button" aria-label="Share PNG result card" title="Share PNG result card" class="pointer-events-auto flex items-center gap-1.5 rounded-2xl bg-stone-900/80 hover:bg-stone-800/90 active:scale-95 backdrop-blur-md border border-white/10 shadow-lg px-3 py-2 text-xs font-medium text-stone-100 transition-all">
+      <svg class="w-3.5 h-3.5 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+        <polyline points="16 6 12 2 8 6"></polyline>
+        <line x1="12" y1="2" x2="12" y2="15"></line>
+      </svg>
+      <span class="hidden sm:inline">Share Card</span>
+      <span class="sm:hidden">Card</span>
+    </button>
+
+    <button id="sound-btn" type="button" aria-label="Toggle sound" title="Toggle sound" class="pointer-events-auto flex items-center gap-1.5 rounded-2xl bg-stone-900/80 hover:bg-stone-800/90 active:scale-95 backdrop-blur-md border border-white/10 shadow-lg px-2.5 py-2 text-xs font-medium text-stone-100 transition-all">
+      <span id="sound-icon" class="leading-none">🔊</span>
+    </button>
+
+    <button id="profile-btn" type="button" aria-label="Switch sound profile" title="Switch key sound profile" class="pointer-events-auto flex items-center gap-1 rounded-2xl bg-stone-900/80 hover:bg-stone-800/90 active:scale-95 backdrop-blur-md border border-white/10 shadow-lg px-2.5 py-2 text-xs font-medium text-amber-200 transition-all">
+      <span id="profile-label">Thock</span>
+    </button>
+
+    <button id="haptic-btn" type="button" aria-label="Toggle haptics" title="Toggle vibration haptics" class="pointer-events-auto flex items-center gap-1 rounded-2xl bg-stone-900/80 hover:bg-stone-800/90 active:scale-95 backdrop-blur-md border border-white/10 shadow-lg px-2.5 py-2 text-xs font-medium text-stone-100 transition-all">
+      <span id="haptic-icon" class="leading-none">📳</span>
+    </button>
+
+    <button id="theme-btn" type="button" aria-label="Switch 3D theme" title="Switch 3D theme" class="pointer-events-auto flex items-center gap-2 rounded-2xl bg-stone-900/80 hover:bg-stone-800/90 active:scale-95 backdrop-blur-md border border-white/10 shadow-lg px-3 py-2 text-xs font-medium text-stone-100 transition-all">
       <svg class="w-3.5 h-3.5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="9"></circle>
         <path d="M12 3a9 9 0 0 0 0 18"></path>

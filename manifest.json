@@ -1,0 +1,24 @@
+{
+  "name": "GOD CALCULATOR",
+  "short_name": "GOD CALC",
+  "description": "3D desk calculator with dedicated worlds for Currency, Birthday Age, and 8 Unit Converters.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1c1917",
+  "theme_color": "#1c1917",
+  "icons": [
+    {
+      "src": "assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
