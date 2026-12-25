@@ -2,6 +2,13 @@ window.addEventListener('DOMContentLoaded', () => {
   const stage = document.getElementById('stage');
   const copyBtn = document.getElementById('copy-btn');
   const copyLabelEl = document.getElementById('copy-label');
+  const shareBtn = document.getElementById('share-btn');
+  const soundBtn = document.getElementById('sound-btn');
+  const soundIconEl = document.getElementById('sound-icon');
+  const profileBtn = document.getElementById('profile-btn');
+  const profileLabelEl = document.getElementById('profile-label');
+  const hapticBtn = document.getElementById('haptic-btn');
+  const hapticIconEl = document.getElementById('haptic-icon');
   const themeBtn = document.getElementById('theme-btn');
   const themeNameEl = document.getElementById('theme-name');
   const themeCounterEl = document.getElementById('theme-counter');
@@ -30,9 +37,15 @@ window.addEventListener('DOMContentLoaded', () => {
   const toastEl = document.getElementById('toast');
   const downloadApkBtn = document.getElementById('download-apk-btn');
 
+  const isAndroidWebView = window.location.hostname === 'appassets.androidplatform.net';
   // Hide APK download link inside Android WebView.
-  if (downloadApkBtn && window.location.hostname === 'appassets.androidplatform.net') {
+  if (downloadApkBtn && isAndroidWebView) {
     downloadApkBtn.classList.add('hidden');
+  }
+
+  // Register offline Service Worker on web hosts.
+  if (!isAndroidWebView && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
   const ctx = createSceneContext(stage);
@@ -356,15 +369,8 @@ window.addEventListener('DOMContentLoaded', () => {
     setFloatBarVisible(fxBar, isFx);
     setFloatBarVisible(bdayBar, isBday);
     setFloatBarVisible(unitBar, isUnit);
-    if (calcFooter) {
-      if (isCalc) {
-        calcFooter.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
-        calcFooter.classList.add('opacity-100', 'translate-y-0');
-      } else {
-        calcFooter.classList.remove('opacity-100', 'translate-y-0');
-        calcFooter.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
-      }
-    }
+    if (copyBtn) copyBtn.classList.toggle('hidden', !isCalc);
+    if (themeBtn) themeBtn.classList.toggle('hidden', !isCalc);
 
     const alignX = stations[activeThemeIdx].x;
     if (isFx) {
@@ -561,6 +567,116 @@ window.addEventListener('DOMContentLoaded', () => {
 
   copyBtn.addEventListener('click', () => copyText(calc.value));
 
+  function syncAudioHud() {
+    if (soundIconEl) soundIconEl.textContent = isSoundOn() ? '🔊' : '🔇';
+    if (soundBtn) soundBtn.classList.toggle('opacity-55', !isSoundOn());
+    if (profileLabelEl) profileLabelEl.textContent = getSoundProfileLabel();
+    if (hapticIconEl) hapticIconEl.textContent = isHapticsOn() ? '📳' : '📴';
+    if (hapticBtn) hapticBtn.classList.toggle('opacity-55', !isHapticsOn());
+  }
+  syncAudioHud();
+
+  if (soundBtn) {
+    soundBtn.addEventListener('click', () => {
+      const on = toggleSound();
+      syncAudioHud();
+      showToast(on ? 'Sound On' : 'Sound Muted');
+    });
+  }
+  if (profileBtn) {
+    profileBtn.addEventListener('click', () => {
+      cycleSoundProfile();
+      syncAudioHud();
+      showToast(`Switch: ${getSoundProfileLabel()}`);
+    });
+  }
+  if (hapticBtn) {
+    hapticBtn.addEventListener('click', () => {
+      const on = toggleHaptics();
+      syncAudioHud();
+      showToast(on ? 'Haptics On' : 'Haptics Off');
+    });
+  }
+
+  function buildSharePayload() {
+    if (activeMode === 'birthday') {
+      const st = calculateBirthdayStats();
+      if (!st.valid) {
+        return { slug: 'birthday', badge: 'Birthday Lounge', title: 'Age Summary', main: 'Select DOB', sub: st.reason, bgTop: '#2e1026', bgBot: '#140610', accent: '#fb7185' };
+      }
+      return {
+        slug: 'birthday',
+        badge: 'Birthday Lounge',
+        title: `Born ${st.bornWeekday} · ${st.zodiac.symbol} ${st.zodiac.name}`,
+        main: `${st.years}y ${st.months}m ${st.days}d`,
+        sub: st.isBirthdayToday ? 'Happy Birthday Today!' : `${st.daysUntil} days to ${st.nextAge}th (${st.nextWeekday})`,
+        details: [
+          { label: 'Total Days', value: st.totalDays.toLocaleString('en-US') },
+          { label: 'Total Weeks', value: st.totalWeeks.toLocaleString('en-US') },
+          { label: 'Born On', value: st.bornWeekday.slice(0, 3) }
+        ],
+        bgTop: '#2e1026',
+        bgBot: '#140610',
+        accent: '#fb7185'
+      };
+    }
+
+    if (activeMode === 'currency') {
+      return {
+        slug: 'currency',
+        badge: 'Global Mint Vault',
+        title: `${fxState.from} to ${fxState.to}`,
+        fromText: `${fxAmount} ${fxState.from}`,
+        main: formatCurrencyDisplay(fxAmount),
+        sub: `1 ${fxState.from} = ${getRateText()}`,
+        bgTop: '#29200e',
+        bgBot: '#100c05',
+        accent: '#fbbf24'
+      };
+    }
+
+    if (isUnitMode(activeMode)) {
+      const pair = getActiveUnitPair(activeMode);
+      const amt = unitAmounts[activeMode] || '0';
+      const meta = TOOL_UI[activeMode] || { label: activeMode };
+      const accents = {
+        length: '#38bdf8', weight: '#facc15', temperature: '#fb923c', area: '#34d399',
+        volume: '#2dd4bf', time: '#818cf8', speed: '#f87171', data: '#a3e635'
+      };
+      return {
+        slug: activeMode,
+        badge: `${meta.label} Converter`,
+        title: `${pair.from} to ${pair.to}`,
+        fromText: `${amt} ${pair.from}`,
+        main: formatUnitDisplay(amt, activeMode),
+        sub: getUnitRatioText(activeMode),
+        bgTop: '#17202b',
+        bgBot: '#090d12',
+        accent: accents[activeMode] || '#38bdf8'
+      };
+    }
+
+    const theme = stations[activeThemeIdx].theme;
+    return {
+      slug: 'calculator',
+      badge: theme.name,
+      title: 'Calculator Result',
+      fromText: calc.expr ? calc.expr.trim() : '',
+      main: calc.value || '0',
+      sub: 'GOD CALCULATOR',
+      bgTop: '#262320',
+      bgBot: '#0f0e0d',
+      accent: '#fbbf24'
+    };
+  }
+
+  if (shareBtn && typeof shareResultCard === 'function') {
+    shareBtn.addEventListener('click', () => {
+      clickSound('fn');
+      shareResultCard(buildSharePayload(), (msg) => showToast(msg));
+    });
+  }
+
   function fallbackCopy(text) {
     const ta = document.createElement('textarea');
     ta.value = text;
@@ -575,9 +691,55 @@ window.addEventListener('DOMContentLoaded', () => {
     document.body.removeChild(ta);
   }
 
+  const swipe = { active: false, x0: 0, y0: 0, t0: 0, id: null, key: null };
+
   renderer.domElement.addEventListener('pointerdown', (e) => {
     const k = pickKey(e.clientX, e.clientY);
-    if (k) hitKey(k);
+    if (e.pointerType === 'mouse') {
+      if (k) hitKey(k);
+      return;
+    }
+    swipe.active = true;
+    swipe.x0 = e.clientX;
+    swipe.y0 = e.clientY;
+    swipe.t0 = performance.now();
+    swipe.id = e.pointerId;
+    swipe.key = k;
+  });
+
+  renderer.domElement.addEventListener('pointerup', (e) => {
+    if (!swipe.active || e.pointerId !== swipe.id) return;
+    swipe.active = false;
+    const dx = e.clientX - swipe.x0;
+    const dy = e.clientY - swipe.y0;
+    const absX = Math.abs(dx);
+    const absY = Math.abs(dy);
+    const dt = performance.now() - swipe.t0;
+
+    if (dt < 650 && Math.max(absX, absY) >= 56) {
+      if (absX > absY * 1.25 && activeMode === 'calc') {
+        goToTheme(dx < 0 ? activeThemeIdx + 1 : activeThemeIdx - 1, true);
+        return;
+      }
+      if (absY > absX * 1.25) {
+        const idx = VERTICAL_MODES.indexOf(activeMode);
+        const nextIdx = dy < 0 ? idx + 1 : idx - 1;
+        if (idx >= 0 && nextIdx >= 0 && nextIdx < VERTICAL_MODES.length) {
+          setMode(VERTICAL_MODES[nextIdx], true);
+          return;
+        }
+      }
+    }
+
+    if (swipe.key && Math.hypot(dx, dy) < 20) {
+      hitKey(swipe.key);
+    }
+    swipe.key = null;
+  });
+
+  renderer.domElement.addEventListener('pointercancel', () => {
+    swipe.active = false;
+    swipe.key = null;
   });
 
   let hoverDirty = false;

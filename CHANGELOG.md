@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.6.0] - 2026-12-25
+- feat: add Sound Mute toggle, 3 mechanical key switch profiles (`Thock`, `Clicky`, `Soft`), and persistent audio/haptic preferences (`src/js/sound.js`)
+- feat: add Android haptic vibration feedback on key presses with `VIBRATE` permission (`AndroidManifest.xml`) and bottom dock toggle
+- feat: add PWA support with `manifest.json`, offline Service Worker (`sw.js`), and `theme-color` meta tag
+- feat: add mobile swipe gestures on canvas (left/right to switch calculator themes, up/down to move across vertical 3D worlds) without accidental key presses
+- feat: add shareable `1080x1080` PNG result cards (`src/js/share-card.js`) for Calculator, Currency, Birthday Age, and all 8 Unit converters (Web Share API + PNG download fallback)
+- chore: bump `?v=3.6.0` cache-busting links, mark all App & 3D Polish items shipped in `UPCOMING.md`, and sync Android WebView assets (`versionCode 22`)
+
 ## [3.5.0] - 2026-12-25
 - feat: add 3 new dedicated 3D unit worlds under `Tools → Units`: Time (`+154Z`, Chronometer Studio), Speed (`+176Z`, Aero Velocity Lab), and Data (`+198Z`, Cyber Server Vault), each with its own custom console theme and 3D props
 - chore: expand `sharedGround` for extended `+Z` worlds, mark Time/Speed/Data shipped in `UPCOMING.md`, bump `?v=3.5.0` cache-busting links, and sync Android WebView assets (`versionCode 21`)

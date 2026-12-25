@@ -46,8 +46,8 @@ Master checklist of planned features and 3D worlds. Items get checked off (`[x]`
 
 ## 6. Navigation, 3D & App Polish
 - [x] Compact `Tools` Switcher / Hub Drawer (keeps top bar clean on mobile as more 3D worlds are added) — shipped in `v3.2.0`
-- [ ] Sound Mute Toggle & Custom Key Switch Sound Profiles
-- [ ] Haptic Vibration Feedback on Android WebView key presses
-- [ ] PWA Support (`manifest.json` + Service Worker for offline web install)
-- [ ] Swipe Gestures on Mobile (left/right for themes, up/down for vertical worlds)
-- [ ] Shareable PNG Result Cards (Birthday Age, EMI breakdown, BMI card)
+- [x] Sound Mute Toggle & Custom Key Switch Sound Profiles (`Thock`, `Clicky`, `Soft`) — shipped in `v3.6.0`
+- [x] Haptic Vibration Feedback on Android WebView key presses (`VIBRATE` permission + toggle) — shipped in `v3.6.0`
+- [x] PWA Support (`manifest.json` + offline Service Worker `sw.js`) — shipped in `v3.6.0`
+- [x] Swipe Gestures on Mobile (left/right for themes, up/down for vertical worlds) — shipped in `v3.6.0`
+- [x] Shareable PNG Result Cards (Calculator, Currency, Birthday Age, all 8 Units — EMI/BMI auto-supported once added) — shipped in `v3.6.0`
