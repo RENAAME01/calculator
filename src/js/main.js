@@ -3,12 +3,6 @@ window.addEventListener('DOMContentLoaded', () => {
   const copyBtn = document.getElementById('copy-btn');
   const copyLabelEl = document.getElementById('copy-label');
   const shareBtn = document.getElementById('share-btn');
-  const soundBtn = document.getElementById('sound-btn');
-  const soundIconEl = document.getElementById('sound-icon');
-  const profileBtn = document.getElementById('profile-btn');
-  const profileLabelEl = document.getElementById('profile-label');
-  const hapticBtn = document.getElementById('haptic-btn');
-  const hapticIconEl = document.getElementById('haptic-icon');
   const themeBtn = document.getElementById('theme-btn');
   const themeNameEl = document.getElementById('theme-name');
   const themeCounterEl = document.getElementById('theme-counter');
@@ -566,37 +560,6 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   copyBtn.addEventListener('click', () => copyText(calc.value));
-
-  function syncAudioHud() {
-    if (soundIconEl) soundIconEl.textContent = isSoundOn() ? '🔊' : '🔇';
-    if (soundBtn) soundBtn.classList.toggle('opacity-55', !isSoundOn());
-    if (profileLabelEl) profileLabelEl.textContent = getSoundProfileLabel();
-    if (hapticIconEl) hapticIconEl.textContent = isHapticsOn() ? '📳' : '📴';
-    if (hapticBtn) hapticBtn.classList.toggle('opacity-55', !isHapticsOn());
-  }
-  syncAudioHud();
-
-  if (soundBtn) {
-    soundBtn.addEventListener('click', () => {
-      const on = toggleSound();
-      syncAudioHud();
-      showToast(on ? 'Sound On' : 'Sound Muted');
-    });
-  }
-  if (profileBtn) {
-    profileBtn.addEventListener('click', () => {
-      cycleSoundProfile();
-      syncAudioHud();
-      showToast(`Switch: ${getSoundProfileLabel()}`);
-    });
-  }
-  if (hapticBtn) {
-    hapticBtn.addEventListener('click', () => {
-      const on = toggleHaptics();
-      syncAudioHud();
-      showToast(on ? 'Haptics On' : 'Haptics Off');
-    });
-  }
 
   function buildSharePayload() {
     if (activeMode === 'birthday') {

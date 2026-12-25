@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.6.1] - 2026-12-25
+- ui: remove sound mute, switch profile, and vibration toggle buttons from the bottom dock while keeping `Copy`, `Card` (`Share Card`), and `Theme`
+- chore: bump `?v=3.6.1` cache-busting links and `sw.js` cache, and sync Android WebView assets (`versionCode 23`)
+
 ## [3.6.0] - 2026-12-25
 - feat: add Sound Mute toggle, 3 mechanical key switch profiles (`Thock`, `Clicky`, `Soft`), and persistent audio/haptic preferences (`src/js/sound.js`)
 - feat: add Android haptic vibration feedback on key presses with `VIBRATE` permission (`AndroidManifest.xml`) and bottom dock toggle
