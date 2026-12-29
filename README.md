@@ -1,9 +1,9 @@
-# GOD CALCULATOR (v3.7.0)
+# GOD CALCULATOR (v3.8.0)
 
-3D desk calculator with dedicated 3D worlds for Currency, Birthday/Age, and 12 unit converters (Length, Weight, Temperature, Area, Volume, Time, Speed, Data, Pressure, Power & Energy, Fuel Efficiency, Angle), built with Three.js and Tailwind CSS. Installable PWA in the browser and Android WebView APK.
+3D desk calculator with dedicated 3D worlds for Currency, Birthday/Age, 12 unit converters, and Health & Fitness (BMI, BMR/TDEE, Water & Body Fat), built with Three.js and Tailwind CSS. Installable PWA in the browser and Android WebView APK.
 
 - **Live:** [calculator.karannegi.com](https://calculator.karannegi.com/)
-- **Android APK:** Download `GOD-CALCULATOR-v3.7.0.apk` from **Releases** (or via the top-right button on the web page).
+- **Android APK:** Download `GOD-CALCULATOR-v3.8.0.apk` from **Releases** (or via the top-right button on the web page).
 
 ## Controls
 

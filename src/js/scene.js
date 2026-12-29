@@ -14,6 +14,9 @@ const PRESSURE_Z_OFFSET = 220;
 const POWER_Z_OFFSET = 242;
 const FUEL_Z_OFFSET = 264;
 const ANGLE_Z_OFFSET = 286;
+const BMI_Z_OFFSET = 308;
+const BMR_Z_OFFSET = 330;
+const HYDRATION_Z_OFFSET = 352;
 const UNIT_Z_OFFSETS = {
   length: LENGTH_Z_OFFSET,
   weight: WEIGHT_Z_OFFSET,
@@ -27,6 +30,11 @@ const UNIT_Z_OFFSETS = {
   power: POWER_Z_OFFSET,
   fuel: FUEL_Z_OFFSET,
   angle: ANGLE_Z_OFFSET
+};
+const HEALTH_Z_OFFSETS = {
+  bmi: BMI_Z_OFFSET,
+  bmr: BMR_Z_OFFSET,
+  hydration: HYDRATION_Z_OFFSET
 };
 
 const THEMES = [
@@ -570,6 +578,87 @@ const UNIT_THEMES = {
       fn:  { bg: 0x0284c7, fg: '#e0f2fe', rough: 0.34, metal: 0.28 },
       clr: { bg: 0xbe123c, fg: '#ffe4e6', rough: 0.40, metal: 0.18 },
       eq:  { bg: 0xe879f9, fg: '#2e0436', rough: 0.24, metal: 0.50 }
+    }
+  }
+};
+
+const HEALTH_THEMES = {
+  bmi: {
+    id: 'bmi_lab',
+    name: 'Body Metrics Lab',
+    keyShape: 'square',
+    bgCss: 'radial-gradient(circle at 30% 20%, #103234, #07191a)',
+    groundColor: 0x0c2628,
+    matColor: 0x071718,
+    ambientColor: 0xccfbf1,
+    ambientInt: 0.52,
+    sunColor: 0xf0fdfa,
+    sunInt: 0.96,
+    fillColor: 0x2dd4bf,
+    fillInt: 0.36,
+    rails: [0x2dd4bf, 0xfb7185],
+    topBarColor: 0x2dd4bf,
+    chassis: { color: 0x163c3e, rough: 0.38, metal: 0.30 },
+    bezel: { color: 0x2dd4bf, rough: 0.24, metal: 0.52 },
+    lcd: { bg: '#051516', border: '#2dd4bf', sheen: 'rgba(45,212,191,0.10)', label: '#5eead4', accent: '#fda4af', stripBg: 'rgba(45,212,191,0.18)', stripFg: '#99f6e4', toBg: 'rgba(251,113,133,0.14)', toLabel: '#fecdd3', val: '#5eead4' },
+    keys: {
+      num: { bg: 0x1f4f52, fg: '#f0fdfa', rough: 0.38, metal: 0.20 },
+      op:  { bg: 0x0d9488, fg: '#ccfbf1', rough: 0.32, metal: 0.28 },
+      fn:  { bg: 0xe11d48, fg: '#ffe4e6', rough: 0.34, metal: 0.26 },
+      clr: { bg: 0xbe123c, fg: '#ffe4e6', rough: 0.40, metal: 0.18 },
+      eq:  { bg: 0x2dd4bf, fg: '#042f2e', rough: 0.24, metal: 0.48 }
+    }
+  },
+  bmr: {
+    id: 'bmr_lab',
+    name: 'Metabolism Studio',
+    keyShape: 'square',
+    bgCss: 'radial-gradient(circle at 30% 20%, #2d200f, #140d06)',
+    groundColor: 0x22180b,
+    matColor: 0x130d06,
+    ambientColor: 0xfef3c7,
+    ambientInt: 0.52,
+    sunColor: 0xfffbeb,
+    sunInt: 0.98,
+    fillColor: 0xfb923c,
+    fillInt: 0.36,
+    rails: [0xfb923c, 0x34d399],
+    topBarColor: 0xfb923c,
+    chassis: { color: 0x332414, rough: 0.38, metal: 0.30 },
+    bezel: { color: 0xfb923c, rough: 0.24, metal: 0.52 },
+    lcd: { bg: '#130c05', border: '#fb923c', sheen: 'rgba(251,146,60,0.10)', label: '#fdba74', accent: '#6ee7b7', stripBg: 'rgba(251,146,60,0.18)', stripFg: '#fed7aa', toBg: 'rgba(52,211,153,0.14)', toLabel: '#a7f3d0', val: '#fb923c' },
+    keys: {
+      num: { bg: 0x45311c, fg: '#fffbeb', rough: 0.38, metal: 0.20 },
+      op:  { bg: 0xea580c, fg: '#ffedd5', rough: 0.32, metal: 0.28 },
+      fn:  { bg: 0x059669, fg: '#d1fae5', rough: 0.34, metal: 0.26 },
+      clr: { bg: 0xbe123c, fg: '#ffe4e6', rough: 0.40, metal: 0.18 },
+      eq:  { bg: 0x34d399, fg: '#022c22', rough: 0.24, metal: 0.48 }
+    }
+  },
+  hydration: {
+    id: 'hydration_lab',
+    name: 'Hydration & Fat Lab',
+    keyShape: 'square',
+    bgCss: 'radial-gradient(circle at 30% 20%, #0f2540, #071222)',
+    groundColor: 0x0c1e34,
+    matColor: 0x06101d,
+    ambientColor: 0xe0f2fe,
+    ambientInt: 0.52,
+    sunColor: 0xf0f9ff,
+    sunInt: 0.96,
+    fillColor: 0x38bdf8,
+    fillInt: 0.38,
+    rails: [0x38bdf8, 0x818cf8],
+    topBarColor: 0x38bdf8,
+    chassis: { color: 0x153152, rough: 0.36, metal: 0.34 },
+    bezel: { color: 0x38bdf8, rough: 0.24, metal: 0.54 },
+    lcd: { bg: '#051120', border: '#38bdf8', sheen: 'rgba(56,189,248,0.11)', label: '#7dd3fc', accent: '#a5b4fc', stripBg: 'rgba(56,189,248,0.18)', stripFg: '#bae6fd', toBg: 'rgba(129,140,248,0.14)', toLabel: '#c7d2fe', val: '#38bdf8' },
+    keys: {
+      num: { bg: 0x1e426e, fg: '#f0f9ff', rough: 0.38, metal: 0.20 },
+      op:  { bg: 0x0284c7, fg: '#e0f2fe', rough: 0.32, metal: 0.28 },
+      fn:  { bg: 0x4f46e5, fg: '#e0e7ff', rough: 0.34, metal: 0.28 },
+      clr: { bg: 0xbe123c, fg: '#ffe4e6', rough: 0.40, metal: 0.18 },
+      eq:  { bg: 0x38bdf8, fg: '#082f49', rough: 0.24, metal: 0.50 }
     }
   }
 };
@@ -1918,6 +2007,64 @@ function makeProtractorArc(color = 0xe879f9) {
   return g;
 }
 
+function makeDumbbell(accent = 0x2dd4bf) {
+  const g = new THREE.Group();
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.05, 12), stdMat(0xcbd5e1, 0.28, 0.72));
+  bar.rotation.z = Math.PI / 2;
+  bar.position.y = 0.32;
+  bar.castShadow = true;
+  g.add(bar);
+  [-0.42, 0.42].forEach((px) => {
+    const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.14, 16), stdMat(0x1f2937, 0.45, 0.35));
+    plate.rotation.z = Math.PI / 2;
+    plate.position.set(px, 0.32, 0);
+    plate.castShadow = true;
+    g.add(plate);
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.28, 0.025, 8, 18),
+      new THREE.MeshStandardMaterial({ color: accent, emissive: accent, emissiveIntensity: 0.35, roughness: 0.25 })
+    );
+    ring.rotation.y = Math.PI / 2;
+    ring.position.set(px, 0.32, 0);
+    g.add(ring);
+  });
+  return g;
+}
+
+function makeKettlebell(accent = 0xfb923c) {
+  const g = new THREE.Group();
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.36, 18, 14), stdMat(0x27201a, 0.45, 0.42));
+  ball.position.y = 0.34;
+  ball.castShadow = true;
+  g.add(ball);
+  const handle = new THREE.Mesh(
+    new THREE.TorusGeometry(0.22, 0.055, 8, 18, Math.PI),
+    new THREE.MeshStandardMaterial({ color: accent, emissive: accent, emissiveIntensity: 0.32, roughness: 0.28, metalness: 0.45 })
+  );
+  handle.position.y = 0.62;
+  g.add(handle);
+  return g;
+}
+
+function makeWaterBottle(liquidColor = 0x38bdf8) {
+  const g = new THREE.Group();
+  const shellMat = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.38, roughness: 0.12, metalness: 0.1 });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.96, 18), shellMat);
+  body.position.y = 0.48;
+  body.castShadow = true;
+  g.add(body);
+  const water = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.23, 0.23, 0.68, 16),
+    new THREE.MeshStandardMaterial({ color: liquidColor, emissive: liquidColor, emissiveIntensity: 0.35, transparent: true, opacity: 0.85, roughness: 0.18 })
+  );
+  water.position.y = 0.36;
+  g.add(water);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.18, 14), stdMat(0x4f46e5, 0.32, 0.42));
+  cap.position.y = 1.04;
+  g.add(cap);
+  return g;
+}
+
 function createSceneContext(stageEl) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(THEMES[0].groundColor);
@@ -1980,9 +2127,9 @@ function createSceneContext(stageEl) {
 
   // One shared floor plane avoids seams between stations during camera glides.
   const sharedGroundMat = stdMat(THEMES[0].groundColor, 0.94, 0.02);
-  const sharedGround = new THREE.Mesh(new THREE.PlaneGeometry(760, 760), sharedGroundMat);
+  const sharedGround = new THREE.Mesh(new THREE.PlaneGeometry(940, 940), sharedGroundMat);
   sharedGround.rotation.x = -Math.PI / 2;
-  sharedGround.position.set((THEMES.length - 1) * STATION_SPACING * 0.5, 0, 135);
+  sharedGround.position.set((THEMES.length - 1) * STATION_SPACING * 0.5, 0, 165);
   sharedGround.receiveShadow = true;
   scene.add(sharedGround);
 
@@ -3445,6 +3592,96 @@ function createSceneContext(stageEl) {
         propsGroup.add(prism);
         allActors.push({ stationKey, kind: 'spinFloat', m: prism, x: dx, y: dy, phase: ph });
       });
+    } else if (theme.id === 'bmi_lab') {
+      const db1 = makeDumbbell(0x2dd4bf);
+      db1.position.set(-sideX - 0.35, 0, -1.35);
+      db1.rotation.y = 0.35;
+      propsGroup.add(db1);
+
+      const db2 = makeDumbbell(0xfb7185);
+      db2.scale.setScalar(0.92);
+      db2.position.set(sideX + 0.35, 0, 1.45);
+      db2.rotation.y = -0.35;
+      propsGroup.add(db2);
+
+      const pillar1 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.25, 0.32), stdMat(0x2dd4bf, 0.32, 0.35));
+      pillar1.position.set(sideX + 0.35, 0.625, -1.35);
+      pillar1.castShadow = true;
+      propsGroup.add(pillar1);
+
+      const pillar2 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.92, 0.32), stdMat(0xfb7185, 0.32, 0.35));
+      pillar2.position.set(-sideX - 0.35, 0.46, 1.45);
+      pillar2.castShadow = true;
+      propsGroup.add(pillar2);
+
+      [[-1.38, 0.90, topZ - 0.15, 0x2dd4bf, 0.5], [1.38, 0.90, botZ + 0.22, 0xfb7185, 2.0]].forEach(([dx, dy, dz, col, ph]) => {
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(0.28, 0.055, 8, 22),
+          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.45, roughness: 0.22, metalness: 0.4 })
+        );
+        ring.position.set(dx, dy, dz);
+        propsGroup.add(ring);
+        allActors.push({ stationKey, kind: 'spinFloat', m: ring, x: dx, y: dy, phase: ph });
+      });
+    } else if (theme.id === 'bmr_lab') {
+      const kb1 = makeKettlebell(0xfb923c);
+      kb1.position.set(-sideX - 0.35, 0, -1.35);
+      propsGroup.add(kb1);
+
+      const kb2 = makeKettlebell(0x34d399);
+      kb2.scale.setScalar(0.92);
+      kb2.position.set(sideX + 0.35, 0, 1.45);
+      propsGroup.add(kb2);
+
+      const kb3 = makeKettlebell(0xfb923c);
+      kb3.scale.setScalar(0.84);
+      kb3.position.set(sideX + 0.35, 0, -1.35);
+      propsGroup.add(kb3);
+
+      const kb4 = makeKettlebell(0x34d399);
+      kb4.scale.setScalar(0.84);
+      kb4.position.set(-sideX - 0.35, 0, 1.45);
+      propsGroup.add(kb4);
+
+      [[-1.38, 0.92, topZ - 0.15, 0xfb923c, 0.4], [1.38, 0.92, botZ + 0.22, 0x34d399, 1.9]].forEach(([dx, dy, dz, col, ph]) => {
+        const spark = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.26, 0),
+          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.5, roughness: 0.2, metalness: 0.35 })
+        );
+        spark.position.set(dx, dy, dz);
+        propsGroup.add(spark);
+        allActors.push({ stationKey, kind: 'spinFloat', m: spark, x: dx, y: dy, phase: ph });
+      });
+    } else if (theme.id === 'hydration_lab') {
+      const wb1 = makeWaterBottle(0x38bdf8);
+      wb1.position.set(-sideX - 0.35, 0, -1.35);
+      propsGroup.add(wb1);
+
+      const wb2 = makeWaterBottle(0x818cf8);
+      wb2.scale.setScalar(0.92);
+      wb2.position.set(sideX + 0.35, 0, 1.45);
+      propsGroup.add(wb2);
+
+      const wb3 = makeWaterBottle(0x38bdf8);
+      wb3.scale.setScalar(0.84);
+      wb3.position.set(sideX + 0.35, 0, -1.35);
+      propsGroup.add(wb3);
+
+      const wb4 = makeWaterBottle(0x818cf8);
+      wb4.scale.setScalar(0.84);
+      wb4.position.set(-sideX - 0.35, 0, 1.45);
+      propsGroup.add(wb4);
+
+      [[-1.38, 0.90, topZ - 0.15, 0x38bdf8, 0.3], [1.38, 0.90, botZ + 0.22, 0x818cf8, 2.1]].forEach(([dx, dy, dz, col, ph]) => {
+        const drop = new THREE.Mesh(
+          new THREE.SphereGeometry(0.22, 16, 12),
+          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.45, transparent: true, opacity: 0.9, roughness: 0.15 })
+        );
+        drop.scale.set(0.85, 1.25, 0.85);
+        drop.position.set(dx, dy, dz);
+        propsGroup.add(drop);
+        allActors.push({ stationKey, kind: 'spinFloat', m: drop, x: dx, y: dy, phase: ph });
+      });
     }
   }
 
@@ -3503,6 +3740,158 @@ function createSceneContext(stageEl) {
       theme,
       root: uRoot,
       ...uParts
+    };
+  });
+
+  function buildHealthConsole(theme, stationRoot, stationKey, mode) {
+    const calcRoot = new THREE.Group();
+    stationRoot.add(calcRoot);
+
+    const calcFlat = new THREE.Group();
+    calcFlat.rotation.x = -Math.PI / 2;
+    calcFlat.position.y = BODY_D + 0.08;
+    calcRoot.add(calcFlat);
+
+    const deskMat = new THREE.Mesh(deskMatGeo, stdMat(theme.matColor, 0.92, 0.02));
+    deskMat.position.z = -BODY_D - 0.06;
+    calcFlat.add(deskMat);
+
+    const bodyGeo = new THREE.ExtrudeGeometry(roundedRect(BODY_W, BODY_H, 0.42), {
+      depth: BODY_D, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 4
+    });
+    const bodyMesh = new THREE.Mesh(bodyGeo, stdMat(theme.chassis.color, theme.chassis.rough, theme.chassis.metal));
+    bodyMesh.position.z = -BODY_D;
+    bodyMesh.castShadow = true;
+    bodyMesh.receiveShadow = true;
+    calcFlat.add(bodyMesh);
+
+    [-1, 1].forEach((side, idx) => {
+      const rail = new THREE.Mesh(
+        new THREE.BoxGeometry(0.11, BODY_H - 0.9, 0.24),
+        stdMat(theme.rails[idx], 0.28, 0.56)
+      );
+      rail.position.set(side * (BODY_W * 0.5 + 0.07), 0, -BODY_D * 0.45);
+      rail.castShadow = true;
+      calcFlat.add(rail);
+    });
+
+    const topBar = new THREE.Mesh(
+      new THREE.BoxGeometry(BODY_W - 1.2, 0.14, 0.16),
+      stdMat(theme.topBarColor, 0.24, 0.62)
+    );
+    topBar.position.set(0, BODY_H * 0.5 - 0.22, 0.07);
+    calcFlat.add(topBar);
+
+    const hDispH = 3.55;
+    const hDispY = BODY_H * 0.5 - PAD_TOP - hDispH * 0.5;
+    const bezelGeo = new THREE.ExtrudeGeometry(roundedRect(GRID_W + 0.14, hDispH + 0.16, 0.22), {
+      depth: 0.14, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3
+    });
+    const bezelMesh = new THREE.Mesh(bezelGeo, stdMat(theme.bezel.color, theme.bezel.rough, theme.bezel.metal));
+    bezelMesh.position.set(0, hDispY, -0.02);
+    calcFlat.add(bezelMesh);
+
+    const lcdCanvas = document.createElement('canvas');
+    lcdCanvas.width = 768;
+    lcdCanvas.height = 540;
+    const lcdCtx = lcdCanvas.getContext('2d');
+    const lcdTex = new THREE.CanvasTexture(lcdCanvas);
+    lcdTex.anisotropy = 4;
+
+    const lcdPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(GRID_W - 0.08, hDispH - 0.08),
+      new THREE.MeshBasicMaterial({ map: lcdTex })
+    );
+    lcdPlane.position.set(0, hDispY, 0.16);
+    calcFlat.add(lcdPlane);
+
+    const keyGroups = [];
+    const keypadTop = hDispY - hDispH * 0.5 - 0.34;
+    const btnH = 0.86;
+    const rowGap = 0.22;
+    const colGap = 0.18;
+    const btnW = (GRID_W - colGap) * 0.5;
+
+    const layouts = {
+      bmi: [
+        [{ id: 'H_DOWN', label: 'H −', kind: 'num' }, { id: 'H_UP', label: 'H +', kind: 'op' }],
+        [{ id: 'W_DOWN', label: 'W −', kind: 'num' }, { id: 'W_UP', label: 'W +', kind: 'op' }],
+        [{ id: 'TOGGLE_UNIT', label: 'UNIT', kind: 'fn' }, { id: 'COPY', label: 'COPY BMI', kind: 'eq' }]
+      ],
+      bmr: [
+        [{ id: 'AGE_DOWN', label: 'AGE −', kind: 'num' }, { id: 'AGE_UP', label: 'AGE +', kind: 'op' }],
+        [{ id: 'TOGGLE_SEX', label: 'M / F', kind: 'fn' }, { id: 'NEXT_ACT', label: 'ACTIVITY', kind: 'op' }],
+        [{ id: 'W_DOWN', label: 'W −', kind: 'num' }, { id: 'COPY', label: 'COPY BMR', kind: 'eq' }]
+      ],
+      hydration: [
+        [{ id: 'W_DOWN', label: 'W −', kind: 'num' }, { id: 'W_UP', label: 'W +', kind: 'op' }],
+        [{ id: 'WAIST_DOWN', label: 'WAIST −', kind: 'num' }, { id: 'WAIST_UP', label: 'WAIST +', kind: 'op' }],
+        [{ id: 'TOGGLE_SEX', label: 'M / F', kind: 'fn' }, { id: 'COPY', label: 'COPY STATS', kind: 'eq' }]
+      ]
+    };
+
+    const rows = layouts[mode] || layouts.bmi;
+    rows.forEach((row, rIdx) => {
+      const cy = keypadTop - btnH * 0.5 - rIdx * (btnH + rowGap);
+      row.forEach((def, cIdx) => {
+        const cx = -GRID_W * 0.5 + btnW * 0.5 + cIdx * (btnW + colGap);
+        const pal = theme.keys[def.kind];
+        const kg = new THREE.Group();
+        kg.position.set(cx, cy, 0.08);
+        kg.userData = { def, baseZ: 0.08, pressDepth: 0.14 };
+
+        const kGeo = new THREE.ExtrudeGeometry(roundedRect(btnW - 0.04, btnH - 0.04, 0.18), {
+          depth: keyDepth, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.035, bevelSegments: 3
+        });
+        const kMesh = new THREE.Mesh(kGeo, stdMat(pal.bg, pal.rough, pal.metal));
+        kMesh.castShadow = true;
+        kMesh.receiveShadow = true;
+        kMesh.userData.keyGroup = kg;
+        kg.add(kMesh);
+
+        const lc = document.createElement('canvas');
+        lc.width = 320;
+        lc.height = 160;
+        const lctx = lc.getContext('2d');
+        lctx.fillStyle = pal.fg;
+        lctx.font = '800 42px ui-sans-serif, system-ui, sans-serif';
+        lctx.textAlign = 'center';
+        lctx.textBaseline = 'middle';
+        lctx.fillText(def.label, 160, 82);
+        const ltex = new THREE.CanvasTexture(lc);
+        ltex.anisotropy = 4;
+
+        const face = new THREE.Mesh(
+          new THREE.PlaneGeometry(btnW - 0.16, btnH - 0.16),
+          new THREE.MeshBasicMaterial({ map: ltex, transparent: true })
+        );
+        face.position.z = keyDepth + 0.05;
+        face.userData.keyGroup = kg;
+        kg.add(face);
+
+        calcFlat.add(kg);
+        keyGroups.push(kg);
+      });
+    });
+
+    return { calcRoot, lcdCanvas, lcdCtx, lcdTex, keyGroups };
+  }
+
+  const healthStations = {};
+  HEALTH_MODES.forEach((mode) => {
+    const theme = HEALTH_THEMES[mode];
+    const z = HEALTH_Z_OFFSETS[mode];
+    const hRoot = new THREE.Group();
+    hRoot.position.set(0, 0, z);
+    scene.add(hRoot);
+    const hParts = buildHealthConsole(theme, hRoot, mode, mode);
+    buildStationEnvironment(theme, hRoot, mode);
+    healthStations[mode] = {
+      index: mode,
+      z,
+      theme,
+      root: hRoot,
+      ...hParts
     };
   });
 
@@ -3851,6 +4240,174 @@ function createSceneContext(stageEl) {
     lcdTex.needsUpdate = true;
   }
 
+  function drawHealthLcd(st, mode) {
+    if (!st) return;
+    const { lcdCanvas, lcdCtx, lcdTex, theme } = st;
+    const w = lcdCanvas.width;
+    const h = lcdCanvas.height;
+    const c = theme.lcd;
+
+    lcdCtx.fillStyle = c.bg;
+    lcdCtx.fillRect(0, 0, w, h);
+
+    lcdCtx.strokeStyle = c.border;
+    lcdCtx.lineWidth = 6;
+    lcdCtx.strokeRect(4, 4, w - 8, h - 8);
+
+    const sheen = lcdCtx.createLinearGradient(0, 0, w * 0.6, h);
+    sheen.addColorStop(0, c.sheen);
+    sheen.addColorStop(0.5, 'rgba(255,255,255,0)');
+    lcdCtx.fillStyle = sheen;
+    lcdCtx.fillRect(0, 0, w, h);
+
+    if (mode === 'bmi') {
+      const s = calculateBmiStats();
+      lcdCtx.fillStyle = c.label;
+      lcdCtx.font = '700 22px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.textAlign = 'left';
+      lcdCtx.fillText(`BODY MASS INDEX · ${formatHeightDisplay()} · ${formatWeightDisplay()}`, 34, 52);
+
+      lcdCtx.fillStyle = s.color;
+      lcdCtx.font = '800 132px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(s.bmi.toFixed(1), 34, 212);
+
+      lcdCtx.fillStyle = s.color;
+      lcdCtx.font = '800 38px ui-sans-serif, system-ui, sans-serif';
+      lcdCtx.textAlign = 'right';
+      lcdCtx.fillText(s.category.toUpperCase(), w - 36, 178);
+
+      // Color-graded BMI gauge bar (15 to 40).
+      const barX = 34;
+      const barY = 278;
+      const barW = w - 68;
+      const grad = lcdCtx.createLinearGradient(barX, 0, barX + barW, 0);
+      grad.addColorStop(0, '#38bdf8');
+      grad.addColorStop(0.28, '#4ade80');
+      grad.addColorStop(0.58, '#fbbf24');
+      grad.addColorStop(1, '#fb7185');
+      lcdCtx.fillStyle = grad;
+      lcdCtx.fillRect(barX, barY, barW, 22);
+
+      const markerX = barX + barW * s.gaugeRatio;
+      lcdCtx.fillStyle = '#ffffff';
+      lcdCtx.fillRect(markerX - 5, barY - 10, 10, 42);
+
+      lcdCtx.fillStyle = 'rgba(255,255,255,0.6)';
+      lcdCtx.font = '600 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.textAlign = 'left';
+      lcdCtx.fillText('15', barX, barY + 50);
+      lcdCtx.fillText('18.5', barX + barW * 0.14, barY + 50);
+      lcdCtx.fillText('25', barX + barW * 0.40, barY + 50);
+      lcdCtx.fillText('30', barX + barW * 0.60, barY + 50);
+      lcdCtx.textAlign = 'right';
+      lcdCtx.fillText('40', barX + barW, barY + 50);
+
+      lcdCtx.fillStyle = c.toBg;
+      lcdCtx.fillRect(34, 376, w - 68, 118);
+      lcdCtx.strokeStyle = c.border;
+      lcdCtx.lineWidth = 2;
+      lcdCtx.strokeRect(34, 376, w - 68, 118);
+
+      lcdCtx.textAlign = 'left';
+      lcdCtx.fillStyle = c.toLabel;
+      lcdCtx.font = '700 20px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText('HEALTHY WEIGHT RANGE', 58, 418);
+      lcdCtx.fillStyle = '#ffffff';
+      lcdCtx.font = '800 44px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(s.idealRangeText, 58, 470);
+    } else if (mode === 'bmr') {
+      const s = calculateBmrStats();
+      lcdCtx.fillStyle = c.label;
+      lcdCtx.font = '700 22px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.textAlign = 'left';
+      lcdCtx.fillText(`BMR & DAILY CALORIES · ${healthState.gender.toUpperCase()} · ${healthState.age}Y`, 34, 52);
+
+      lcdCtx.fillStyle = 'rgba(255,255,255,0.65)';
+      lcdCtx.font = '700 20px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`RESTING BMR (${formatWeightDisplay()}, ${formatHeightDisplay()})`, 34, 112);
+      lcdCtx.fillStyle = '#ffffff';
+      lcdCtx.font = '800 72px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`${s.bmr.toLocaleString('en-US')} kcal`, 34, 186);
+
+      lcdCtx.fillStyle = c.stripBg;
+      lcdCtx.fillRect(34, 224, w - 68, 128);
+      lcdCtx.strokeStyle = c.border;
+      lcdCtx.lineWidth = 2;
+      lcdCtx.strokeRect(34, 224, w - 68, 128);
+
+      lcdCtx.fillStyle = c.label;
+      lcdCtx.font = '700 20px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`DAILY MAINTAIN (TDEE · ${s.activity.label.toUpperCase()})`, 56, 266);
+      lcdCtx.fillStyle = c.val;
+      lcdCtx.font = '800 62px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`${s.tdee.toLocaleString('en-US')} kcal/day`, 56, 330);
+
+      lcdCtx.fillStyle = c.toBg;
+      lcdCtx.fillRect(34, 384, (w - 90) * 0.5, 110);
+      lcdCtx.fillRect(34 + (w - 90) * 0.5 + 22, 384, (w - 90) * 0.5, 110);
+
+      lcdCtx.fillStyle = '#a7f3d0';
+      lcdCtx.font = '700 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText('CUT (−500 KCAL)', 56, 424);
+      lcdCtx.fillStyle = '#ffffff';
+      lcdCtx.font = '800 38px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`${s.cut.toLocaleString('en-US')}`, 56, 472);
+
+      const bx = 34 + (w - 90) * 0.5 + 44;
+      lcdCtx.fillStyle = '#fde68a';
+      lcdCtx.font = '700 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText('BULK (+300 KCAL)', bx, 424);
+      lcdCtx.fillStyle = '#ffffff';
+      lcdCtx.font = '800 38px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`${s.bulk.toLocaleString('en-US')}`, bx, 472);
+    } else {
+      const s = calculateHydrationAndFatStats();
+      lcdCtx.fillStyle = c.label;
+      lcdCtx.font = '700 22px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.textAlign = 'left';
+      lcdCtx.fillText(`HYDRATION & BODY FAT · ${healthState.gender.toUpperCase()} · ${formatWeightDisplay()}`, 34, 52);
+
+      lcdCtx.fillStyle = c.stripBg;
+      lcdCtx.fillRect(34, 88, w - 68, 148);
+      lcdCtx.fillStyle = c.label;
+      lcdCtx.font = '700 20px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText('DAILY WATER INTAKE', 56, 130);
+      lcdCtx.fillStyle = '#38bdf8';
+      lcdCtx.font = '800 72px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`${s.waterL} L`, 56, 206);
+      lcdCtx.textAlign = 'right';
+      lcdCtx.fillStyle = '#bae6fd';
+      lcdCtx.font = '700 28px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`~${s.glasses} glasses`, w - 58, 198);
+
+      lcdCtx.textAlign = 'left';
+      lcdCtx.fillStyle = c.toBg;
+      lcdCtx.fillRect(34, 266, w - 68, 224);
+      lcdCtx.strokeStyle = c.accent;
+      lcdCtx.lineWidth = 2;
+      lcdCtx.strokeRect(34, 266, w - 68, 224);
+
+      lcdCtx.fillStyle = c.toLabel;
+      lcdCtx.font = '700 20px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`EST. BODY FAT (${s.method.toUpperCase()} · WAIST ${Math.round(healthState.waistCm)} CM)`, 56, 308);
+      lcdCtx.fillStyle = s.fatColor;
+      lcdCtx.font = '800 84px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`${s.bodyFat}%`, 56, 398);
+
+      lcdCtx.textAlign = 'right';
+      lcdCtx.fillStyle = s.fatColor;
+      lcdCtx.font = '800 34px ui-sans-serif, system-ui, sans-serif';
+      lcdCtx.fillText(s.fatCategory.toUpperCase(), w - 58, 378);
+
+      lcdCtx.textAlign = 'left';
+      lcdCtx.fillStyle = '#e0e7ff';
+      lcdCtx.font = '700 26px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`Lean: ${s.leanMassKg} kg   ·   Fat: ${s.fatMassKg} kg`, 56, 458);
+    }
+
+    lcdTex.needsUpdate = true;
+  }
+
   function drawLcd(fxAmountOverride, unitAmountsOverride) {
     stations.forEach((st) => drawSingleLcd(st, calc.expr, calc.value));
     drawCurrencyLcd(typeof fxAmountOverride === 'string' ? fxAmountOverride : calc.value);
@@ -3859,6 +4416,7 @@ function createSceneContext(stageEl) {
       const raw = unitAmountsOverride && typeof unitAmountsOverride[cat] === 'string' ? unitAmountsOverride[cat] : '1';
       drawUnitLcd(unitStations[cat], cat, raw);
     });
+    HEALTH_MODES.forEach((mode) => drawHealthLcd(healthStations[mode], mode));
   }
 
   let camDist = 11.8;
@@ -3937,7 +4495,10 @@ function createSceneContext(stageEl) {
         { z: PRESSURE_Z_OFFSET, theme: UNIT_THEMES.pressure },
         { z: POWER_Z_OFFSET, theme: UNIT_THEMES.power },
         { z: FUEL_Z_OFFSET, theme: UNIT_THEMES.fuel },
-        { z: ANGLE_Z_OFFSET, theme: UNIT_THEMES.angle }
+        { z: ANGLE_Z_OFFSET, theme: UNIT_THEMES.angle },
+        { z: BMI_Z_OFFSET, theme: HEALTH_THEMES.bmi },
+        { z: BMR_Z_OFFSET, theme: HEALTH_THEMES.bmr },
+        { z: HYDRATION_Z_OFFSET, theme: HEALTH_THEMES.hydration }
       ];
       let prevZ = 0;
       for (let i = 0; i < zStops.length; i++) {
@@ -3982,5 +4543,5 @@ function createSceneContext(stageEl) {
   drawLcd();
   fitCamera();
 
-  return { scene, camera, renderer, stations, currencyStation, birthdayStation, unitStations, allActors, drawLcd, fitCamera, setCameraPos };
+  return { scene, camera, renderer, stations, currencyStation, birthdayStation, unitStations, healthStations, allActors, drawLcd, fitCamera, setCameraPos };
 }

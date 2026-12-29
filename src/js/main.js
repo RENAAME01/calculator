@@ -14,8 +14,11 @@ window.addEventListener('DOMContentLoaded', () => {
   const toolsMenu = document.getElementById('tools-menu');
   const toolsViewMain = document.getElementById('tools-view-main');
   const toolsViewUnits = document.getElementById('tools-view-units');
+  const toolsViewHealth = document.getElementById('tools-view-health');
   const toolsOpenUnitsBtn = document.getElementById('tools-open-units');
+  const toolsOpenHealthBtn = document.getElementById('tools-open-health');
   const toolsBackBtn = document.getElementById('tools-back-btn');
+  const toolsHealthBackBtn = document.getElementById('tools-health-back-btn');
   const toolItems = toolsMenu ? Array.from(toolsMenu.querySelectorAll('.tool-item')) : [];
   const calcFooter = document.getElementById('calc-footer');
   const fxBar = document.getElementById('fx-bar');
@@ -28,6 +31,15 @@ window.addEventListener('DOMContentLoaded', () => {
   const unitFromEl = document.getElementById('unit-from');
   const unitToEl = document.getElementById('unit-to');
   const unitSwapBtn = document.getElementById('unit-swap-btn');
+  const healthBar = document.getElementById('health-bar');
+  const healthHeightEl = document.getElementById('health-height');
+  const healthWeightEl = document.getElementById('health-weight');
+  const healthAgeWrap = document.getElementById('health-age-wrap');
+  const healthAgeEl = document.getElementById('health-age');
+  const healthGenderEl = document.getElementById('health-gender');
+  const healthActivityEl = document.getElementById('health-activity');
+  const healthWaistWrap = document.getElementById('health-waist-wrap');
+  const healthWaistEl = document.getElementById('health-waist');
   const toastEl = document.getElementById('toast');
   const downloadApkBtn = document.getElementById('download-apk-btn');
 
@@ -43,10 +55,11 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   const ctx = createSceneContext(stage);
-  const { scene, camera, renderer, stations, currencyStation, birthdayStation, unitStations, allActors, drawLcd, fitCamera, setCameraPos } = ctx;
+  const { scene, camera, renderer, stations, currencyStation, birthdayStation, unitStations, healthStations, allActors, drawLcd, fitCamera, setCameraPos } = ctx;
 
-  const VERTICAL_MODES = ['currency', 'calc', 'birthday', ...UNIT_MODES];
+  const VERTICAL_MODES = ['currency', 'calc', 'birthday', ...UNIT_MODES, ...HEALTH_MODES];
   const isUnitMode = (m) => UNIT_MODES.includes(m);
+  const isHealthMode = (m) => HEALTH_MODES.includes(m);
 
   let activeMode = 'calc';
   let fxAmount = '100';
@@ -296,26 +309,78 @@ window.addEventListener('DOMContentLoaded', () => {
     pressure:    { icon: '◔',   label: 'Pressure', pill: 'bg-cyan-400 text-stone-950 shadow-sm',    itemActive: 'border-cyan-400/70 bg-cyan-400/15' },
     power:       { icon: '🔋',  label: 'Power',    pill: 'bg-amber-400 text-stone-950 shadow-sm',   itemActive: 'border-amber-400/70 bg-amber-400/15' },
     fuel:        { icon: '⛽',  label: 'Fuel',     pill: 'bg-green-400 text-stone-950 shadow-sm',   itemActive: 'border-green-400/70 bg-green-400/15' },
-    angle:       { icon: '∠',   label: 'Angle',    pill: 'bg-fuchsia-400 text-stone-950 shadow-sm', itemActive: 'border-fuchsia-400/70 bg-fuchsia-400/15' }
+    angle:       { icon: '∠',   label: 'Angle',    pill: 'bg-fuchsia-400 text-stone-950 shadow-sm', itemActive: 'border-fuchsia-400/70 bg-fuchsia-400/15' },
+    bmi:         { icon: '♥',   label: 'BMI',      pill: 'bg-teal-400 text-stone-950 shadow-sm',    itemActive: 'border-teal-400/70 bg-teal-400/15' },
+    bmr:         { icon: '🔥',  label: 'BMR',      pill: 'bg-orange-400 text-stone-950 shadow-sm',  itemActive: 'border-orange-400/70 bg-orange-400/15' },
+    hydration:   { icon: '💧',  label: 'Water',    pill: 'bg-sky-400 text-stone-950 shadow-sm',     itemActive: 'border-sky-400/70 bg-sky-400/15' }
   };
 
   let toolsMenuOpen = false;
   function setToolsSubView(view) {
     if (!toolsViewMain || !toolsViewUnits) return;
-    const showUnits = view === 'units';
-    toolsViewMain.classList.toggle('hidden', showUnits);
-    toolsViewUnits.classList.toggle('hidden', !showUnits);
+    toolsViewMain.classList.toggle('hidden', view !== 'main');
+    toolsViewUnits.classList.toggle('hidden', view !== 'units');
+    if (toolsViewHealth) toolsViewHealth.classList.toggle('hidden', view !== 'health');
   }
 
   function setToolsMenuOpen(open) {
     if (!toolsMenu || !toolsMenuBtn) return;
     toolsMenuOpen = open;
     if (open) {
-      setToolsSubView(isUnitMode(activeMode) ? 'units' : 'main');
+      setToolsSubView(isUnitMode(activeMode) ? 'units' : (isHealthMode(activeMode) ? 'health' : 'main'));
     }
     toolsMenu.classList.toggle('hidden', !open);
     toolsMenuBtn.setAttribute('aria-expanded', String(open));
     if (toolsBtnChevron) toolsBtnChevron.classList.toggle('rotate-180', open);
+  }
+
+  function syncHealthHud() {
+    if (healthHeightEl) healthHeightEl.value = Math.round(healthState.heightCm);
+    if (healthWeightEl) healthWeightEl.value = Number(healthState.weightKg.toFixed(1));
+    if (healthAgeEl) healthAgeEl.value = Math.round(healthState.age);
+    if (healthGenderEl) healthGenderEl.value = healthState.gender;
+    if (healthActivityEl) healthActivityEl.value = String(healthState.activityIdx);
+    if (healthWaistEl) healthWaistEl.value = Math.round(healthState.waistCm);
+    if (healthAgeWrap) healthAgeWrap.classList.toggle('hidden', activeMode === 'bmi');
+    if (healthWaistWrap) healthWaistWrap.classList.toggle('hidden', activeMode !== 'hydration');
+    if (healthActivityEl) healthActivityEl.classList.toggle('hidden', activeMode === 'bmi');
+    drawLcd(fxAmount, unitAmounts);
+  }
+
+  function pressHealthInput(def) {
+    if (!def) return;
+    if (def.id === 'H_UP') healthState.heightCm = Math.min(240, healthState.heightCm + 1);
+    else if (def.id === 'H_DOWN') healthState.heightCm = Math.max(100, healthState.heightCm - 1);
+    else if (def.id === 'W_UP') healthState.weightKg = Math.min(250, Number((healthState.weightKg + 1).toFixed(1)));
+    else if (def.id === 'W_DOWN') healthState.weightKg = Math.max(25, Number((healthState.weightKg - 1).toFixed(1)));
+    else if (def.id === 'AGE_UP') healthState.age = Math.min(110, healthState.age + 1);
+    else if (def.id === 'AGE_DOWN') healthState.age = Math.max(10, healthState.age - 1);
+    else if (def.id === 'WAIST_UP') healthState.waistCm = Math.min(180, healthState.waistCm + 1);
+    else if (def.id === 'WAIST_DOWN') healthState.waistCm = Math.max(45, healthState.waistCm - 1);
+    else if (def.id === 'TOGGLE_SEX') healthState.gender = healthState.gender === 'male' ? 'female' : 'male';
+    else if (def.id === 'NEXT_ACT') healthState.activityIdx = (healthState.activityIdx + 1) % ACTIVITY_LEVELS.length;
+    else if (def.id === 'TOGGLE_UNIT') {
+      const next = healthState.heightUnit === 'cm' ? 'ft' : 'cm';
+      healthState.heightUnit = next;
+      healthState.weightUnit = next === 'ft' ? 'lb' : 'kg';
+    } else if (def.id === 'COPY') {
+      let text = '';
+      if (activeMode === 'bmi') {
+        const s = calculateBmiStats();
+        text = `BMI ${s.bmi} (${s.category}) · Ideal ${s.idealRangeText}`;
+      } else if (activeMode === 'bmr') {
+        const s = calculateBmrStats();
+        text = `BMR ${s.bmr} kcal · Maintain ${s.tdee} kcal/day`;
+      } else {
+        const s = calculateHydrationAndFatStats();
+        text = `Water ${s.waterL} L (~${s.glasses} glasses) · Body Fat ${s.bodyFat}% (${s.fatCategory})`;
+      }
+      copyText(text);
+      startBounce();
+      return;
+    }
+    saveHealthState();
+    syncHealthHud();
   }
 
   function setMode(mode, animate) {
@@ -329,6 +394,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const isFx = mode === 'currency';
     const isBday = mode === 'birthday';
     const isUnit = isUnitMode(mode);
+    const isHealth = isHealthMode(mode);
     modeCalcBtn.setAttribute('aria-selected', String(isCalc));
 
     const baseTab = 'px-3 sm:px-4 py-1.5 rounded-xl text-xs font-semibold transition-all';
@@ -363,10 +429,17 @@ window.addEventListener('DOMContentLoaded', () => {
         : 'bg-white/5 hover:bg-white/10 border-white/10';
       toolsOpenUnitsBtn.className = `group flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left border transition-all ${unitActiveCls}`;
     }
+    if (toolsOpenHealthBtn) {
+      const healthActiveCls = isHealth
+        ? 'border-teal-400/70 bg-teal-400/15'
+        : 'bg-white/5 hover:bg-white/10 border-white/10';
+      toolsOpenHealthBtn.className = `col-span-2 group flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left border transition-all ${healthActiveCls}`;
+    }
 
     setFloatBarVisible(fxBar, isFx);
     setFloatBarVisible(bdayBar, isBday);
     setFloatBarVisible(unitBar, isUnit);
+    setFloatBarVisible(healthBar, isHealth);
     if (copyBtn) copyBtn.classList.toggle('hidden', !isCalc);
     if (themeBtn) themeBtn.classList.toggle('hidden', !isCalc);
 
@@ -390,6 +463,10 @@ window.addEventListener('DOMContentLoaded', () => {
       updateUnitHud(mode);
       unitStations[mode].root.position.x = alignX;
       startCameraGlide(alignX, UNIT_Z_OFFSETS[mode], animate);
+    } else if (isHealth) {
+      syncHealthHud();
+      healthStations[mode].root.position.x = alignX;
+      startCameraGlide(alignX, HEALTH_Z_OFFSETS[mode], animate);
     } else {
       copyLabelEl.textContent = 'Copy';
       updateThemeHud(activeThemeIdx);
@@ -410,10 +487,55 @@ window.addEventListener('DOMContentLoaded', () => {
       setToolsSubView('units');
     });
   }
+  if (toolsOpenHealthBtn) {
+    toolsOpenHealthBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setToolsSubView('health');
+    });
+  }
   if (toolsBackBtn) {
     toolsBackBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       setToolsSubView('main');
+    });
+  }
+  if (toolsHealthBackBtn) {
+    toolsHealthBackBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setToolsSubView('main');
+    });
+  }
+
+  function bindHealthInput(el, applyFn) {
+    if (!el) return;
+    el.addEventListener('input', () => {
+      applyFn(el.value);
+      saveHealthState();
+      drawLcd(fxAmount, unitAmounts);
+    });
+    el.addEventListener('change', () => {
+      applyFn(el.value);
+      saveHealthState();
+      syncHealthHud();
+    });
+  }
+  bindHealthInput(healthHeightEl, (v) => { const n = parseFloat(v); if (Number.isFinite(n)) healthState.heightCm = clamp(n, 100, 240); });
+  bindHealthInput(healthWeightEl, (v) => { const n = parseFloat(v); if (Number.isFinite(n)) healthState.weightKg = clamp(n, 25, 250); });
+  bindHealthInput(healthAgeEl, (v) => { const n = parseFloat(v); if (Number.isFinite(n)) healthState.age = clamp(Math.round(n), 10, 110); });
+  bindHealthInput(healthWaistEl, (v) => { const n = parseFloat(v); if (Number.isFinite(n)) healthState.waistCm = clamp(n, 45, 180); });
+  if (healthGenderEl) {
+    healthGenderEl.addEventListener('change', () => {
+      healthState.gender = healthGenderEl.value === 'female' ? 'female' : 'male';
+      saveHealthState();
+      drawLcd(fxAmount, unitAmounts);
+    });
+  }
+  if (healthActivityEl) {
+    healthActivityEl.addEventListener('change', () => {
+      const idx = parseInt(healthActivityEl.value, 10);
+      if (!Number.isNaN(idx)) healthState.activityIdx = clamp(idx, 0, ACTIVITY_LEVELS.length - 1);
+      saveHealthState();
+      drawLcd(fxAmount, unitAmounts);
     });
   }
   toolItems.forEach((btn) => {
@@ -520,6 +642,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (activeMode === 'currency') return currencyStation.keyGroups;
     if (activeMode === 'birthday') return birthdayStation.keyGroups;
     if (isUnitMode(activeMode)) return unitStations[activeMode].keyGroups;
+    if (isHealthMode(activeMode)) return healthStations[activeMode].keyGroups;
     return stations[activeThemeIdx].keyGroups;
   }
 
@@ -549,6 +672,8 @@ window.addEventListener('DOMContentLoaded', () => {
       pressBdayInput(g.userData.def);
     } else if (isUnitMode(activeMode)) {
       pressUnitInput(g.userData.def);
+    } else if (isHealthMode(activeMode)) {
+      pressHealthInput(g.userData.def);
     } else {
       pressInput(g.userData.def.id, startBounce);
       drawLcd(fxAmount, unitAmounts);
@@ -621,6 +746,62 @@ window.addEventListener('DOMContentLoaded', () => {
         bgTop: '#17202b',
         bgBot: '#090d12',
         accent: accents[activeMode] || '#38bdf8'
+      };
+    }
+
+    if (activeMode === 'bmi') {
+      const s = calculateBmiStats();
+      return {
+        slug: 'bmi',
+        badge: 'Body Metrics Lab',
+        title: `${formatHeightDisplay()} · ${formatWeightDisplay()}`,
+        main: `BMI ${s.bmi.toFixed(1)}`,
+        sub: s.category,
+        details: [
+          { label: 'Category', value: s.category },
+          { label: 'Healthy Range', value: s.idealRangeText }
+        ],
+        bgTop: '#103234',
+        bgBot: '#07191a',
+        accent: '#2dd4bf'
+      };
+    }
+
+    if (activeMode === 'bmr') {
+      const s = calculateBmrStats();
+      return {
+        slug: 'bmr',
+        badge: 'Metabolism Studio',
+        title: `${healthState.gender.toUpperCase()} · ${healthState.age}y · ${s.activity.label}`,
+        main: `${s.tdee.toLocaleString('en-US')} kcal/d`,
+        sub: `BMR ${s.bmr.toLocaleString('en-US')} kcal/day`,
+        details: [
+          { label: 'Cut (-500)', value: `${s.cut}` },
+          { label: 'Maintain', value: `${s.tdee}` },
+          { label: 'Bulk (+300)', value: `${s.bulk}` }
+        ],
+        bgTop: '#2d200f',
+        bgBot: '#140d06',
+        accent: '#fb923c'
+      };
+    }
+
+    if (activeMode === 'hydration') {
+      const s = calculateHydrationAndFatStats();
+      return {
+        slug: 'hydration',
+        badge: 'Hydration & Fat Lab',
+        title: `${healthState.gender.toUpperCase()} · ${formatWeightDisplay()}`,
+        main: `${s.waterL} L / day`,
+        sub: `~${s.glasses} glasses · Body Fat ${s.bodyFat}% (${s.fatCategory})`,
+        details: [
+          { label: 'Lean Mass', value: `${s.leanMassKg} kg` },
+          { label: 'Fat Mass', value: `${s.fatMassKg} kg` },
+          { label: 'Method', value: s.method }
+        ],
+        bgTop: '#0f2540',
+        bgBot: '#071222',
+        accent: '#38bdf8'
       };
     }
 
@@ -864,7 +1045,7 @@ window.addEventListener('DOMContentLoaded', () => {
       if (p >= 1) bounce.on = false;
     }
 
-    const allStations = [...stations, currencyStation, birthdayStation, ...UNIT_MODES.map((c) => unitStations[c])];
+    const allStations = [...stations, currencyStation, birthdayStation, ...UNIT_MODES.map((c) => unitStations[c]), ...HEALTH_MODES.map((m) => healthStations[m])];
     allStations.forEach((st) => {
       if (st.index === bounce.stationKey) {
         st.calcRoot.position.y = posY;

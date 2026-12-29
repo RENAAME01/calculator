@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.8.0] - 2026-12-29
+- feat: add `Health & Fitness` sub-category under `Tools` with 3 dedicated 3D worlds: BMI (`+308Z`, Body Metrics Lab with gauge bar & ideal weight range), BMR & Daily Calories (`+330Z`, Metabolism Studio with Mifflin-St Jeor TDEE/Cut/Bulk), and Water & Body Fat (`+352Z`, Hydration & Fat Lab with US Navy / BMI fallback)
+- feat: add `src/js/health.js`, custom 3D wellness props (dumbbells, kettlebells, water bottles), floating `#health-bar`, PNG share cards for all 3 health tools, and Node unit tests (`tests/health.test.mjs`)
+- chore: expand `sharedGround` for `+352Z`, update `UPCOMING.md` and `package.json` description, bump `?v=3.8.0` and `sw.js` cache, and sync Android WebView assets (`versionCode 25`)
+
 ## [3.7.0] - 2026-12-26
 - feat: add final 4 dedicated 3D unit worlds under `Tools → Units` (12 total): Pressure (`+220Z`, Gauge Chamber Lab), Power & Energy (`+242Z`, Dynamo Core Lab with 1 hr cross-bridge), Fuel Efficiency (`+264Z`, Fuel Telemetry Bay with inverse `L/100km` math), and Angle (`+286Z`, Geometry Studio)
 - chore: expand `sharedGround` for extended `+Z` worlds, mark all Unit converters complete in `UPCOMING.md`, bump `?v=3.7.0` cache-busting links and `sw.js` cache, and sync Android WebView assets (`versionCode 24`)

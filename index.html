@@ -10,16 +10,17 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
-  <link rel="stylesheet" href="dist/output.css?v=3.7.0" />
+  <link rel="stylesheet" href="dist/output.css?v=3.8.0" />
   <script src="src/vendor/three.min.js" defer></script>
-  <script src="src/js/sound.js?v=3.7.0" defer></script>
-  <script src="src/js/calculator.js?v=3.7.0" defer></script>
-  <script src="src/js/currency.js?v=3.7.0" defer></script>
-  <script src="src/js/birthday.js?v=3.7.0" defer></script>
-  <script src="src/js/units.js?v=3.7.0" defer></script>
-  <script src="src/js/share-card.js?v=3.7.0" defer></script>
-  <script src="src/js/scene.js?v=3.7.0" defer></script>
-  <script src="src/js/main.js?v=3.7.0" defer></script>
+  <script src="src/js/sound.js?v=3.8.0" defer></script>
+  <script src="src/js/calculator.js?v=3.8.0" defer></script>
+  <script src="src/js/currency.js?v=3.8.0" defer></script>
+  <script src="src/js/birthday.js?v=3.8.0" defer></script>
+  <script src="src/js/units.js?v=3.8.0" defer></script>
+  <script src="src/js/health.js?v=3.8.0" defer></script>
+  <script src="src/js/share-card.js?v=3.8.0" defer></script>
+  <script src="src/js/scene.js?v=3.8.0" defer></script>
+  <script src="src/js/main.js?v=3.8.0" defer></script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
     html, body { background: radial-gradient(circle at 30% 20%, #d8d5ce, #b8b3a8); transition: background 0.75s ease; }
@@ -48,8 +49,8 @@
 
       <a
         id="download-apk-btn"
-        href="GOD-CALCULATOR-v3.7.0.apk"
-        download="GOD-CALCULATOR-v3.7.0.apk"
+        href="GOD-CALCULATOR-v3.8.0.apk"
+        download="GOD-CALCULATOR-v3.8.0.apk"
         aria-label="Download for Android"
         title="Download for Android"
         class="pointer-events-auto ml-2 sm:ml-0 sm:absolute sm:right-0 inline-flex items-center gap-1.5 rounded-2xl bg-stone-900/80 hover:bg-stone-800/90 active:scale-95 backdrop-blur-md border border-white/10 shadow-lg px-2.5 sm:px-3 py-2 text-xs font-medium text-stone-100 transition-all whitespace-nowrap"
@@ -100,6 +101,17 @@
                 <span class="min-w-0">
                   <span class="block text-xs font-semibold text-white leading-tight truncate">Units</span>
                   <span class="block text-[10px] text-stone-400 leading-tight truncate">12 Converters</span>
+                </span>
+              </span>
+              <svg class="w-3.5 h-3.5 text-stone-400 group-hover:text-white shrink-0 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
+            </button>
+
+            <button id="tools-open-health" type="button" role="menuitem" aria-haspopup="true" class="col-span-2 group flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left bg-white/5 hover:bg-white/10 border border-white/10 transition-all">
+              <span class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 h-7 rounded-lg bg-teal-400/20 text-teal-300 flex items-center justify-center text-xs font-bold shrink-0">♥</span>
+                <span class="min-w-0">
+                  <span class="block text-xs font-semibold text-white leading-tight truncate">Health &amp; Fitness</span>
+                  <span class="block text-[10px] text-stone-400 leading-tight truncate">BMI, BMR Calories, Water &amp; Body Fat</span>
                 </span>
               </span>
               <svg class="w-3.5 h-3.5 text-stone-400 group-hover:text-white shrink-0 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
@@ -213,6 +225,41 @@
             </button>
           </div>
         </div>
+
+        <div id="tools-view-health" class="hidden">
+          <div class="flex items-center justify-between px-1 pb-2">
+            <button id="tools-health-back-btn" type="button" class="inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-[11px] font-semibold text-stone-300 hover:text-white hover:bg-white/10 transition-all">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              <span>Tools</span>
+            </button>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-teal-300">Health · 3 Worlds</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" role="menuitem" data-mode="bmi" class="tool-item group flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left bg-white/5 hover:bg-white/10 border border-white/10 transition-all">
+              <span class="w-7 h-7 rounded-lg bg-teal-400/20 text-teal-300 flex items-center justify-center text-xs font-bold shrink-0">♥</span>
+              <span class="min-w-0">
+                <span class="block text-xs font-semibold text-white leading-tight truncate">BMI</span>
+                <span class="block text-[10px] text-stone-400 leading-tight truncate">Body Metrics Lab</span>
+              </span>
+            </button>
+
+            <button type="button" role="menuitem" data-mode="bmr" class="tool-item group flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left bg-white/5 hover:bg-white/10 border border-white/10 transition-all">
+              <span class="w-7 h-7 rounded-lg bg-orange-400/20 text-orange-300 flex items-center justify-center text-xs font-bold shrink-0">🔥</span>
+              <span class="min-w-0">
+                <span class="block text-xs font-semibold text-white leading-tight truncate">BMR / Cal</span>
+                <span class="block text-[10px] text-stone-400 leading-tight truncate">Metabolism Studio</span>
+              </span>
+            </button>
+
+            <button type="button" role="menuitem" data-mode="hydration" class="col-span-2 tool-item group flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left bg-white/5 hover:bg-white/10 border border-white/10 transition-all">
+              <span class="w-7 h-7 rounded-lg bg-sky-400/20 text-sky-300 flex items-center justify-center text-xs font-bold shrink-0">💧</span>
+              <span class="min-w-0">
+                <span class="block text-xs font-semibold text-white leading-tight truncate">Water &amp; Body Fat</span>
+                <span class="block text-[10px] text-stone-400 leading-tight truncate">Hydration &amp; Fat Lab</span>
+              </span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -270,6 +317,38 @@
           <select id="unit-to" aria-label="Select target unit" class="bg-stone-800/90 hover:bg-stone-700/90 text-sky-100 text-xs font-semibold rounded-xl pl-2.5 pr-6 py-1.5 border border-white/10 focus:outline-none cursor-pointer"></select>
           <svg class="w-3 h-3 text-sky-300/80 absolute right-2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </div>
+      </div>
+
+      <div id="health-bar" class="absolute top-0 opacity-0 -translate-y-2 pointer-events-none transition-all duration-500 ease-out inline-flex items-center gap-1.5 sm:gap-2 rounded-2xl bg-stone-900/85 backdrop-blur-md border border-teal-400/35 shadow-lg px-2.5 py-1.5 max-w-full flex-wrap justify-center">
+        <label class="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-200">
+          <span>H</span>
+          <input id="health-height" type="number" min="100" max="240" step="1" aria-label="Height in cm" class="w-14 bg-stone-800/90 text-white text-xs font-semibold rounded-lg px-1.5 py-1 border border-white/10 focus:outline-none focus:border-teal-300 text-center" />
+          <span class="text-[10px] text-stone-400">cm</span>
+        </label>
+        <label class="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-200">
+          <span>W</span>
+          <input id="health-weight" type="number" min="25" max="250" step="0.5" aria-label="Weight in kg" class="w-14 bg-stone-800/90 text-white text-xs font-semibold rounded-lg px-1.5 py-1 border border-white/10 focus:outline-none focus:border-teal-300 text-center" />
+          <span class="text-[10px] text-stone-400">kg</span>
+        </label>
+        <label id="health-age-wrap" class="inline-flex items-center gap-1 text-[11px] font-semibold text-orange-200">
+          <span>Age</span>
+          <input id="health-age" type="number" min="10" max="110" step="1" aria-label="Age in years" class="w-12 bg-stone-800/90 text-white text-xs font-semibold rounded-lg px-1.5 py-1 border border-white/10 focus:outline-none focus:border-orange-300 text-center" />
+        </label>
+        <select id="health-gender" aria-label="Gender" class="bg-stone-800/90 text-white text-xs font-semibold rounded-lg px-2 py-1 border border-white/10 focus:outline-none cursor-pointer">
+          <option value="male">M</option>
+          <option value="female">F</option>
+        </select>
+        <select id="health-activity" aria-label="Activity level" class="bg-stone-800/90 text-amber-100 text-xs font-semibold rounded-lg px-2 py-1 border border-white/10 focus:outline-none cursor-pointer">
+          <option value="0">Sedentary</option>
+          <option value="1">Light</option>
+          <option value="2">Moderate</option>
+          <option value="3">Active</option>
+          <option value="4">Very High</option>
+        </select>
+        <label id="health-waist-wrap" class="hidden inline-flex items-center gap-1 text-[11px] font-semibold text-sky-200">
+          <span>Waist</span>
+          <input id="health-waist" type="number" min="45" max="180" step="1" aria-label="Waist in cm" class="w-12 bg-stone-800/90 text-white text-xs font-semibold rounded-lg px-1.5 py-1 border border-white/10 focus:outline-none focus:border-sky-300 text-center" />
+        </label>
       </div>
     </div>
   </header>
