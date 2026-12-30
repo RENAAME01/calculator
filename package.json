@@ -1,7 +1,7 @@
 {
   "name": "god-calculator",
-  "version": "3.8.0",
-  "description": "GOD CALCULATOR — 3D desk calculator with dedicated worlds for Currency, Birthday & Age, 12 Unit Converters, and Health & Fitness (BMI, BMR/TDEE, Water & Body Fat), built with Three.js and Tailwind CSS for Web and Android.",
+  "version": "3.9.0",
+  "description": "GOD CALCULATOR — 3D desk calculator with dedicated worlds for Currency, Birthday & Age, 12 Unit Converters, Health & Fitness (3 labs), and Finance & Shopping Hub (7 tools), built with Three.js and Tailwind CSS for Web and Android.",
   "scripts": {
     "dev": "npx serve .",
     "build:css": "tailwindcss -i ./src/styles/input.css -o ./dist/output.css --minify",

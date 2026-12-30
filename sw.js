@@ -1,19 +1,20 @@
-const CACHE_NAME = 'god-calc-v3.8.0';
+const CACHE_NAME = 'god-calc-v3.9.0';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './dist/output.css?v=3.8.0',
+  './dist/output.css?v=3.9.0',
   './src/vendor/three.min.js',
-  './src/js/sound.js?v=3.8.0',
-  './src/js/calculator.js?v=3.8.0',
-  './src/js/currency.js?v=3.8.0',
-  './src/js/birthday.js?v=3.8.0',
-  './src/js/units.js?v=3.8.0',
-  './src/js/health.js?v=3.8.0',
-  './src/js/share-card.js?v=3.8.0',
-  './src/js/scene.js?v=3.8.0',
-  './src/js/main.js?v=3.8.0',
+  './src/js/sound.js?v=3.9.0',
+  './src/js/calculator.js?v=3.9.0',
+  './src/js/currency.js?v=3.9.0',
+  './src/js/birthday.js?v=3.9.0',
+  './src/js/units.js?v=3.9.0',
+  './src/js/health.js?v=3.9.0',
+  './src/js/finance.js?v=3.9.0',
+  './src/js/share-card.js?v=3.9.0',
+  './src/js/scene.js?v=3.9.0',
+  './src/js/main.js?v=3.9.0',
   './assets/favicon.svg',
   './assets/favicon-32.png',
   './assets/favicon-16.png',
@@ -40,7 +41,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) {
+  if (url.origin !== self.location.origin || url.pathname.endsWith('.apk')) {
     return;
   }
 

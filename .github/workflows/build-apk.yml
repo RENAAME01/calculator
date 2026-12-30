@@ -3,6 +3,8 @@ name: Build Android APK
 on:
   push:
     branches: [ main, master ]
+    paths-ignore:
+      - '*.apk'
   workflow_dispatch:
 
 permissions:
@@ -53,3 +55,15 @@ jobs:
             Download `GOD-CALCULATOR-v${{ steps.ver.outputs.version }}.apk` below and install it on your Android device.
           files: GOD-CALCULATOR-v${{ steps.ver.outputs.version }}.apk
           make_latest: true
+
+      - name: Commit APK to Repo Root for Website Download
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          find . -maxdepth 1 -name "GOD-CALCULATOR-v*.apk" ! -name "GOD-CALCULATOR-v${{ steps.ver.outputs.version }}.apk" -delete
+          git add -A "GOD-CALCULATOR-v*.apk"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(apk): bundle GOD-CALCULATOR-v${{ steps.ver.outputs.version }}.apk [skip ci]"
+            git pull --rebase origin "${{ github.ref_name }}"
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi

@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.9.0] - 2026-12-30
+- feat: add `Finance` sub-category under `Tools` with 7 dedicated 3D worlds (`+374Z` to `+506Z`): Loan / EMI Vault, GST Tax Studio (Indian `5/12/18/28%` slabs + Exclusive/Inclusive), Discount Price Lab, SIP & Compound Wealth Lab, Simple Interest & Quarterly FD Desk, Bill / Tip Splitter Cafe, and Profit Margin & Markup Lab
+- feat: add `src/js/finance.js`, custom 3D finance props (coin stacks, gold bars, growth charts, cards), adaptive floating `#finance-bar`, PNG share cards for all 7 finance tools, and Node unit tests (`tests/finance.test.mjs`)
+- chore: expand `sharedGround` for `+506Z`, check off all 7 Finance & Shopping Hub items in `UPCOMING.md`, bump `?v=3.9.0` and `sw.js` cache, and sync Android WebView assets (`versionCode 27`)
+
+## [3.8.1] - 2026-12-30
+- fix: update `.github/workflows/build-apk.yml` to commit the freshly built `GOD-CALCULATOR-v<version>.apk` to the repo root (removing older APKs, guarded by `paths-ignore` + `[skip ci]`) so the website download button serves the real APK binary instead of falling back to `index.html` (`.apk.html`)
+- fix: bypass `.apk` requests in `sw.js` so the Service Worker never intercepts APK downloads
+- chore: bump `?v=3.8.1` cache-busting query strings, `sw.js` cache, and sync Android WebView assets (`versionCode 26`)
+
 ## [3.8.0] - 2026-12-29
 - feat: add `Health & Fitness` sub-category under `Tools` with 3 dedicated 3D worlds: BMI (`+308Z`, Body Metrics Lab with gauge bar & ideal weight range), BMR & Daily Calories (`+330Z`, Metabolism Studio with Mifflin-St Jeor TDEE/Cut/Bulk), and Water & Body Fat (`+352Z`, Hydration & Fat Lab with US Navy / BMI fallback)
 - feat: add `src/js/health.js`, custom 3D wellness props (dumbbells, kettlebells, water bottles), floating `#health-bar`, PNG share cards for all 3 health tools, and Node unit tests (`tests/health.test.mjs`)

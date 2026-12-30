@@ -17,6 +17,13 @@ const ANGLE_Z_OFFSET = 286;
 const BMI_Z_OFFSET = 308;
 const BMR_Z_OFFSET = 330;
 const HYDRATION_Z_OFFSET = 352;
+const EMI_Z_OFFSET = 374;
+const GST_Z_OFFSET = 396;
+const DISCOUNT_Z_OFFSET = 418;
+const SIP_Z_OFFSET = 440;
+const FD_Z_OFFSET = 462;
+const SPLIT_Z_OFFSET = 484;
+const MARGIN_Z_OFFSET = 506;
 const UNIT_Z_OFFSETS = {
   length: LENGTH_Z_OFFSET,
   weight: WEIGHT_Z_OFFSET,
@@ -35,6 +42,15 @@ const HEALTH_Z_OFFSETS = {
   bmi: BMI_Z_OFFSET,
   bmr: BMR_Z_OFFSET,
   hydration: HYDRATION_Z_OFFSET
+};
+const FINANCE_Z_OFFSETS = {
+  emi: EMI_Z_OFFSET,
+  gst: GST_Z_OFFSET,
+  discount: DISCOUNT_Z_OFFSET,
+  sip: SIP_Z_OFFSET,
+  fd: FD_Z_OFFSET,
+  split: SPLIT_Z_OFFSET,
+  margin: MARGIN_Z_OFFSET
 };
 
 const THEMES = [
@@ -659,6 +675,191 @@ const HEALTH_THEMES = {
       fn:  { bg: 0x4f46e5, fg: '#e0e7ff', rough: 0.34, metal: 0.28 },
       clr: { bg: 0xbe123c, fg: '#ffe4e6', rough: 0.40, metal: 0.18 },
       eq:  { bg: 0x38bdf8, fg: '#082f49', rough: 0.24, metal: 0.50 }
+    }
+  }
+};
+
+const FINANCE_THEMES = {
+  emi: {
+    id: 'emi_vault',
+    name: 'Loan & EMI Vault',
+    keyShape: 'square',
+    bgCss: 'radial-gradient(circle at 30% 20%, #1c2434, #0b0f17)',
+    groundColor: 0x151c29,
+    matColor: 0x0c111b,
+    ambientColor: 0xfef3c7,
+    ambientInt: 0.52,
+    sunColor: 0xfffbeb,
+    sunInt: 0.96,
+    fillColor: 0xf59e0b,
+    fillInt: 0.36,
+    rails: [0xf59e0b, 0x34d399],
+    topBarColor: 0xf59e0b,
+    chassis: { color: 0x222c40, rough: 0.36, metal: 0.38 },
+    bezel: { color: 0xf59e0b, rough: 0.22, metal: 0.62 },
+    lcd: { bg: '#090e17', border: '#f59e0b', sheen: 'rgba(245,158,11,0.11)', label: '#fcd34d', accent: '#6ee7b7', stripBg: 'rgba(245,158,11,0.18)', stripFg: '#fde68a', toBg: 'rgba(52,211,153,0.12)', toLabel: '#a7f3d0', val: '#fbbf24' },
+    keys: {
+      num: { bg: 0x2e3b54, fg: '#f8fafc', rough: 0.38, metal: 0.22 },
+      op:  { bg: 0xd97706, fg: '#fef3c7', rough: 0.30, metal: 0.36 },
+      fn:  { bg: 0x059669, fg: '#d1fae5', rough: 0.32, metal: 0.30 },
+      clr: { bg: 0xbe123c, fg: '#ffe4e6', rough: 0.40, metal: 0.18 },
+      eq:  { bg: 0xfbbf24, fg: '#291502', rough: 0.22, metal: 0.55 }
+    }
+  },
+  gst: {
+    id: 'gst_studio',
+    name: 'GST Tax Studio',
+    keyShape: 'square',
+    bgCss: 'radial-gradient(circle at 30% 20%, #1d1a38, #0c0a1a)',
+    groundColor: 0x16142d,
+    matColor: 0x0d0b1c,
+    ambientColor: 0xe0e7ff,
+    ambientInt: 0.52,
+    sunColor: 0xf5f3ff,
+    sunInt: 0.96,
+    fillColor: 0x818cf8,
+    fillInt: 0.38,
+    rails: [0x818cf8, 0xfbbf24],
+    topBarColor: 0x818cf8,
+    chassis: { color: 0x25214a, rough: 0.36, metal: 0.34 },
+    bezel: { color: 0x818cf8, rough: 0.24, metal: 0.54 },
+    lcd: { bg: '#0a0818', border: '#818cf8', sheen: 'rgba(129,140,248,0.12)', label: '#a5b4fc', accent: '#fcd34d', stripBg: 'rgba(129,140,248,0.20)', stripFg: '#c7d2fe', toBg: 'rgba(251,191,36,0.13)', toLabel: '#fde68a', val: '#a5b4fc' },
+    keys: {
+      num: { bg: 0x332d63, fg: '#eef2ff', rough: 0.38, metal: 0.22 },
+      op:  { bg: 0x4f46e5, fg: '#e0e7ff', rough: 0.32, metal: 0.30 },
+      fn:  { bg: 0xd97706, fg: '#fef3c7', rough: 0.32, metal: 0.32 },
+      clr: { bg: 0xbe123c, fg: '#ffe4e6', rough: 0.40, metal: 0.18 },
+      eq:  { bg: 0x818cf8, fg: '#1e1b4b', rough: 0.24, metal: 0.50 }
+    }
+  },
+  discount: {
+    id: 'discount_lab',
+    name: 'Discount Price Lab',
+    keyShape: 'square',
+    bgCss: 'radial-gradient(circle at 30% 20%, #331426, #160811)',
+    groundColor: 0x29101f,
+    matColor: 0x170811,
+    ambientColor: 0xffe4e6,
+    ambientInt: 0.52,
+    sunColor: 0xfff1f2,
+    sunInt: 0.96,
+    fillColor: 0xf43f5e,
+    fillInt: 0.38,
+    rails: [0xf43f5e, 0x4ade80],
+    topBarColor: 0xf43f5e,
+    chassis: { color: 0x3d192e, rough: 0.38, metal: 0.30 },
+    bezel: { color: 0xf43f5e, rough: 0.24, metal: 0.52 },
+    lcd: { bg: '#14060f', border: '#f43f5e', sheen: 'rgba(244,63,94,0.12)', label: '#fda4af', accent: '#86efac', stripBg: 'rgba(244,63,94,0.20)', stripFg: '#fecdd3', toBg: 'rgba(74,222,128,0.14)', toLabel: '#bbf7d0', val: '#fb7185' },
+    keys: {
+      num: { bg: 0x52213d, fg: '#fff1f2', rough: 0.38, metal: 0.20 },
+      op:  { bg: 0xe11d48, fg: '#ffe4e6', rough: 0.32, metal: 0.28 },
+      fn:  { bg: 0x16a34a, fg: '#dcfce7', rough: 0.34, metal: 0.28 },
+      clr: { bg: 0x9f1239, fg: '#ffe4e6', rough: 0.40, metal: 0.18 },
+      eq:  { bg: 0x4ade80, fg: '#052e16', rough: 0.24, metal: 0.48 }
+    }
+  },
+  sip: {
+    id: 'sip_lab',
+    name: 'Wealth Growth Lab',
+    keyShape: 'square',
+    bgCss: 'radial-gradient(circle at 30% 20%, #0e2e20, #06150f)',
+    groundColor: 0x0b2419,
+    matColor: 0x06140e,
+    ambientColor: 0xd1fae5,
+    ambientInt: 0.52,
+    sunColor: 0xecfdf5,
+    sunInt: 0.96,
+    fillColor: 0x10b981,
+    fillInt: 0.38,
+    rails: [0x10b981, 0x38bdf8],
+    topBarColor: 0x10b981,
+    chassis: { color: 0x143b2a, rough: 0.36, metal: 0.34 },
+    bezel: { color: 0x10b981, rough: 0.24, metal: 0.54 },
+    lcd: { bg: '#04120c', border: '#10b981', sheen: 'rgba(16,185,129,0.12)', label: '#6ee7b7', accent: '#7dd3fc', stripBg: 'rgba(16,185,129,0.18)', stripFg: '#a7f3d0', toBg: 'rgba(56,189,248,0.13)', toLabel: '#bae6fd', val: '#34d399' },
+    keys: {
+      num: { bg: 0x1c4f39, fg: '#ecfdf5', rough: 0.38, metal: 0.20 },
+      op:  { bg: 0x059669, fg: '#d1fae5', rough: 0.32, metal: 0.28 },
+      fn:  { bg: 0x0284c7, fg: '#e0f2fe', rough: 0.34, metal: 0.28 },
+      clr: { bg: 0xbe123c, fg: '#ffe4e6', rough: 0.40, metal: 0.18 },
+      eq:  { bg: 0x34d399, fg: '#022c22', rough: 0.24, metal: 0.50 }
+    }
+  },
+  fd: {
+    id: 'fd_desk',
+    name: 'Fixed Deposit Desk',
+    keyShape: 'square',
+    bgCss: 'radial-gradient(circle at 30% 20%, #2b2416, #141009)',
+    groundColor: 0x221c11,
+    matColor: 0x130f09,
+    ambientColor: 0xfef3c7,
+    ambientInt: 0.52,
+    sunColor: 0xfffbeb,
+    sunInt: 0.96,
+    fillColor: 0xeab308,
+    fillInt: 0.36,
+    rails: [0xeab308, 0x34d399],
+    topBarColor: 0xeab308,
+    chassis: { color: 0x362d1b, rough: 0.38, metal: 0.36 },
+    bezel: { color: 0xeab308, rough: 0.22, metal: 0.60 },
+    lcd: { bg: '#120e07', border: '#eab308', sheen: 'rgba(234,179,8,0.12)', label: '#fde047', accent: '#6ee7b7', stripBg: 'rgba(234,179,8,0.18)', stripFg: '#fef08a', toBg: 'rgba(52,211,153,0.13)', toLabel: '#a7f3d0', val: '#facc15' },
+    keys: {
+      num: { bg: 0x473b24, fg: '#fefce8', rough: 0.38, metal: 0.22 },
+      op:  { bg: 0xca8a04, fg: '#fef9c3', rough: 0.30, metal: 0.36 },
+      fn:  { bg: 0x059669, fg: '#d1fae5', rough: 0.32, metal: 0.30 },
+      clr: { bg: 0xbe123c, fg: '#ffe4e6', rough: 0.40, metal: 0.18 },
+      eq:  { bg: 0xfacc15, fg: '#261b02', rough: 0.22, metal: 0.54 }
+    }
+  },
+  split: {
+    id: 'split_cafe',
+    name: 'Split & Tip Cafe',
+    keyShape: 'square',
+    bgCss: 'radial-gradient(circle at 30% 20%, #2e1d16, #150c09)',
+    groundColor: 0x241611,
+    matColor: 0x140c09,
+    ambientColor: 0xffedd5,
+    ambientInt: 0.54,
+    sunColor: 0xfff7ed,
+    sunInt: 0.96,
+    fillColor: 0xfb923c,
+    fillInt: 0.36,
+    rails: [0xfb923c, 0x38bdf8],
+    topBarColor: 0xfb923c,
+    chassis: { color: 0x3b241b, rough: 0.40, metal: 0.28 },
+    bezel: { color: 0xfb923c, rough: 0.24, metal: 0.50 },
+    lcd: { bg: '#140b08', border: '#fb923c', sheen: 'rgba(251,146,60,0.12)', label: '#fdba74', accent: '#7dd3fc', stripBg: 'rgba(251,146,60,0.18)', stripFg: '#fed7aa', toBg: 'rgba(56,189,248,0.13)', toLabel: '#bae6fd', val: '#fb923c' },
+    keys: {
+      num: { bg: 0x4f3125, fg: '#fff7ed', rough: 0.40, metal: 0.18 },
+      op:  { bg: 0xea580c, fg: '#ffedd5', rough: 0.32, metal: 0.28 },
+      fn:  { bg: 0x0284c7, fg: '#e0f2fe', rough: 0.34, metal: 0.28 },
+      clr: { bg: 0xbe123c, fg: '#ffe4e6', rough: 0.40, metal: 0.18 },
+      eq:  { bg: 0xfb923c, fg: '#2b0f03', rough: 0.24, metal: 0.48 }
+    }
+  },
+  margin: {
+    id: 'margin_lab',
+    name: 'Commerce Margin Lab',
+    keyShape: 'square',
+    bgCss: 'radial-gradient(circle at 30% 20%, #162436, #09101a)',
+    groundColor: 0x111c2b,
+    matColor: 0x09101a,
+    ambientColor: 0xe0f2fe,
+    ambientInt: 0.52,
+    sunColor: 0xf0f9ff,
+    sunInt: 0.96,
+    fillColor: 0x22d3ee,
+    fillInt: 0.38,
+    rails: [0x22d3ee, 0x4ade80],
+    topBarColor: 0x22d3ee,
+    chassis: { color: 0x1b2e45, rough: 0.36, metal: 0.36 },
+    bezel: { color: 0x22d3ee, rough: 0.22, metal: 0.56 },
+    lcd: { bg: '#060e18', border: '#22d3ee', sheen: 'rgba(34,211,238,0.12)', label: '#67e8f9', accent: '#86efac', stripBg: 'rgba(34,211,238,0.18)', stripFg: '#a5f3fc', toBg: 'rgba(74,222,128,0.13)', toLabel: '#bbf7d0', val: '#22d3ee' },
+    keys: {
+      num: { bg: 0x253e5c, fg: '#f0f9ff', rough: 0.38, metal: 0.22 },
+      op:  { bg: 0x0891b2, fg: '#cffafe', rough: 0.32, metal: 0.32 },
+      fn:  { bg: 0x16a34a, fg: '#dcfce7', rough: 0.32, metal: 0.30 },
+      clr: { bg: 0xbe123c, fg: '#ffe4e6', rough: 0.40, metal: 0.18 },
+      eq:  { bg: 0x22d3ee, fg: '#04252e', rough: 0.22, metal: 0.52 }
     }
   }
 };
@@ -2127,9 +2328,9 @@ function createSceneContext(stageEl) {
 
   // One shared floor plane avoids seams between stations during camera glides.
   const sharedGroundMat = stdMat(THEMES[0].groundColor, 0.94, 0.02);
-  const sharedGround = new THREE.Mesh(new THREE.PlaneGeometry(940, 940), sharedGroundMat);
+  const sharedGround = new THREE.Mesh(new THREE.PlaneGeometry(1300, 1300), sharedGroundMat);
   sharedGround.rotation.x = -Math.PI / 2;
-  sharedGround.position.set((THEMES.length - 1) * STATION_SPACING * 0.5, 0, 165);
+  sharedGround.position.set((THEMES.length - 1) * STATION_SPACING * 0.5, 0, 250);
   sharedGround.receiveShadow = true;
   scene.add(sharedGround);
 
@@ -3682,6 +3883,103 @@ function createSceneContext(stageEl) {
         propsGroup.add(drop);
         allActors.push({ stationKey, kind: 'spinFloat', m: drop, x: dx, y: dy, phase: ph });
       });
+    } else if (theme.id === 'emi_vault' || theme.id === 'gst_studio' || theme.id === 'discount_lab' || theme.id === 'sip_lab' || theme.id === 'fd_desk' || theme.id === 'split_cafe' || theme.id === 'margin_lab') {
+      const makeCoinStack = (count, col = 0xfbbf24) => {
+        const g = new THREE.Group();
+        const coinGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.08, 18);
+        const coinMat = stdMat(col, 0.22, 0.82);
+        for (let i = 0; i < count; i++) {
+          const coin = new THREE.Mesh(coinGeo, coinMat);
+          coin.position.y = 0.04 + i * 0.088;
+          coin.position.x = (i % 2 === 0 ? 0.01 : -0.01);
+          coin.castShadow = true;
+          g.add(coin);
+        }
+        return g;
+      };
+
+      const makeGoldBar = (col = 0xf59e0b) => {
+        const g = new THREE.Group();
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.26, 0.44), stdMat(col, 0.2, 0.85));
+        bar.position.y = 0.13;
+        bar.castShadow = true;
+        g.add(bar);
+        return g;
+      };
+
+      const makeGrowthBars = (c1, c2, c3) => {
+        const g = new THREE.Group();
+        [[0.45, -0.32, c1], [0.78, 0, c2], [1.15, 0.32, c3]].forEach(([h, x, col]) => {
+          const b = new THREE.Mesh(new THREE.BoxGeometry(0.24, h, 0.24), stdMat(col, 0.28, 0.45));
+          b.position.set(x, h * 0.5, 0);
+          b.castShadow = true;
+          g.add(b);
+        });
+        return g;
+      };
+
+      const p1 = theme.rails[0];
+      const p2 = theme.rails[1];
+
+      if (theme.id === 'emi_vault' || theme.id === 'fd_desk') {
+        const s1 = makeCoinStack(8, p1);
+        s1.position.set(-sideX - 0.35, 0, -1.3);
+        propsGroup.add(s1);
+        const s2 = makeCoinStack(5, p2);
+        s2.position.set(-sideX - 0.35, 0, 1.45);
+        propsGroup.add(s2);
+        const gb1 = makeGoldBar(p1);
+        gb1.position.set(sideX + 0.38, 0, -1.3);
+        gb1.rotation.y = 0.35;
+        propsGroup.add(gb1);
+        const s3 = makeCoinStack(6, p2);
+        s3.position.set(sideX + 0.38, 0, 1.45);
+        propsGroup.add(s3);
+      } else if (theme.id === 'sip_lab' || theme.id === 'margin_lab') {
+        const g1 = makeGrowthBars(p2, p1, 0x4ade80);
+        g1.position.set(-sideX - 0.35, 0, -1.35);
+        g1.rotation.y = 0.28;
+        propsGroup.add(g1);
+        const g2 = makeGrowthBars(p1, 0x4ade80, p2);
+        g2.scale.setScalar(0.85);
+        g2.position.set(sideX + 0.38, 0, 1.4);
+        g2.rotation.y = -0.3;
+        propsGroup.add(g2);
+        const s1 = makeCoinStack(6, p1);
+        s1.position.set(sideX + 0.38, 0, -1.35);
+        propsGroup.add(s1);
+        const s2 = makeCoinStack(4, p2);
+        s2.position.set(-sideX - 0.35, 0, 1.4);
+        propsGroup.add(s2);
+      } else {
+        // gst_studio, discount_lab, split_cafe: sleek coin stacks + receipt/card blocks.
+        const s1 = makeCoinStack(7, p1);
+        s1.position.set(-sideX - 0.35, 0, -1.3);
+        propsGroup.add(s1);
+        const s2 = makeCoinStack(5, p2);
+        s2.position.set(sideX + 0.38, 0, 1.4);
+        propsGroup.add(s2);
+        const card = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.08, 0.62), stdMat(p1, 0.25, 0.65));
+        card.position.set(sideX + 0.38, 0.06, -1.3);
+        card.rotation.y = -0.25;
+        card.castShadow = true;
+        propsGroup.add(card);
+        const tag = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.10, 0.52), stdMat(p2, 0.32, 0.45));
+        tag.position.set(-sideX - 0.35, 0.07, 1.4);
+        tag.rotation.y = 0.22;
+        tag.castShadow = true;
+        propsGroup.add(tag);
+      }
+
+      [[-1.38, 0.92, topZ - 0.15, p1, 0.4], [1.38, 0.92, botZ + 0.22, p2, 2.0]].forEach(([dx, dy, dz, col, ph]) => {
+        const gem = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.22, 0),
+          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.42, roughness: 0.2, metalness: 0.65 })
+        );
+        gem.position.set(dx, dy, dz);
+        propsGroup.add(gem);
+        allActors.push({ stationKey, kind: 'spinFloat', m: gem, x: dx, y: dy, phase: ph });
+      });
     }
   }
 
@@ -3892,6 +4190,170 @@ function createSceneContext(stageEl) {
       theme,
       root: hRoot,
       ...hParts
+    };
+  });
+
+  function buildFinanceConsole(theme, stationRoot, stationKey, mode) {
+    const calcRoot = new THREE.Group();
+    stationRoot.add(calcRoot);
+    const calcFlat = new THREE.Group();
+    calcFlat.rotation.x = -Math.PI / 2;
+    calcFlat.position.y = BODY_D * 0.5;
+    calcRoot.add(calcFlat);
+
+    const chassisGeo = new THREE.ExtrudeGeometry(roundedRect(BODY_W, BODY_H, 0.45), {
+      depth: BODY_D, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.08, bevelSegments: 4
+    });
+    chassisGeo.translate(0, 0, -BODY_D);
+    const chassisMesh = new THREE.Mesh(chassisGeo, stdMat(theme.chassis.color, theme.chassis.rough, theme.chassis.metal));
+    chassisMesh.castShadow = true;
+    chassisMesh.receiveShadow = true;
+    calcFlat.add(chassisMesh);
+
+    const railGeo = new THREE.BoxGeometry(0.11, BODY_H - 1.0, 0.16);
+    [-1, 1].forEach((side, i) => {
+      const rail = new THREE.Mesh(railGeo, stdMat(theme.rails[i], 0.25, 0.60));
+      rail.position.set(side * (BODY_W * 0.5 + 0.03), 0, -BODY_D * 0.42);
+      calcFlat.add(rail);
+    });
+
+    const topBar = new THREE.Mesh(
+      new THREE.BoxGeometry(BODY_W - 1.2, 0.14, 0.16),
+      stdMat(theme.topBarColor, 0.24, 0.62)
+    );
+    topBar.position.set(0, BODY_H * 0.5 - 0.22, 0.07);
+    calcFlat.add(topBar);
+
+    const fDispH = 3.55;
+    const fDispY = BODY_H * 0.5 - PAD_TOP - fDispH * 0.5;
+    const bezelGeo = new THREE.ExtrudeGeometry(roundedRect(GRID_W + 0.14, fDispH + 0.16, 0.22), {
+      depth: 0.14, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3
+    });
+    const bezelMesh = new THREE.Mesh(bezelGeo, stdMat(theme.bezel.color, theme.bezel.rough, theme.bezel.metal));
+    bezelMesh.position.set(0, fDispY, -0.02);
+    calcFlat.add(bezelMesh);
+
+    const lcdCanvas = document.createElement('canvas');
+    lcdCanvas.width = 768;
+    lcdCanvas.height = 540;
+    const lcdCtx = lcdCanvas.getContext('2d');
+    const lcdTex = new THREE.CanvasTexture(lcdCanvas);
+    lcdTex.anisotropy = 4;
+
+    const lcdPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(GRID_W - 0.08, fDispH - 0.08),
+      new THREE.MeshBasicMaterial({ map: lcdTex })
+    );
+    lcdPlane.position.set(0, fDispY, 0.16);
+    calcFlat.add(lcdPlane);
+
+    const keyGroups = [];
+    const keypadTop = fDispY - fDispH * 0.5 - 0.34;
+    const btnH = 0.86;
+    const rowGap = 0.22;
+    const colGap = 0.18;
+    const btnW = (GRID_W - colGap) * 0.5;
+
+    const layouts = {
+      emi: [
+        [{ id: 'EMI_P_DOWN', label: 'LOAN −', kind: 'num' }, { id: 'EMI_P_UP', label: 'LOAN +', kind: 'op' }],
+        [{ id: 'EMI_R_DOWN', label: 'RATE −', kind: 'num' }, { id: 'EMI_R_UP', label: 'RATE +', kind: 'op' }],
+        [{ id: 'EMI_TENURE_UNIT', label: 'MO / YR', kind: 'fn' }, { id: 'COPY', label: 'COPY EMI', kind: 'eq' }]
+      ],
+      gst: [
+        [{ id: 'GST_5', label: '5% GST', kind: 'num' }, { id: 'GST_12', label: '12% GST', kind: 'num' }],
+        [{ id: 'GST_18', label: '18% GST', kind: 'op' }, { id: 'GST_28', label: '28% GST', kind: 'op' }],
+        [{ id: 'GST_MODE', label: 'EX / INC', kind: 'fn' }, { id: 'COPY', label: 'COPY GST', kind: 'eq' }]
+      ],
+      discount: [
+        [{ id: 'DISC_10', label: '10% OFF', kind: 'num' }, { id: 'DISC_20', label: '20% OFF', kind: 'num' }],
+        [{ id: 'DISC_30', label: '30% OFF', kind: 'op' }, { id: 'DISC_50', label: '50% OFF', kind: 'op' }],
+        [{ id: 'DISC_EXTRA', label: '+10% EXT', kind: 'fn' }, { id: 'COPY', label: 'COPY DEAL', kind: 'eq' }]
+      ],
+      sip: [
+        [{ id: 'SIP_AMT_DOWN', label: 'AMT −', kind: 'num' }, { id: 'SIP_AMT_UP', label: 'AMT +', kind: 'op' }],
+        [{ id: 'SIP_YR_DOWN', label: 'YRS −', kind: 'num' }, { id: 'SIP_YR_UP', label: 'YRS +', kind: 'op' }],
+        [{ id: 'SIP_MODE', label: 'SIP / LS', kind: 'fn' }, { id: 'COPY', label: 'COPY SIP', kind: 'eq' }]
+      ],
+      fd: [
+        [{ id: 'FD_P_DOWN', label: 'AMT −', kind: 'num' }, { id: 'FD_P_UP', label: 'AMT +', kind: 'op' }],
+        [{ id: 'FD_R_DOWN', label: 'RATE −', kind: 'num' }, { id: 'FD_R_UP', label: 'RATE +', kind: 'op' }],
+        [{ id: 'FD_MODE', label: 'FD / SI', kind: 'fn' }, { id: 'COPY', label: 'COPY FD', kind: 'eq' }]
+      ],
+      split: [
+        [{ id: 'SPLIT_TIP_DOWN', label: 'TIP −', kind: 'num' }, { id: 'SPLIT_TIP_UP', label: 'TIP +', kind: 'op' }],
+        [{ id: 'SPLIT_PPL_DOWN', label: 'PPL −', kind: 'num' }, { id: 'SPLIT_PPL_UP', label: 'PPL +', kind: 'op' }],
+        [{ id: 'SPLIT_TIP_0', label: 'NO TIP', kind: 'fn' }, { id: 'COPY', label: 'COPY SPLIT', kind: 'eq' }]
+      ],
+      margin: [
+        [{ id: 'MGN_COST_DOWN', label: 'COST −', kind: 'num' }, { id: 'MGN_COST_UP', label: 'COST +', kind: 'op' }],
+        [{ id: 'MGN_SELL_DOWN', label: 'SELL −', kind: 'num' }, { id: 'MGN_SELL_UP', label: 'SELL +', kind: 'op' }],
+        [{ id: 'MGN_PLUS25', label: '+25% MRK', kind: 'fn' }, { id: 'COPY', label: 'COPY MGN', kind: 'eq' }]
+      ]
+    };
+
+    const rows = layouts[mode] || layouts.emi;
+    rows.forEach((row, rIdx) => {
+      const cy = keypadTop - btnH * 0.5 - rIdx * (btnH + rowGap);
+      row.forEach((def, cIdx) => {
+        const cx = -GRID_W * 0.5 + btnW * 0.5 + cIdx * (btnW + colGap);
+        const pal = theme.keys[def.kind];
+        const kg = new THREE.Group();
+        kg.position.set(cx, cy, 0.08);
+        kg.userData = { def, baseZ: 0.08, pressDepth: 0.14 };
+
+        const kGeo = new THREE.ExtrudeGeometry(roundedRect(btnW - 0.04, btnH - 0.04, 0.18), {
+          depth: keyDepth, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.035, bevelSegments: 3
+        });
+        const kMesh = new THREE.Mesh(kGeo, stdMat(pal.bg, pal.rough, pal.metal));
+        kMesh.castShadow = true;
+        kMesh.receiveShadow = true;
+        kMesh.userData.keyGroup = kg;
+        kg.add(kMesh);
+
+        const lc = document.createElement('canvas');
+        lc.width = 320;
+        lc.height = 160;
+        const lctx = lc.getContext('2d');
+        lctx.fillStyle = pal.fg;
+        lctx.font = '800 40px ui-sans-serif, system-ui, sans-serif';
+        lctx.textAlign = 'center';
+        lctx.textBaseline = 'middle';
+        lctx.fillText(def.label, 160, 82);
+        const ltex = new THREE.CanvasTexture(lc);
+        ltex.anisotropy = 4;
+
+        const face = new THREE.Mesh(
+          new THREE.PlaneGeometry(btnW - 0.16, btnH - 0.16),
+          new THREE.MeshBasicMaterial({ map: ltex, transparent: true })
+        );
+        face.position.z = keyDepth + 0.05;
+        face.userData.keyGroup = kg;
+        kg.add(face);
+
+        calcFlat.add(kg);
+        keyGroups.push(kg);
+      });
+    });
+
+    return { calcRoot, lcdCanvas, lcdCtx, lcdTex, keyGroups };
+  }
+
+  const financeStations = {};
+  FINANCE_MODES.forEach((mode) => {
+    const theme = FINANCE_THEMES[mode];
+    const z = FINANCE_Z_OFFSETS[mode];
+    const fRoot = new THREE.Group();
+    fRoot.position.set(0, 0, z);
+    scene.add(fRoot);
+    const fParts = buildFinanceConsole(theme, fRoot, mode, mode);
+    buildStationEnvironment(theme, fRoot, mode);
+    financeStations[mode] = {
+      index: mode,
+      z,
+      theme,
+      root: fRoot,
+      ...fParts
     };
   });
 
@@ -4408,6 +4870,319 @@ function createSceneContext(stageEl) {
     lcdTex.needsUpdate = true;
   }
 
+  function drawFinanceLcd(st, mode) {
+    const { lcdCanvas, lcdCtx, lcdTex, theme } = st;
+    const w = lcdCanvas.width;
+    const h = lcdCanvas.height;
+    const c = theme.lcd;
+
+    lcdCtx.fillStyle = c.bg;
+    lcdCtx.fillRect(0, 0, w, h);
+
+    lcdCtx.strokeStyle = c.border;
+    lcdCtx.lineWidth = 6;
+    lcdCtx.strokeRect(4, 4, w - 8, h - 8);
+
+    const sheen = lcdCtx.createLinearGradient(0, 0, 0, h * 0.45);
+    sheen.addColorStop(0, c.sheen);
+    sheen.addColorStop(1, 'rgba(255,255,255,0)');
+    lcdCtx.fillStyle = sheen;
+    lcdCtx.fillRect(8, 8, w - 16, h * 0.45);
+
+    const titles = {
+      emi: 'LOAN / EMI VAULT',
+      gst: 'GST TAX STUDIO',
+      discount: 'DISCOUNT PRICE LAB',
+      sip: 'SIP & COMPOUND LAB',
+      fd: 'SIMPLE & FD DESK',
+      split: 'BILL / TIP SPLITTER',
+      margin: 'PROFIT MARGIN LAB'
+    };
+
+    lcdCtx.fillStyle = c.stripBg;
+    lcdCtx.fillRect(28, 24, w - 56, 46);
+    lcdCtx.fillStyle = c.stripFg;
+    lcdCtx.font = '700 22px ui-monospace, SFMono-Regular, Menlo, monospace';
+    lcdCtx.textAlign = 'left';
+    lcdCtx.textBaseline = 'middle';
+    lcdCtx.fillText(titles[mode] || 'FINANCE', 44, 47);
+
+    if (mode === 'emi') {
+      const s = calculateEmiStats();
+      lcdCtx.textAlign = 'right';
+      lcdCtx.fillStyle = c.accent;
+      lcdCtx.fillText(`${s.rate}% · ${s.months}m`, w - 44, 47);
+
+      lcdCtx.textAlign = 'left';
+      lcdCtx.fillStyle = c.label;
+      lcdCtx.font = '700 21px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText('MONTHLY EMI', 36, 108);
+
+      lcdCtx.fillStyle = c.val;
+      lcdCtx.font = '800 72px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(formatMoney(s.emi, s.emi >= 1e7), 36, 174);
+
+      // Principal vs Interest split bar.
+      const barX = 36, barY = 238, barW = w - 72, barH = 22;
+      const pW = Math.max(8, Math.round(barW * s.principalRatio));
+      lcdCtx.fillStyle = '#34d399';
+      lcdCtx.fillRect(barX, barY, pW, barH);
+      lcdCtx.fillStyle = '#fb7185';
+      lcdCtx.fillRect(barX + pW, barY, barW - pW, barH);
+
+      lcdCtx.font = '600 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillStyle = '#6ee7b7';
+      lcdCtx.fillText(`Principal ${Math.round(s.principalRatio * 100)}%`, barX, barY + 42);
+      lcdCtx.textAlign = 'right';
+      lcdCtx.fillStyle = '#fda4af';
+      lcdCtx.fillText(`Interest ${Math.round((1 - s.principalRatio) * 100)}%`, barX + barW, barY + 42);
+
+      lcdCtx.fillStyle = c.toBg;
+      lcdCtx.fillRect(36, 316, (w - 88) * 0.5, 176);
+      lcdCtx.fillRect(52 + (w - 88) * 0.5, 316, (w - 88) * 0.5, 176);
+
+      lcdCtx.textAlign = 'left';
+      lcdCtx.fillStyle = c.toLabel;
+      lcdCtx.font = '700 20px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText('TOTAL INTEREST', 56, 356);
+      lcdCtx.fillStyle = '#fda4af';
+      lcdCtx.font = '800 34px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(formatMoney(s.totalInterest, true), 56, 412);
+      lcdCtx.fillStyle = c.label;
+      lcdCtx.font = '600 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`Loan: ${formatMoney(s.principal, true)}`, 56, 460);
+
+      const rx = 72 + (w - 88) * 0.5;
+      lcdCtx.fillStyle = c.toLabel;
+      lcdCtx.font = '700 20px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText('TOTAL PAYABLE', rx, 356);
+      lcdCtx.fillStyle = c.val;
+      lcdCtx.font = '800 34px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(formatMoney(s.totalPayable, true), rx, 412);
+      lcdCtx.fillStyle = c.label;
+      lcdCtx.font = '600 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`${(s.months / 12).toFixed(1)} yrs tenure`, rx, 460);
+    } else if (mode === 'gst') {
+      const s = calculateGstStats();
+      lcdCtx.textAlign = 'right';
+      lcdCtx.fillStyle = c.accent;
+      lcdCtx.fillText(`${s.mode === 'inclusive' ? 'INCLUSIVE' : 'EXCLUSIVE'} · ${s.rate}%`, w - 44, 47);
+
+      lcdCtx.textAlign = 'left';
+      lcdCtx.fillStyle = c.label;
+      lcdCtx.font = '700 21px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(s.mode === 'inclusive' ? 'NET BASE PRICE' : 'FINAL TOTAL (WITH GST)', 36, 108);
+
+      const heroVal = s.mode === 'inclusive' ? s.baseAmount : s.totalAmount;
+      lcdCtx.fillStyle = c.val;
+      lcdCtx.font = '800 68px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(formatMoney(heroVal, heroVal >= 1e7), 36, 178);
+
+      lcdCtx.fillStyle = c.toBg;
+      lcdCtx.fillRect(36, 240, w - 72, 112);
+      lcdCtx.fillStyle = c.toLabel;
+      lcdCtx.font = '700 20px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`TOTAL GST (${s.rate}%)`, 56, 276);
+      lcdCtx.fillStyle = c.accent;
+      lcdCtx.font = '800 40px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(formatMoney(s.gstAmount, s.gstAmount >= 1e7), 56, 322);
+
+      lcdCtx.fillStyle = c.stripBg;
+      lcdCtx.fillRect(36, 372, w - 72, 120);
+      lcdCtx.fillStyle = c.label;
+      lcdCtx.font = '700 22px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`CGST (${s.rate / 2}%): ${formatMoney(s.cgst, s.cgst >= 1e6)}`, 56, 412);
+      lcdCtx.fillText(`SGST (${s.rate / 2}%): ${formatMoney(s.sgst, s.sgst >= 1e6)}`, 56, 458);
+    } else if (mode === 'discount') {
+      const s = calculateDiscountStats();
+      lcdCtx.textAlign = 'right';
+      lcdCtx.fillStyle = c.accent;
+      lcdCtx.fillText(`${s.offPct}% OFF${s.extraPct > 0 ? ` + ${s.extraPct}%` : ''}`, w - 44, 47);
+
+      lcdCtx.textAlign = 'left';
+      lcdCtx.fillStyle = c.label;
+      lcdCtx.font = '700 21px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText('FINAL PRICE TO PAY', 36, 108);
+
+      lcdCtx.fillStyle = c.val;
+      lcdCtx.font = '800 72px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(formatMoney(s.finalPrice, s.finalPrice >= 1e7), 36, 178);
+
+      lcdCtx.fillStyle = c.toBg;
+      lcdCtx.fillRect(36, 246, w - 72, 122);
+      lcdCtx.fillStyle = c.toLabel;
+      lcdCtx.font = '700 21px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText('YOU SAVE', 56, 282);
+      lcdCtx.fillStyle = '#4ade80';
+      lcdCtx.font = '800 48px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(formatMoney(s.savings, s.savings >= 1e7), 56, 336);
+
+      lcdCtx.fillStyle = c.stripBg;
+      lcdCtx.fillRect(36, 390, w - 72, 102);
+      lcdCtx.fillStyle = c.label;
+      lcdCtx.font = '700 22px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`Original: ${formatMoney(s.originalPrice, s.originalPrice >= 1e7)}`, 56, 428);
+      lcdCtx.fillStyle = c.accent;
+      lcdCtx.fillText(`Effective Discount: ${s.effectivePct}%`, 56, 468);
+    } else if (mode === 'sip') {
+      const s = calculateSipStats();
+      lcdCtx.textAlign = 'right';
+      lcdCtx.fillStyle = c.accent;
+      lcdCtx.fillText(`${s.mode === 'lumpsum' ? 'LUMP SUM' : 'MONTHLY SIP'} · ${s.rate}%`, w - 44, 47);
+
+      lcdCtx.textAlign = 'left';
+      lcdCtx.fillStyle = c.label;
+      lcdCtx.font = '700 21px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`ESTIMATED VALUE (${s.years} YRS)`, 36, 108);
+
+      lcdCtx.fillStyle = c.val;
+      lcdCtx.font = '800 68px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(formatMoney(s.totalValue, true), 36, 174);
+
+      const barX = 36, barY = 238, barW = w - 72, barH = 22;
+      const iW = Math.max(8, Math.round(barW * s.investedRatio));
+      lcdCtx.fillStyle = '#38bdf8';
+      lcdCtx.fillRect(barX, barY, iW, barH);
+      lcdCtx.fillStyle = '#4ade80';
+      lcdCtx.fillRect(barX + iW, barY, barW - iW, barH);
+
+      lcdCtx.font = '600 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillStyle = '#7dd3fc';
+      lcdCtx.fillText(`Invested ${Math.round(s.investedRatio * 100)}%`, barX, barY + 42);
+      lcdCtx.textAlign = 'right';
+      lcdCtx.fillStyle = '#86efac';
+      lcdCtx.fillText(`Wealth Gain ${Math.round((1 - s.investedRatio) * 100)}%`, barX + barW, barY + 42);
+
+      lcdCtx.fillStyle = c.toBg;
+      lcdCtx.fillRect(36, 316, (w - 88) * 0.5, 176);
+      lcdCtx.fillRect(52 + (w - 88) * 0.5, 316, (w - 88) * 0.5, 176);
+
+      lcdCtx.textAlign = 'left';
+      lcdCtx.fillStyle = c.toLabel;
+      lcdCtx.font = '700 20px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText('INVESTED', 56, 356);
+      lcdCtx.fillStyle = '#7dd3fc';
+      lcdCtx.font = '800 34px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(formatMoney(s.invested, true), 56, 412);
+      lcdCtx.fillStyle = c.label;
+      lcdCtx.font = '600 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`${formatMoney(s.amount, true)}${s.mode === 'sip' ? '/mo' : ''}`, 56, 460);
+
+      const rx = 72 + (w - 88) * 0.5;
+      lcdCtx.fillStyle = c.toLabel;
+      lcdCtx.font = '700 20px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText('EST. RETURNS', rx, 356);
+      lcdCtx.fillStyle = '#4ade80';
+      lcdCtx.font = '800 34px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(formatMoney(s.returns, true), rx, 412);
+      lcdCtx.fillStyle = c.label;
+      lcdCtx.font = '600 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`@${s.rate}% p.a.`, rx, 460);
+    } else if (mode === 'fd') {
+      const s = calculateFdStats();
+      lcdCtx.textAlign = 'right';
+      lcdCtx.fillStyle = c.accent;
+      lcdCtx.fillText(`${s.mode === 'si' ? 'SIMPLE INT.' : 'FD (QUARTERLY)'} · ${s.rate}%`, w - 44, 47);
+
+      lcdCtx.textAlign = 'left';
+      lcdCtx.fillStyle = c.label;
+      lcdCtx.font = '700 21px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`MATURITY VALUE (${s.years} YRS)`, 36, 108);
+
+      lcdCtx.fillStyle = c.val;
+      lcdCtx.font = '800 68px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(formatMoney(s.maturity, true), 36, 178);
+
+      lcdCtx.fillStyle = c.toBg;
+      lcdCtx.fillRect(36, 246, w - 72, 120);
+      lcdCtx.fillStyle = c.toLabel;
+      lcdCtx.font = '700 21px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText('INTEREST EARNED', 56, 282);
+      lcdCtx.fillStyle = '#4ade80';
+      lcdCtx.font = '800 46px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(formatMoney(s.interest, true), 56, 336);
+
+      lcdCtx.fillStyle = c.stripBg;
+      lcdCtx.fillRect(36, 388, w - 72, 104);
+      lcdCtx.fillStyle = c.label;
+      lcdCtx.font = '700 22px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`Principal: ${formatMoney(s.principal, true)}`, 56, 428);
+      lcdCtx.fillStyle = c.accent;
+      lcdCtx.fillText(`Total Yield: +${s.effectiveYieldPct}%`, 56, 468);
+    } else if (mode === 'split') {
+      const s = calculateSplitStats();
+      lcdCtx.textAlign = 'right';
+      lcdCtx.fillStyle = c.accent;
+      lcdCtx.fillText(`${s.people} PEOPLE · ${s.tipPct}% TIP`, w - 44, 47);
+
+      lcdCtx.textAlign = 'left';
+      lcdCtx.fillStyle = c.label;
+      lcdCtx.font = '700 21px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText('EACH PERSON PAYS', 36, 108);
+
+      lcdCtx.fillStyle = c.val;
+      lcdCtx.font = '800 72px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(formatMoney(s.perPerson, s.perPerson >= 1e7), 36, 178);
+
+      lcdCtx.fillStyle = c.toBg;
+      lcdCtx.fillRect(36, 246, w - 72, 118);
+      lcdCtx.fillStyle = c.toLabel;
+      lcdCtx.font = '700 20px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText('GRAND TOTAL (BILL + TIP)', 56, 282);
+      lcdCtx.fillStyle = c.accent;
+      lcdCtx.font = '800 42px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(formatMoney(s.grandTotal, s.grandTotal >= 1e7), 56, 334);
+
+      lcdCtx.fillStyle = c.stripBg;
+      lcdCtx.fillRect(36, 386, w - 72, 106);
+      lcdCtx.fillStyle = c.label;
+      lcdCtx.font = '700 22px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`Bill: ${formatMoney(s.bill, s.bill >= 1e7)}   ·   Tip: ${formatMoney(s.tipAmount)}`, 56, 426);
+      lcdCtx.fillText(`Tip / Person: ${formatMoney(s.tipPerPerson)}`, 56, 466);
+    } else if (mode === 'margin') {
+      const s = calculateMarginStats();
+      lcdCtx.textAlign = 'right';
+      lcdCtx.fillStyle = s.isLoss ? '#fb7185' : '#4ade80';
+      lcdCtx.fillText(s.isLoss ? 'LOSS' : 'PROFITABLE', w - 44, 47);
+
+      lcdCtx.textAlign = 'left';
+      lcdCtx.fillStyle = c.label;
+      lcdCtx.font = '700 21px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(s.isLoss ? 'NET LOSS' : 'NET PROFIT', 36, 108);
+
+      lcdCtx.fillStyle = s.isLoss ? '#fb7185' : c.val;
+      lcdCtx.font = '800 72px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(formatMoney(s.profit, Math.abs(s.profit) >= 1e7), 36, 178);
+
+      lcdCtx.fillStyle = c.toBg;
+      lcdCtx.fillRect(36, 246, (w - 88) * 0.5, 134);
+      lcdCtx.fillRect(52 + (w - 88) * 0.5, 246, (w - 88) * 0.5, 134);
+
+      lcdCtx.fillStyle = c.toLabel;
+      lcdCtx.font = '700 20px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText('GROSS MARGIN', 56, 286);
+      lcdCtx.fillStyle = c.val;
+      lcdCtx.font = '800 44px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`${s.marginPct}%`, 56, 344);
+
+      const rx = 72 + (w - 88) * 0.5;
+      lcdCtx.fillStyle = c.toLabel;
+      lcdCtx.font = '700 20px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText('MARKUP', rx, 286);
+      lcdCtx.fillStyle = c.accent;
+      lcdCtx.font = '800 44px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`${s.markupPct}%`, rx, 344);
+
+      lcdCtx.fillStyle = c.stripBg;
+      lcdCtx.fillRect(36, 400, w - 72, 92);
+      lcdCtx.fillStyle = c.label;
+      lcdCtx.font = '700 22px ui-monospace, SFMono-Regular, Menlo, monospace';
+      lcdCtx.fillText(`Cost: ${formatMoney(s.cost, s.cost >= 1e7)}   →   Sell: ${formatMoney(s.sell, s.sell >= 1e7)}`, 56, 448);
+    }
+
+    lcdTex.needsUpdate = true;
+  }
+
   function drawLcd(fxAmountOverride, unitAmountsOverride) {
     stations.forEach((st) => drawSingleLcd(st, calc.expr, calc.value));
     drawCurrencyLcd(typeof fxAmountOverride === 'string' ? fxAmountOverride : calc.value);
@@ -4417,6 +5192,7 @@ function createSceneContext(stageEl) {
       drawUnitLcd(unitStations[cat], cat, raw);
     });
     HEALTH_MODES.forEach((mode) => drawHealthLcd(healthStations[mode], mode));
+    FINANCE_MODES.forEach((mode) => drawFinanceLcd(financeStations[mode], mode));
   }
 
   let camDist = 11.8;
@@ -4498,7 +5274,14 @@ function createSceneContext(stageEl) {
         { z: ANGLE_Z_OFFSET, theme: UNIT_THEMES.angle },
         { z: BMI_Z_OFFSET, theme: HEALTH_THEMES.bmi },
         { z: BMR_Z_OFFSET, theme: HEALTH_THEMES.bmr },
-        { z: HYDRATION_Z_OFFSET, theme: HEALTH_THEMES.hydration }
+        { z: HYDRATION_Z_OFFSET, theme: HEALTH_THEMES.hydration },
+        { z: EMI_Z_OFFSET, theme: FINANCE_THEMES.emi },
+        { z: GST_Z_OFFSET, theme: FINANCE_THEMES.gst },
+        { z: DISCOUNT_Z_OFFSET, theme: FINANCE_THEMES.discount },
+        { z: SIP_Z_OFFSET, theme: FINANCE_THEMES.sip },
+        { z: FD_Z_OFFSET, theme: FINANCE_THEMES.fd },
+        { z: SPLIT_Z_OFFSET, theme: FINANCE_THEMES.split },
+        { z: MARGIN_Z_OFFSET, theme: FINANCE_THEMES.margin }
       ];
       let prevZ = 0;
       for (let i = 0; i < zStops.length; i++) {
@@ -4543,5 +5326,5 @@ function createSceneContext(stageEl) {
   drawLcd();
   fitCamera();
 
-  return { scene, camera, renderer, stations, currencyStation, birthdayStation, unitStations, healthStations, allActors, drawLcd, fitCamera, setCameraPos };
+  return { scene, camera, renderer, stations, currencyStation, birthdayStation, unitStations, healthStations, financeStations, allActors, drawLcd, fitCamera, setCameraPos };
 }

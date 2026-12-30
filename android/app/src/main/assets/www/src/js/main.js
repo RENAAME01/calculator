@@ -15,10 +15,13 @@ window.addEventListener('DOMContentLoaded', () => {
   const toolsViewMain = document.getElementById('tools-view-main');
   const toolsViewUnits = document.getElementById('tools-view-units');
   const toolsViewHealth = document.getElementById('tools-view-health');
+  const toolsViewFinance = document.getElementById('tools-view-finance');
   const toolsOpenUnitsBtn = document.getElementById('tools-open-units');
   const toolsOpenHealthBtn = document.getElementById('tools-open-health');
+  const toolsOpenFinanceBtn = document.getElementById('tools-open-finance');
   const toolsBackBtn = document.getElementById('tools-back-btn');
   const toolsHealthBackBtn = document.getElementById('tools-health-back-btn');
+  const toolsFinanceBackBtn = document.getElementById('tools-finance-back-btn');
   const toolItems = toolsMenu ? Array.from(toolsMenu.querySelectorAll('.tool-item')) : [];
   const calcFooter = document.getElementById('calc-footer');
   const fxBar = document.getElementById('fx-bar');
@@ -40,6 +43,17 @@ window.addEventListener('DOMContentLoaded', () => {
   const healthActivityEl = document.getElementById('health-activity');
   const healthWaistWrap = document.getElementById('health-waist-wrap');
   const healthWaistEl = document.getElementById('health-waist');
+  const financeBar = document.getElementById('finance-bar');
+  const finF1Wrap = document.getElementById('fin-f1-wrap');
+  const finF1Label = document.getElementById('fin-f1-label');
+  const finF1El = document.getElementById('fin-f1');
+  const finF2Wrap = document.getElementById('fin-f2-wrap');
+  const finF2Label = document.getElementById('fin-f2-label');
+  const finF2El = document.getElementById('fin-f2');
+  const finF3Wrap = document.getElementById('fin-f3-wrap');
+  const finF3Label = document.getElementById('fin-f3-label');
+  const finF3El = document.getElementById('fin-f3');
+  const finToggleBtn = document.getElementById('fin-toggle');
   const toastEl = document.getElementById('toast');
   const downloadApkBtn = document.getElementById('download-apk-btn');
 
@@ -55,11 +69,12 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   const ctx = createSceneContext(stage);
-  const { scene, camera, renderer, stations, currencyStation, birthdayStation, unitStations, healthStations, allActors, drawLcd, fitCamera, setCameraPos } = ctx;
+  const { scene, camera, renderer, stations, currencyStation, birthdayStation, unitStations, healthStations, financeStations, allActors, drawLcd, fitCamera, setCameraPos } = ctx;
 
-  const VERTICAL_MODES = ['currency', 'calc', 'birthday', ...UNIT_MODES, ...HEALTH_MODES];
+  const VERTICAL_MODES = ['currency', 'calc', 'birthday', ...UNIT_MODES, ...HEALTH_MODES, ...FINANCE_MODES];
   const isUnitMode = (m) => UNIT_MODES.includes(m);
   const isHealthMode = (m) => HEALTH_MODES.includes(m);
+  const isFinanceMode = (m) => FINANCE_MODES.includes(m);
 
   let activeMode = 'calc';
   let fxAmount = '100';
@@ -312,7 +327,14 @@ window.addEventListener('DOMContentLoaded', () => {
     angle:       { icon: '∠',   label: 'Angle',    pill: 'bg-fuchsia-400 text-stone-950 shadow-sm', itemActive: 'border-fuchsia-400/70 bg-fuchsia-400/15' },
     bmi:         { icon: '♥',   label: 'BMI',      pill: 'bg-teal-400 text-stone-950 shadow-sm',    itemActive: 'border-teal-400/70 bg-teal-400/15' },
     bmr:         { icon: '🔥',  label: 'BMR',      pill: 'bg-orange-400 text-stone-950 shadow-sm',  itemActive: 'border-orange-400/70 bg-orange-400/15' },
-    hydration:   { icon: '💧',  label: 'Water',    pill: 'bg-sky-400 text-stone-950 shadow-sm',     itemActive: 'border-sky-400/70 bg-sky-400/15' }
+    hydration:   { icon: '💧',  label: 'Water',    pill: 'bg-sky-400 text-stone-950 shadow-sm',     itemActive: 'border-sky-400/70 bg-sky-400/15' },
+    emi:         { icon: '🏦',  label: 'EMI',      pill: 'bg-amber-400 text-stone-950 shadow-sm',   itemActive: 'border-amber-400/70 bg-amber-400/15' },
+    gst:         { icon: '🧾',  label: 'GST',      pill: 'bg-indigo-400 text-stone-950 shadow-sm',  itemActive: 'border-indigo-400/70 bg-indigo-400/15' },
+    discount:    { icon: '🏷',  label: 'Discount', pill: 'bg-rose-400 text-stone-950 shadow-sm',    itemActive: 'border-rose-400/70 bg-rose-400/15' },
+    sip:         { icon: '📈',  label: 'SIP',      pill: 'bg-emerald-400 text-stone-950 shadow-sm', itemActive: 'border-emerald-400/70 bg-emerald-400/15' },
+    fd:          { icon: '🪙',  label: 'FD / SI',  pill: 'bg-yellow-400 text-stone-950 shadow-sm',  itemActive: 'border-yellow-400/70 bg-yellow-400/15' },
+    split:       { icon: '🍽',  label: 'Split',    pill: 'bg-orange-400 text-stone-950 shadow-sm',  itemActive: 'border-orange-400/70 bg-orange-400/15' },
+    margin:      { icon: '📊',  label: 'Margin',   pill: 'bg-cyan-400 text-stone-950 shadow-sm',    itemActive: 'border-cyan-400/70 bg-cyan-400/15' }
   };
 
   let toolsMenuOpen = false;
@@ -321,13 +343,14 @@ window.addEventListener('DOMContentLoaded', () => {
     toolsViewMain.classList.toggle('hidden', view !== 'main');
     toolsViewUnits.classList.toggle('hidden', view !== 'units');
     if (toolsViewHealth) toolsViewHealth.classList.toggle('hidden', view !== 'health');
+    if (toolsViewFinance) toolsViewFinance.classList.toggle('hidden', view !== 'finance');
   }
 
   function setToolsMenuOpen(open) {
     if (!toolsMenu || !toolsMenuBtn) return;
     toolsMenuOpen = open;
     if (open) {
-      setToolsSubView(isUnitMode(activeMode) ? 'units' : (isHealthMode(activeMode) ? 'health' : 'main'));
+      setToolsSubView(isUnitMode(activeMode) ? 'units' : (isHealthMode(activeMode) ? 'health' : (isFinanceMode(activeMode) ? 'finance' : 'main')));
     }
     toolsMenu.classList.toggle('hidden', !open);
     toolsMenuBtn.setAttribute('aria-expanded', String(open));
@@ -383,6 +406,137 @@ window.addEventListener('DOMContentLoaded', () => {
     syncHealthHud();
   }
 
+  function syncFinanceHud() {
+    if (!financeBar) return;
+    const setField = (wrap, labelEl, inputEl, show, label, val) => {
+      if (wrap) wrap.classList.toggle('hidden', !show);
+      if (show) {
+        if (labelEl) labelEl.textContent = label;
+        if (inputEl) inputEl.value = val;
+      }
+    };
+    const setToggle = (show, label) => {
+      if (!finToggleBtn) return;
+      finToggleBtn.classList.toggle('hidden', !show);
+      if (show) finToggleBtn.textContent = label;
+    };
+
+    if (activeMode === 'emi') {
+      setField(finF1Wrap, finF1Label, finF1El, true, 'Loan', financeState.emi.principal);
+      setField(finF2Wrap, finF2Label, finF2El, true, 'Rate%', financeState.emi.rate);
+      setField(finF3Wrap, finF3Label, finF3El, true, financeState.emi.tenureUnit === 'yr' ? 'Yrs' : 'Mo', financeState.emi.tenure);
+      setToggle(true, financeState.emi.tenureUnit === 'yr' ? 'Yr' : 'Mo');
+    } else if (activeMode === 'gst') {
+      setField(finF1Wrap, finF1Label, finF1El, true, 'Amt', financeState.gst.amount);
+      setField(finF2Wrap, finF2Label, finF2El, true, 'GST%', financeState.gst.rate);
+      setField(finF3Wrap, finF3Label, finF3El, false, '', '');
+      setToggle(true, financeState.gst.mode === 'inclusive' ? 'Incl' : 'Excl');
+    } else if (activeMode === 'discount') {
+      setField(finF1Wrap, finF1Label, finF1El, true, 'MRP', financeState.discount.price);
+      setField(finF2Wrap, finF2Label, finF2El, true, 'Off%', financeState.discount.offPct);
+      setField(finF3Wrap, finF3Label, finF3El, true, 'Ext%', financeState.discount.extraPct);
+      setToggle(false, '');
+    } else if (activeMode === 'sip') {
+      setField(finF1Wrap, finF1Label, finF1El, true, financeState.sip.mode === 'lumpsum' ? 'Amt' : 'SIP', financeState.sip.amount);
+      setField(finF2Wrap, finF2Label, finF2El, true, 'Ret%', financeState.sip.rate);
+      setField(finF3Wrap, finF3Label, finF3El, true, 'Yrs', financeState.sip.years);
+      setToggle(true, financeState.sip.mode === 'lumpsum' ? 'Lump' : 'SIP');
+    } else if (activeMode === 'fd') {
+      setField(finF1Wrap, finF1Label, finF1El, true, 'Amt', financeState.fd.principal);
+      setField(finF2Wrap, finF2Label, finF2El, true, 'Rate%', financeState.fd.rate);
+      setField(finF3Wrap, finF3Label, finF3El, true, 'Yrs', financeState.fd.years);
+      setToggle(true, financeState.fd.mode === 'si' ? 'SI' : 'FD');
+    } else if (activeMode === 'split') {
+      setField(finF1Wrap, finF1Label, finF1El, true, 'Bill', financeState.split.bill);
+      setField(finF2Wrap, finF2Label, finF2El, true, 'Tip%', financeState.split.tipPct);
+      setField(finF3Wrap, finF3Label, finF3El, true, 'Ppl', financeState.split.people);
+      setToggle(false, '');
+    } else if (activeMode === 'margin') {
+      setField(finF1Wrap, finF1Label, finF1El, true, 'Cost', financeState.margin.cost);
+      setField(finF2Wrap, finF2Label, finF2El, true, 'Sell', financeState.margin.sell);
+      setField(finF3Wrap, finF3Label, finF3El, false, '', '');
+      setToggle(false, '');
+    }
+    drawLcd(fxAmount, unitAmounts);
+  }
+
+  function pressFinanceInput(def) {
+    if (!def) return;
+    const id = def.id;
+    if (id === 'EMI_P_UP') financeState.emi.principal = clampFin(financeState.emi.principal + 50000, 1000, 1000000000);
+    else if (id === 'EMI_P_DOWN') financeState.emi.principal = clampFin(financeState.emi.principal - 50000, 1000, 1000000000);
+    else if (id === 'EMI_R_UP') financeState.emi.rate = clampFin(Number((financeState.emi.rate + 0.5).toFixed(2)), 0, 50);
+    else if (id === 'EMI_R_DOWN') financeState.emi.rate = clampFin(Number((financeState.emi.rate - 0.5).toFixed(2)), 0, 50);
+    else if (id === 'EMI_TENURE_UNIT') {
+      if (financeState.emi.tenureUnit === 'mo') {
+        financeState.emi.tenureUnit = 'yr';
+        financeState.emi.tenure = Math.max(1, Math.round(financeState.emi.tenure / 12));
+      } else {
+        financeState.emi.tenureUnit = 'mo';
+        financeState.emi.tenure = clampFin(financeState.emi.tenure * 12, 1, 600);
+      }
+    } else if (id === 'GST_5') financeState.gst.rate = 5;
+    else if (id === 'GST_12') financeState.gst.rate = 12;
+    else if (id === 'GST_18') financeState.gst.rate = 18;
+    else if (id === 'GST_28') financeState.gst.rate = 28;
+    else if (id === 'GST_MODE') financeState.gst.mode = financeState.gst.mode === 'exclusive' ? 'inclusive' : 'exclusive';
+    else if (id === 'DISC_10') financeState.discount.offPct = 10;
+    else if (id === 'DISC_20') financeState.discount.offPct = 20;
+    else if (id === 'DISC_30') financeState.discount.offPct = 30;
+    else if (id === 'DISC_50') financeState.discount.offPct = 50;
+    else if (id === 'DISC_EXTRA') financeState.discount.extraPct = financeState.discount.extraPct === 10 ? 0 : 10;
+    else if (id === 'SIP_AMT_UP') financeState.sip.amount = clampFin(financeState.sip.amount + (financeState.sip.mode === 'lumpsum' ? 25000 : 2500), 100, 100000000);
+    else if (id === 'SIP_AMT_DOWN') financeState.sip.amount = clampFin(financeState.sip.amount - (financeState.sip.mode === 'lumpsum' ? 25000 : 2500), 100, 100000000);
+    else if (id === 'SIP_YR_UP') financeState.sip.years = clampFin(financeState.sip.years + 1, 1, 50);
+    else if (id === 'SIP_YR_DOWN') financeState.sip.years = clampFin(financeState.sip.years - 1, 1, 50);
+    else if (id === 'SIP_MODE') financeState.sip.mode = financeState.sip.mode === 'sip' ? 'lumpsum' : 'sip';
+    else if (id === 'FD_P_UP') financeState.fd.principal = clampFin(financeState.fd.principal + 25000, 100, 1000000000);
+    else if (id === 'FD_P_DOWN') financeState.fd.principal = clampFin(financeState.fd.principal - 25000, 100, 1000000000);
+    else if (id === 'FD_R_UP') financeState.fd.rate = clampFin(Number((financeState.fd.rate + 0.5).toFixed(2)), 0, 50);
+    else if (id === 'FD_R_DOWN') financeState.fd.rate = clampFin(Number((financeState.fd.rate - 0.5).toFixed(2)), 0, 50);
+    else if (id === 'FD_MODE') financeState.fd.mode = financeState.fd.mode === 'fd' ? 'si' : 'fd';
+    else if (id === 'SPLIT_TIP_UP') financeState.split.tipPct = clampFin(financeState.split.tipPct + 5, 0, 100);
+    else if (id === 'SPLIT_TIP_DOWN') financeState.split.tipPct = clampFin(financeState.split.tipPct - 5, 0, 100);
+    else if (id === 'SPLIT_TIP_0') financeState.split.tipPct = 0;
+    else if (id === 'SPLIT_PPL_UP') financeState.split.people = clampFin(financeState.split.people + 1, 1, 100);
+    else if (id === 'SPLIT_PPL_DOWN') financeState.split.people = clampFin(financeState.split.people - 1, 1, 100);
+    else if (id === 'MGN_COST_UP') financeState.margin.cost = clampFin(financeState.margin.cost + 50, 0, 1000000000);
+    else if (id === 'MGN_COST_DOWN') financeState.margin.cost = clampFin(financeState.margin.cost - 50, 0, 1000000000);
+    else if (id === 'MGN_SELL_UP') financeState.margin.sell = clampFin(financeState.margin.sell + 50, 0, 1000000000);
+    else if (id === 'MGN_SELL_DOWN') financeState.margin.sell = clampFin(financeState.margin.sell - 50, 0, 1000000000);
+    else if (id === 'MGN_PLUS25') financeState.margin.sell = Number((financeState.margin.cost * 1.25).toFixed(2));
+    else if (id === 'COPY') {
+      let text = '';
+      if (activeMode === 'emi') {
+        const s = calculateEmiStats();
+        text = `EMI ${formatMoney(s.emi)}/mo · Interest ${formatMoney(s.totalInterest)} · Total ${formatMoney(s.totalPayable)}`;
+      } else if (activeMode === 'gst') {
+        const s = calculateGstStats();
+        text = `Base ${formatMoney(s.baseAmount)} + GST(${s.rate}%) ${formatMoney(s.gstAmount)} = ${formatMoney(s.totalAmount)}`;
+      } else if (activeMode === 'discount') {
+        const s = calculateDiscountStats();
+        text = `Pay ${formatMoney(s.finalPrice)} · Save ${formatMoney(s.savings)} (${s.effectivePct}% off)`;
+      } else if (activeMode === 'sip') {
+        const s = calculateSipStats();
+        text = `Value ${formatMoney(s.totalValue)} · Invested ${formatMoney(s.invested)} · Gain ${formatMoney(s.returns)}`;
+      } else if (activeMode === 'fd') {
+        const s = calculateFdStats();
+        text = `Maturity ${formatMoney(s.maturity)} · Interest ${formatMoney(s.interest)}`;
+      } else if (activeMode === 'split') {
+        const s = calculateSplitStats();
+        text = `${formatMoney(s.perPerson)}/person (${s.people} ppl · Total ${formatMoney(s.grandTotal)})`;
+      } else if (activeMode === 'margin') {
+        const s = calculateMarginStats();
+        text = `Profit ${formatMoney(s.profit)} · Margin ${s.marginPct}% · Markup ${s.markupPct}%`;
+      }
+      copyText(text);
+      startBounce();
+      return;
+    }
+    saveFinanceState();
+    syncFinanceHud();
+  }
+
   function setMode(mode, animate) {
     setToolsMenuOpen(false);
     if (activeMode === mode && animate) return;
@@ -395,6 +549,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const isBday = mode === 'birthday';
     const isUnit = isUnitMode(mode);
     const isHealth = isHealthMode(mode);
+    const isFinance = isFinanceMode(mode);
     modeCalcBtn.setAttribute('aria-selected', String(isCalc));
 
     const baseTab = 'px-3 sm:px-4 py-1.5 rounded-xl text-xs font-semibold transition-all';
@@ -421,7 +576,8 @@ window.addEventListener('DOMContentLoaded', () => {
       const stateCls = active
         ? (TOOL_UI[m] ? TOOL_UI[m].itemActive : 'border-white/40 bg-white/15')
         : 'bg-white/5 hover:bg-white/10 border-white/10';
-      btn.className = `tool-item group flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left border transition-all ${stateCls}`;
+      const spanCls = btn.classList.contains('col-span-2') ? 'col-span-2 ' : '';
+      btn.className = `${spanCls}tool-item group flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left border transition-all ${stateCls}`;
     });
     if (toolsOpenUnitsBtn) {
       const unitActiveCls = isUnit
@@ -429,17 +585,24 @@ window.addEventListener('DOMContentLoaded', () => {
         : 'bg-white/5 hover:bg-white/10 border-white/10';
       toolsOpenUnitsBtn.className = `group flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left border transition-all ${unitActiveCls}`;
     }
+    if (toolsOpenFinanceBtn) {
+      const finActiveCls = isFinance
+        ? 'border-amber-400/70 bg-amber-400/15'
+        : 'bg-white/5 hover:bg-white/10 border-white/10';
+      toolsOpenFinanceBtn.className = `group flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left border transition-all ${finActiveCls}`;
+    }
     if (toolsOpenHealthBtn) {
       const healthActiveCls = isHealth
         ? 'border-teal-400/70 bg-teal-400/15'
         : 'bg-white/5 hover:bg-white/10 border-white/10';
-      toolsOpenHealthBtn.className = `col-span-2 group flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left border transition-all ${healthActiveCls}`;
+      toolsOpenHealthBtn.className = `group flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left border transition-all ${healthActiveCls}`;
     }
 
     setFloatBarVisible(fxBar, isFx);
     setFloatBarVisible(bdayBar, isBday);
     setFloatBarVisible(unitBar, isUnit);
     setFloatBarVisible(healthBar, isHealth);
+    setFloatBarVisible(financeBar, isFinance);
     if (copyBtn) copyBtn.classList.toggle('hidden', !isCalc);
     if (themeBtn) themeBtn.classList.toggle('hidden', !isCalc);
 
@@ -467,6 +630,10 @@ window.addEventListener('DOMContentLoaded', () => {
       syncHealthHud();
       healthStations[mode].root.position.x = alignX;
       startCameraGlide(alignX, HEALTH_Z_OFFSETS[mode], animate);
+    } else if (isFinance) {
+      syncFinanceHud();
+      financeStations[mode].root.position.x = alignX;
+      startCameraGlide(alignX, FINANCE_Z_OFFSETS[mode], animate);
     } else {
       copyLabelEl.textContent = 'Copy';
       updateThemeHud(activeThemeIdx);
@@ -536,6 +703,65 @@ window.addEventListener('DOMContentLoaded', () => {
       if (!Number.isNaN(idx)) healthState.activityIdx = clamp(idx, 0, ACTIVITY_LEVELS.length - 1);
       saveHealthState();
       drawLcd(fxAmount, unitAmounts);
+    });
+  }
+  if (toolsOpenFinanceBtn) {
+    toolsOpenFinanceBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setToolsSubView('finance');
+    });
+  }
+  if (toolsFinanceBackBtn) {
+    toolsFinanceBackBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setToolsSubView('main');
+    });
+  }
+  function applyFinanceField(slot, rawVal) {
+    const n = parseFloat(rawVal);
+    if (!Number.isFinite(n)) return;
+    if (activeMode === 'emi') {
+      if (slot === 1) financeState.emi.principal = clampFin(n, 1000, 1000000000);
+      else if (slot === 2) financeState.emi.rate = clampFin(n, 0, 50);
+      else if (slot === 3) financeState.emi.tenure = clampFin(Math.round(n), 1, 600);
+    } else if (activeMode === 'gst') {
+      if (slot === 1) financeState.gst.amount = clampFin(n, 0, 1000000000);
+      else if (slot === 2) financeState.gst.rate = clampFin(n, 0, 100);
+    } else if (activeMode === 'discount') {
+      if (slot === 1) financeState.discount.price = clampFin(n, 0, 1000000000);
+      else if (slot === 2) financeState.discount.offPct = clampFin(n, 0, 99);
+      else if (slot === 3) financeState.discount.extraPct = clampFin(n, 0, 99);
+    } else if (activeMode === 'sip') {
+      if (slot === 1) financeState.sip.amount = clampFin(n, 100, 100000000);
+      else if (slot === 2) financeState.sip.rate = clampFin(n, 0, 50);
+      else if (slot === 3) financeState.sip.years = clampFin(Math.round(n), 1, 50);
+    } else if (activeMode === 'fd') {
+      if (slot === 1) financeState.fd.principal = clampFin(n, 100, 1000000000);
+      else if (slot === 2) financeState.fd.rate = clampFin(n, 0, 50);
+      else if (slot === 3) financeState.fd.years = clampFin(n, 0.25, 50);
+    } else if (activeMode === 'split') {
+      if (slot === 1) financeState.split.bill = clampFin(n, 0, 100000000);
+      else if (slot === 2) financeState.split.tipPct = clampFin(n, 0, 100);
+      else if (slot === 3) financeState.split.people = clampFin(Math.round(n), 1, 100);
+    } else if (activeMode === 'margin') {
+      if (slot === 1) financeState.margin.cost = clampFin(n, 0, 1000000000);
+      else if (slot === 2) financeState.margin.sell = clampFin(n, 0, 1000000000);
+    }
+    saveFinanceState();
+    drawLcd(fxAmount, unitAmounts);
+  }
+  [[finF1El, 1], [finF2El, 2], [finF3El, 3]].forEach(([el, slot]) => {
+    if (!el) return;
+    el.addEventListener('input', () => applyFinanceField(slot, el.value));
+    el.addEventListener('change', () => { applyFinanceField(slot, el.value); syncFinanceHud(); });
+  });
+  if (finToggleBtn) {
+    finToggleBtn.addEventListener('click', () => {
+      clickSound('fn');
+      if (activeMode === 'emi') pressFinanceInput({ id: 'EMI_TENURE_UNIT' });
+      else if (activeMode === 'gst') pressFinanceInput({ id: 'GST_MODE' });
+      else if (activeMode === 'sip') pressFinanceInput({ id: 'SIP_MODE' });
+      else if (activeMode === 'fd') pressFinanceInput({ id: 'FD_MODE' });
     });
   }
   toolItems.forEach((btn) => {
@@ -643,6 +869,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (activeMode === 'birthday') return birthdayStation.keyGroups;
     if (isUnitMode(activeMode)) return unitStations[activeMode].keyGroups;
     if (isHealthMode(activeMode)) return healthStations[activeMode].keyGroups;
+    if (isFinanceMode(activeMode)) return financeStations[activeMode].keyGroups;
     return stations[activeThemeIdx].keyGroups;
   }
 
@@ -674,6 +901,8 @@ window.addEventListener('DOMContentLoaded', () => {
       pressUnitInput(g.userData.def);
     } else if (isHealthMode(activeMode)) {
       pressHealthInput(g.userData.def);
+    } else if (isFinanceMode(activeMode)) {
+      pressFinanceInput(g.userData.def);
     } else {
       pressInput(g.userData.def.id, startBounce);
       drawLcd(fxAmount, unitAmounts);
@@ -802,6 +1031,132 @@ window.addEventListener('DOMContentLoaded', () => {
         bgTop: '#0f2540',
         bgBot: '#071222',
         accent: '#38bdf8'
+      };
+    }
+
+    if (activeMode === 'emi') {
+      const s = calculateEmiStats();
+      return {
+        slug: 'emi',
+        badge: 'Loan & EMI Vault',
+        title: `${formatMoney(s.principal, true)} @ ${s.rate}% · ${s.months}m`,
+        main: `${formatMoney(s.emi)} / mo`,
+        sub: `Total Payable ${formatMoney(s.totalPayable, true)}`,
+        details: [
+          { label: 'Principal', value: formatMoney(s.principal, true) },
+          { label: 'Total Interest', value: formatMoney(s.totalInterest, true) }
+        ],
+        bgTop: '#1c2434',
+        bgBot: '#0b0f17',
+        accent: '#f59e0b'
+      };
+    }
+
+    if (activeMode === 'gst') {
+      const s = calculateGstStats();
+      return {
+        slug: 'gst',
+        badge: 'GST Tax Studio',
+        title: `${s.mode === 'inclusive' ? 'Inclusive' : 'Exclusive'} · ${s.rate}% GST`,
+        main: formatMoney(s.mode === 'inclusive' ? s.baseAmount : s.totalAmount),
+        sub: `GST ${formatMoney(s.gstAmount)} (CGST ${formatMoney(s.cgst)} + SGST ${formatMoney(s.sgst)})`,
+        details: [
+          { label: 'Base Price', value: formatMoney(s.baseAmount) },
+          { label: 'Total', value: formatMoney(s.totalAmount) }
+        ],
+        bgTop: '#1d1a38',
+        bgBot: '#0c0a1a',
+        accent: '#818cf8'
+      };
+    }
+
+    if (activeMode === 'discount') {
+      const s = calculateDiscountStats();
+      return {
+        slug: 'discount',
+        badge: 'Discount Price Lab',
+        title: `MRP ${formatMoney(s.originalPrice)} · ${s.effectivePct}% OFF`,
+        main: formatMoney(s.finalPrice),
+        sub: `You Save ${formatMoney(s.savings)}`,
+        details: [
+          { label: 'Original', value: formatMoney(s.originalPrice) },
+          { label: 'Savings', value: formatMoney(s.savings) }
+        ],
+        bgTop: '#331426',
+        bgBot: '#160811',
+        accent: '#f43f5e'
+      };
+    }
+
+    if (activeMode === 'sip') {
+      const s = calculateSipStats();
+      return {
+        slug: 'sip',
+        badge: 'Wealth Growth Lab',
+        title: `${s.mode === 'lumpsum' ? 'Lump Sum' : 'Monthly SIP'} · ${s.rate}% · ${s.years}y`,
+        main: formatMoney(s.totalValue, true),
+        sub: `Invested ${formatMoney(s.invested, true)} · Gain ${formatMoney(s.returns, true)}`,
+        details: [
+          { label: 'Invested', value: formatMoney(s.invested, true) },
+          { label: 'Est. Returns', value: formatMoney(s.returns, true) }
+        ],
+        bgTop: '#0e2e20',
+        bgBot: '#06150f',
+        accent: '#10b981'
+      };
+    }
+
+    if (activeMode === 'fd') {
+      const s = calculateFdStats();
+      return {
+        slug: 'fd',
+        badge: 'Fixed Deposit Desk',
+        title: `${s.mode === 'si' ? 'Simple Interest' : 'FD Quarterly'} · ${s.rate}% · ${s.years}y`,
+        main: formatMoney(s.maturity, true),
+        sub: `Interest Earned ${formatMoney(s.interest, true)} (+${s.effectiveYieldPct}%)`,
+        details: [
+          { label: 'Principal', value: formatMoney(s.principal, true) },
+          { label: 'Interest', value: formatMoney(s.interest, true) }
+        ],
+        bgTop: '#2b2416',
+        bgBot: '#141009',
+        accent: '#eab308'
+      };
+    }
+
+    if (activeMode === 'split') {
+      const s = calculateSplitStats();
+      return {
+        slug: 'split',
+        badge: 'Split & Tip Cafe',
+        title: `${s.people} People · ${s.tipPct}% Tip`,
+        main: `${formatMoney(s.perPerson)} / person`,
+        sub: `Grand Total ${formatMoney(s.grandTotal)} (Tip ${formatMoney(s.tipAmount)})`,
+        details: [
+          { label: 'Bill', value: formatMoney(s.bill) },
+          { label: 'Tip/Person', value: formatMoney(s.tipPerPerson) }
+        ],
+        bgTop: '#2e1d16',
+        bgBot: '#150c09',
+        accent: '#fb923c'
+      };
+    }
+
+    if (activeMode === 'margin') {
+      const s = calculateMarginStats();
+      return {
+        slug: 'margin',
+        badge: 'Commerce Margin Lab',
+        title: `Cost ${formatMoney(s.cost)} → Sell ${formatMoney(s.sell)}`,
+        main: `${s.isLoss ? 'Loss' : 'Profit'} ${formatMoney(s.profit)}`,
+        sub: `Margin ${s.marginPct}% · Markup ${s.markupPct}%`,
+        details: [
+          { label: 'Margin', value: `${s.marginPct}%` },
+          { label: 'Markup', value: `${s.markupPct}%` }
+        ],
+        bgTop: '#162436',
+        bgBot: '#09101a',
+        accent: '#22d3ee'
       };
     }
 
@@ -1045,7 +1400,7 @@ window.addEventListener('DOMContentLoaded', () => {
       if (p >= 1) bounce.on = false;
     }
 
-    const allStations = [...stations, currencyStation, birthdayStation, ...UNIT_MODES.map((c) => unitStations[c]), ...HEALTH_MODES.map((m) => healthStations[m])];
+    const allStations = [...stations, currencyStation, birthdayStation, ...UNIT_MODES.map((c) => unitStations[c]), ...HEALTH_MODES.map((m) => healthStations[m]), ...FINANCE_MODES.map((m) => financeStations[m])];
     allStations.forEach((st) => {
       if (st.index === bounce.stationKey) {
         st.calcRoot.position.y = posY;
